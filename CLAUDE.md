@@ -1,9 +1,9 @@
 # DriveNet — სამუშაო წესები (Claude Code)
 
-DriveNet 2027 — ერთი ბექენდი (Cloud Run, მოდულური მონოლითი, 8 მოდული M1–M8) და მის თავზე: სტუდენტის საიტი, პარტნიორის პორტალი, Super Admin და მობილური აპები (შემდეგი ფაზა). ფუნქციები: STU-01–35, PAR-01–28, PUB-01–02. Firestore მხოლოდ API-ით. წყაროები: **საბოლოო სახელმძღვანელო** `docs/guide/DriveNet-Architecture-Guide-KA.pdf` (მთავარი), „არქიტექტურა და სამუშაო წესები“ v6 და Visual Guide. **კონფლიქტისას: სახელმძღვანელო > `docs/foundations.md` > დანარჩენი docs** (ენა — იხ. ქვემოთ).
+DriveNet 2027 — ერთი ბექენდი (Cloud Run, მოდულური მონოლითი, 8 მოდული M1–M8) და მის თავზე: სტუდენტის საიტი, პარტნიორის პორტალი, Super Admin და მობილური აპები (შემდეგი ფაზა). ფუნქციები: STU-01–35, PAR-01–28, PUB-01–02. Firestore მხოლოდ API-ით. წყაროები: **საბოლოო სახელმძღვანელო** `docs/guide/DriveNet-Architecture-Guide-KA.pdf` (მთავარი), „არქიტექტურა და სამუშაო წესები“ v6 და Visual Guide. **წაიკითხე ყოველი განვითარების წინ: `docs/guide/architecture-guide.en.md` (სახელმძღვანელოს ინგლისური ვერსია, ავტომატურად იტვირთება).** **კონფლიქტისას: სახელმძღვანელო > `docs/foundations.md` > დანარჩენი docs** (ენა — იხ. ქვემოთ).
 
 @docs/foundations.md
-@docs/architecture.md
+@docs/guide/architecture-guide.en.md
 @docs/open-questions.md
 
 ## წესები, რომლებიც ყოველთვის მოქმედებს
@@ -66,6 +66,7 @@ DriveNet 2027 — ერთი ბექენდი (Cloud Run, მოდულ
 
 ## რეპო და დოკუმენტები (დანარჩენი ჩვეულებრივი მითითებით — წაიკითხე საჭიროებისას)
 
+- `docs/architecture.md` — ძველი ქართული არქიტექტურის დოკუმენტი (საჭიროებისას წაიკითხე); მთავარი წყარო ახლა `docs/guide/architecture-guide.en.md`-ია.
 - **ახალი ფუნქცია, რომელიც რუკაზე არ არის:** `docs/foundations.md` §9 (გადაწყვეტის ხე + როდის ვჩერდებით). **ფუნქციები როლების მიხედვით და ფაზები:** `docs/functions-map.md`.
 - `apps/web` (Next.js) · `apps/api` (Fastify, Cloud Run; `src/shared` — ბირთვი, `src/modules/<m>/{http,application,domain,infrastructure,definition.ts,index.ts}`) · `packages/{schemas,api-client,i18n,ui}` · `infra/terraform` · `load/` (k6).
 - ბექენდზე: `docs/firestore.md` + `docs/backend-base.md`; ეკრანზე: `docs/frontend-base.md`; მოდული: `docs/modules/M1.md … M8.md`; პატერნები და 8 ძირითადი ფუნქცია: `docs/patterns.md`; ფუნქციები: `docs/functions-map.md`.

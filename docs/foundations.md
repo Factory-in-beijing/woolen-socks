@@ -1,6 +1,7 @@
 # DriveNet — ფუნდამენტები
 
 > წყარო: **საბოლოო სახელმძღვანელო** — [`guide/DriveNet-Architecture-Guide-KA.pdf`](guide/DriveNet-Architecture-Guide-KA.pdf) (15 გვ.). ეს ფაილი მისი სამუშაო რეზიუმეა Claude Code-ისთვის და ჩემთვის: ვკითხულობთ ყოველი კოდირების სესიის წინ.
+> **სრული ტექსტი ინგლისურად:** [`guide/architecture-guide.en.md`](guide/architecture-guide.en.md) (იტვირთება `CLAUDE.md`-დან).
 > **რიგი კონფლიქტისას:** PDF (ფუნდამენტები) > ეს ფაილი > ძველი `docs/*.md`. გამონაკლისი: ენა — იხ. ქვემოთ და [ADR-0003](adr/0003-final-guide-alignment.md).
 
 ## 1 · რას ვაშენებთ
