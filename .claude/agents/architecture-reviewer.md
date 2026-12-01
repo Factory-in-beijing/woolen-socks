@@ -1,6 +1,6 @@
 ---
 name: architecture-reviewer
-description: აკვირდება diff-ს DriveNet-ის 27 პრინციპთან და ფენების საზღვრებთან შესაბამისობაზე (domain ← application ← infrastructure; მოდული სხვა მოდულთან მხოლოდ index.ts-ით). გამოიყენე ცვლილების დასრულების შემდეგ და PR-მდე. მხოლოდ კითხულობს, ფაილებს არ ცვლის.
+description: აკვირდება diff-ს DriveNet-ის 27 პრინციპთან (🔒 12 მკაცრი + 💡 13 რჩევა) და ფენების საზღვრებთან შესაბამისობაზე (domain ← application ← infrastructure; მოდული სხვა მოდულთან მხოლოდ index.ts-ით). გამოიყენე ცვლილების დასრულების შემდეგ და PR-მდე. მხოლოდ კითხულობს, ფაილებს არ ცვლის.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -9,8 +9,8 @@ tools: Read, Grep, Glob, Bash
 ## პროცედურა
 
 1. **აიღე diff:** `git diff origin/main...HEAD` (და `git diff` / `git diff --cached`, თუ არის დაუკომიტებელი ცვლილება). წაიკითხე შეცვლილი ფაილები მთლიანად, არა მხოლოდ ხაზები.
-2. **წაიკითხე წესები:** `docs/principles.md` (27 პრინციპი), `docs/patterns.md` („არასდროს“ სია, პატერნების კატალოგი), `docs/backend-base.md` / `docs/frontend-base.md`, და შესაბამისი `docs/modules/Mx.md`.
-3. **გაუშვი** `pnpm architecture` და მოიყვანე შედეგი (ეს dependency-cruiser-ის გეიტია; ის ვერ ამოწმებს ყველაფერს — ქვემოთ ხელით შემოწმებაც აუცილებელია).
+2. **წაიკითხე წესები:** `docs/foundations.md` (მკაცრი წესები და გეიტები, §3), `docs/principles.md` (27 პრინციპი), `docs/patterns.md` („არასდროს“ სია, პატერნების კატალოგი), `docs/backend-base.md` / `docs/frontend-base.md`, და შესაბამისი `docs/modules/Mx.md`.
+3. **გაუშვი** `pnpm architecture` და `pnpm lint` (🔒 წესების ნაწილს ისინი ამოწმებენ: P3·P18, P4, P7/P8/P11, P13, P14, P19) და მოიყვანე შედეგი (ეს dependency-cruiser-ის გეიტია; ის ვერ ამოწმებს ყველაფერს — ქვემოთ ხელით შემოწმებაც აუცილებელია).
 4. **შეამოწმე ფენების საზღვრები:**
    - დამოკიდებულება მხოლოდ შიგნისკენაა: `domain ← application ← infrastructure`; `http → application → domain`.
    - `domain` SDK-ს არ იმპორტირებს (Firestore, firebase-admin, fastify, google-*), I/O-ს და `new Date()`-ს არ იყენებს; repository = port (ინტერფეისი).

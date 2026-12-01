@@ -46,6 +46,14 @@ module.exports = {
       to: { dependencyTypes: ["npm", "npm-dev", "npm-peer", "npm-optional"] },
     },
     {
+      name: "application-and-domain-not-to-adapters",
+      severity: "error",
+      comment:
+        "Principles 7, 8, 11: feature modules reach the outside world through ports only. Adapters (shared/infrastructure) are wired in the composition root and run in jobs, never imported by domain/application.",
+      from: { path: `${MODULE}(domain|application)/`, pathNot: "\\.test\\.ts$" },
+      to: { path: "^apps/api/src/shared/infrastructure/" },
+    },
+    {
       name: "application-not-to-outer",
       severity: "error",
       comment:

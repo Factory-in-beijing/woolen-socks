@@ -34,3 +34,9 @@ Where each principle is enforced today. **Enforced** = a test or CI gate fails w
 ## Known gaps (not violations — nothing to follow yet)
 
 Kill switch and minimum-version config endpoint · 5xx/latency alert thresholds · circuit breaker (BOG) · admin MFA · Load Balancer + Cloud Armor and read cache (on demand per the guide) · tenant-scoped repositories (arrive with the first module repository).
+
+## Hard rules vs advice (final guide)
+
+🔒 **Hard (gate-enforced):** P1, P3·P18, P4, P6, P7, P8·P11, P9, P10, P13, P14, P15, P19 — a red gate means the work is not finished. 💡 **Advice (review/test):** P2, P5, P12, P16, P17, P20–P27. Gate-by-gate status and the gap list live in [`foundations.md`](foundations.md) §3 / §3.1.
+
+Added with the final-guide alignment ([ADR-0003](adr/0003-final-guide-alignment.md)): **P13** — no bare `throw new Error` in `apps/api/src/modules/**` (ESLint); **P14** — no `new Date()` / `Date.now()` in `apps/api/src` except `shared/clock.ts` (ESLint); **P7/P8/P11** — `modules/*/(domain|application)` never import `shared/infrastructure` (dependency-cruiser `application-and-domain-not-to-adapters`). Each was checked with a planted violation.

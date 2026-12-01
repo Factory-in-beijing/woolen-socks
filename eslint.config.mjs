@@ -35,6 +35,52 @@ export default tseslint.config(
     },
   },
   {
+    // Principle 14: time is injected (Clock). No ambient clock in the API except the Clock implementation itself.
+    files: ["apps/api/src/**/*.ts"],
+    ignores: ["apps/api/src/shared/clock.ts", "**/*.test.ts", "**/testing.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "NewExpression[callee.name='Date'][arguments.length=0]",
+          message:
+            "Principle 14: do not read the ambient clock; inject `Clock` and call clock.now().",
+        },
+        {
+          selector: "CallExpression[callee.object.name='Date'][callee.property.name='now']",
+          message:
+            "Principle 14: do not read the ambient clock; inject `Clock` and call clock.now().",
+        },
+      ],
+    },
+  },
+  {
+    // Principle 13: an expected business failure is an AppError (problem+json), never a bare Error.
+    // Bare `throw new Error` stays allowed in shared/ and tests (programmer errors, adapters), not in feature modules.
+    files: ["apps/api/src/modules/**/*.ts"],
+    ignores: ["**/*.test.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "ThrowStatement > NewExpression[callee.name='Error']",
+          message:
+            "Principle 13: model expected failures as AppError (problem+json), not `new Error`.",
+        },
+        {
+          selector: "NewExpression[callee.name='Date'][arguments.length=0]",
+          message:
+            "Principle 14: do not read the ambient clock; inject `Clock` and call clock.now().",
+        },
+        {
+          selector: "CallExpression[callee.object.name='Date'][callee.property.name='now']",
+          message:
+            "Principle 14: do not read the ambient clock; inject `Clock` and call clock.now().",
+        },
+      ],
+    },
+  },
+  {
     files: ["**/*.{js,cjs,mjs}", "**/*.config.ts", "load/**", "e2e/**"],
     languageOptions: { parserOptions: { projectService: false } },
     rules: {
