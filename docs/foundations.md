@@ -17,6 +17,16 @@
 - ცვალებადი წესი (ვადა, ზღვარი, ნაბიჯი, ტექსტი, პაკეტი) — definition/config-ში, ვერსიით.
 - კოდის ენა — ინგლისური (იხ. §8).
 
+### 2.1 · სამი ფუნდამენტური კონვენცია — მოქნილობისთვის (ახლა იაფია, მერე — ძვირი)
+
+პირველივე მოდულიდან ვიყენებთ, რადგან მერე ცოცხალი მონაცემის მიგრაცია დაგვჭირდება. სრული ტექსტი — [`guide/architecture-guide.en.md`](guide/architecture-guide.en.md) §5.11.
+
+1. **საბაზისო ველები ყველა დოკუმენტზე:** `id` (გაუმჭვირვალე) · `workspaceId` · `schemaVersion` · `version` (optimistic concurrency) · `createdAt`/`updatedAt` (UTC). ბიზნეს-ID — მხოლოდ უნიკალურობისთვის (slot, payout). წაშლის ნაცვლად — სტატუსი; ისტორია (ledger, audit) არასდროს იშლება.
+2. **მოვლენის ერთიანი ფორმა outbox-ში:** `{ id, type, version, occurredAt, aggregateId, payload }`, `type` — მოვლენა (მაგ. `lesson.cancelled`). ახალი ფუნქცია = ახალი მომხმარებელი; წარმოებელი კოდი არ იცვლება.
+3. **Tenant-scoped repository პირველი მოდულიდან:** repository `workspaceId`-ის გარეშე ვერ შეიქმნება; `workspaceId` მოდის principal-იდან, არასდროს body-დან; cross-tenant ტესტი ყოველ რესურსზე.
+
+განზრახ **ახლა არ ვწყვეტთ** (P17): read model-ის rebuild პატერნი (პირველ projection-ზე, M3 listing), BigQuery export (როცა ანგარიშები დაგვჭირდება), დამატებითი ADR-ები.
+
 ## 3 · 12 მკაცრი წესი — გეიტი ამოწმებს (წითელი = სამუშაო არ დასრულებულა)
 
 | P      | წესი                                         | გეიტი                                                                                                         | რეპოში ახლა                                                                      |

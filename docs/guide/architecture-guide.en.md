@@ -302,6 +302,16 @@ Root collection + owner field; one screen = one read; `schemaVersion` on every d
 
 **[repo note]** `internal_error` (500) is added for bugs; `429` is `retryable=false`. See ADR-0001.
 
+### 5.11 Three foundation conventions — flexibility (cheap now, expensive later)
+
+These are the one-way doors: decided now, applied from the first module, because changing them later means migrating live data.
+
+1. **Base fields on every document:** `id` (opaque, no business meaning) · `workspaceId` · `schemaVersion` · `version` (optimistic concurrency) · `createdAt` / `updatedAt` (UTC). A business-meaningful ID only where uniqueness is required (slot, payout — create-only). Status instead of deletion; history (ledger, audit) is never deleted.
+2. **One event shape in the outbox:** every job is an event `{ id, type, version, occurredAt, aggregateId, payload }`, where `type` names the event (e.g. `lesson.cancelled`). A new feature (notification, analytics, integration) is a new consumer; the producing code does not change.
+3. **Tenant-scoped repository from the first module:** a repository cannot be created without a `workspaceId`; `workspaceId` comes from the principal, never from the body; a cross-tenant test runs on every resource.
+
+Deliberately **not** decided now (YAGNI, P17): a read-model rebuild pattern (when the first projection — M3 listing — is built), BigQuery export (when reports are needed), extra ADRs. Repository ports, a generic ledger, permissions as data and additive-only API already exist or are already rules.
+
 ### 5.10 API standards (web = mobile = admin)
 
 Auth: Firebase ID token as `Authorization: Bearer`, verified by the service. Workspace: `X-Workspace-Id`. Writes: `Idempotency-Key`. Lists: `cursor` + `limit` (no offset). Time: UTC ISO-8601 + business date in Asia/Tbilisi; money: integer tetri + currency. Versioning: `/v1`, additions only; minimum app version lives in config.
