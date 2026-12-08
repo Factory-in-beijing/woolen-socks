@@ -16,10 +16,6 @@ export const art7 =
   '<svg width="32" height="32" viewBox="0 0 40 40"><path d="M10 11.500a4 4 0 0 1 3.700-2.500h12.600a4 4 0 0 1 3.700 2.500L33 19H7z" fill="#3A4BD6"></path><path d="M12.500 12.500h15l2 5h-19z" fill="#C9D0F5"></path><rect x="4" y="18" width="32" height="12" rx="5" fill="#0E1C91"></rect><circle cx="11" cy="24" r="2.600" fill="#FFB200"></circle><circle cx="29" cy="24" r="2.600" fill="#FFB200"></circle><rect x="16" y="23" width="8" height="2.400" rx="1.200" fill="#3A4BD6"></rect><rect x="7" y="29" width="5" height="5" rx="2" fill="#0E1C91"></rect><rect x="28" y="29" width="5" height="5" rx="2" fill="#0E1C91"></rect></svg>';
 export const art8 =
   '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A2A9C8" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"></path></svg>';
-export const art9 =
-  '<svg width="32" height="32" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#0E1C91"></circle><ellipse cx="20" cy="20" rx="7" ry="16" fill="none" stroke="#FFB200" stroke-width="2.400"></ellipse><path d="M4.500 20h31M7 12h26M7 28h26" stroke="#3A4BD6" stroke-width="2"></path><path d="M4.500 20h31" stroke="#FFB200" stroke-width="2.400"></path></svg>';
-export const art10 =
-  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A2A9C8" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"></path></svg>';
 export const art11 =
   '<svg width="32" height="32" viewBox="0 0 40 40"><circle cx="20" cy="6" r="2.500" fill="#0E1C91"></circle><path d="M20 7c-6 0-9.500 4.500-9.500 10.500 0 5-2.500 7.500-3.500 8.500h26c-1-1-3.500-3.500-3.500-8.500C29.500 11.500 26 7 20 7z" fill="#FFB200"></path><rect x="7" y="25" width="26" height="4" rx="2" fill="#0E1C91"></rect><circle cx="20" cy="33" r="3.200" fill="#0E1C91"></circle></svg>';
 export const art12 =
@@ -40,11 +36,5 @@ export const art19 =
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D92D3A" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg>';
 export const art20 =
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg>';
-export const art21 =
-  '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C3C8E8" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.500 12 3l9 7.500V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>';
-export const art22 =
-  '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C3C8E8" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M10 9.500v5l4.500-2.500z"></path></svg>';
-export const art23 =
-  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1C91" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>';
 export const art26 =
   '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0A0E2E" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500"></path></svg>';

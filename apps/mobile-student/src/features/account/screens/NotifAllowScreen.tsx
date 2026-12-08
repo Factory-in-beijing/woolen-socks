@@ -9,7 +9,13 @@ import { strings } from "../strings";
 
 const s = strings.notifAllow;
 
-export function NotifAllowScreen() {
+type NotifAllowScreenProps = {
+  /** Where the student goes after answering the prompt (or closing it). */
+  continueTo: string;
+};
+
+/** The "Allow notifications" prompt; the account flow and the after-payment flow share it and differ only in where they go next. */
+export function NotifAllowScreen({ continueTo }: NotifAllowScreenProps) {
   const router = useRouter();
   const vm = useNotifAllowViewModel();
   return (
@@ -59,7 +65,7 @@ export function NotifAllowScreen() {
       </View>
       <Pressable
         style={styles.link}
-        onPress={() => router.push("/account")}
+        onPress={() => router.push(continueTo)}
         accessibilityRole="link"
         accessibilityLabel="Close"
       >
@@ -109,7 +115,7 @@ export function NotifAllowScreen() {
         </Pressable>
         <Pressable
           style={styles.link2}
-          onPress={() => router.push("/account")}
+          onPress={() => router.push(continueTo)}
           accessibilityRole="link"
         >
           <Text style={styles.label4}>{s.notNow}</Text>
@@ -126,7 +132,7 @@ export function NotifAllowScreen() {
               <View style={styles.box19}>
                 <Pressable
                   style={styles.link3}
-                  onPress={() => router.push("/account")}
+                  onPress={() => router.push(continueTo)}
                   accessibilityRole="link"
                 >
                   <Text style={styles.label5}>{s.dontAllow}</Text>

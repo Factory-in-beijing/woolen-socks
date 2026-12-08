@@ -1,18 +1,61 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Fragment } from "react";
 import { useRouter } from "expo-router";
-import { useMistakesViewModel } from "../hooks/useMistakesViewModel";
+import { useReviewListViewModel, type ReviewMode } from "../hooks/useReviewListViewModel";
 import { SvgXml } from "react-native-svg";
 import { font } from "@/theme/fonts";
 import { ScreenFrame } from "@/components/ScreenFrame";
-import * as art from "../art/mistakes.art";
+import { BottomTabBar } from "@/components/BottomTabBar";
+
+import * as art from "../art/reviewList.art";
+import { reviewHeroArt } from "../art/reviewHero.art";
 import { strings } from "../strings";
 
-const s = strings.mistakes;
+const s = strings.reviewList;
 
-export function MistakesScreen() {
+/** What differs between the two lists: wording, hero banner and its colours. */
+const MODES = {
+  mistakes: {
+    copy: strings.mistakes,
+    hero: reviewHeroArt.mistakes,
+    theme: StyleSheet.create({
+      badge: { backgroundColor: "#D92D3A" },
+      badgeText: { color: "#FFFFFF" },
+      hero: {
+        backgroundImage:
+          "radial-gradient(120% 90% at 50% 0%, #2638DA 0%, #0E1C91 55%, #08106A 100%)",
+        boxShadow: "0 20px 34px -18px rgba(14,28,145,0.6)",
+      },
+      heroEyebrow: { color: "rgba(255,255,255,0.72)" },
+      heroTitle: { color: "#FFFFFF" },
+      heroHint: { color: "rgba(255,255,255,0.72)" },
+      heroPlay: { backgroundColor: "#FFB200", boxShadow: "0 0 0 6px rgba(255,255,255,0.12)" },
+    }),
+  },
+  saved: {
+    copy: strings.saved,
+    hero: reviewHeroArt.saved,
+    theme: StyleSheet.create({
+      badge: { backgroundColor: "#FFB200" },
+      badgeText: { color: "#0A0E2E" },
+      hero: {
+        backgroundImage:
+          "radial-gradient(120% 90% at 50% 0%, #FFD266 0%, #FFB200 55%, #F2A100 100%)",
+        boxShadow: "0 20px 34px -18px rgba(176,122,0,0.65)",
+      },
+      heroEyebrow: { color: "rgba(10,14,46,0.7)" },
+      heroTitle: { color: "#0A0E2E" },
+      heroHint: { color: "rgba(10,14,46,0.7)" },
+      heroPlay: { backgroundColor: "#0E1C91", boxShadow: "0 0 0 6px rgba(255,255,255,0.35)" },
+    }),
+  },
+} as const;
+
+/** The Mistakes and Saved lists: the same screen, filtered by ticket / sign and topic. */
+export function ReviewListScreen({ mode }: { mode: ReviewMode }) {
   const router = useRouter();
-  const vm = useMistakesViewModel();
+  const vm = useReviewListViewModel(mode);
+  const { copy, hero, theme } = MODES[mode];
   return (
     <ScreenFrame background="#F6F7FD">
       <View style={styles.header}>
@@ -25,9 +68,9 @@ export function MistakesScreen() {
           <SvgXml xml={art.art1} width={20} height={20} />
         </Pressable>
         <View style={styles.box}>
-          <Text style={styles.label}>{s.mistakes}</Text>
-          <View style={styles.box2}>
-            <Text style={styles.label2}>{s.n60}</Text>
+          <Text style={styles.label}>{copy.title}</Text>
+          <View style={[styles.box2, theme.badge]}>
+            <Text style={[styles.label2, theme.badgeText]}>{vm.allN}</Text>
           </View>
         </View>
         <View style={styles.box3} />
@@ -64,18 +107,18 @@ export function MistakesScreen() {
       <ScrollView style={styles.box4} showsVerticalScrollIndicator={false}>
         <View style={styles.box5}>
           <Pressable
-            style={styles.link2}
+            style={[styles.link2, theme.hero]}
             onPress={() => router.push("/quick-test-run")}
             accessibilityRole="link"
           >
-            <SvgXml xml={art.art5} width={350} height={120} style={styles.artBox} />
+            <SvgXml xml={hero.art5} width={350} height={120} style={styles.artBox} />
             <View style={styles.box6}>
-              <Text style={styles.text2}>{s.practiseYourMistakes}</Text>
-              <Text style={styles.text3}>{vm.heroTitle}</Text>
-              <Text style={styles.text4}>{s.getOneRightTwice}</Text>
+              <Text style={[styles.text2, theme.heroEyebrow]}>{copy.practise}</Text>
+              <Text style={[styles.text3, theme.heroTitle]}>{vm.heroTitle}</Text>
+              <Text style={[styles.text4, theme.heroHint]}>{copy.hint}</Text>
             </View>
-            <View style={styles.box7}>
-              <SvgXml xml={art.art6} width={22} height={22} />
+            <View style={[styles.box7, theme.heroPlay]}>
+              <SvgXml xml={hero.art6} width={22} height={22} />
             </View>
           </Pressable>
           {vm.showChips ? (
@@ -183,33 +226,7 @@ export function MistakesScreen() {
           </View>
         </View>
       </ScrollView>
-      <View style={styles.box19} />
-      <View style={styles.nav}>
-        <Pressable
-          style={styles.link4}
-          onPress={() => router.push("/home-signed-in")}
-          accessibilityRole="link"
-        >
-          <SvgXml xml={art.art14} width={20} height={20} />
-          <Text style={styles.label8}>{s.home}</Text>
-        </Pressable>
-        <Pressable
-          style={styles.link5}
-          onPress={() => router.push("/my-course")}
-          accessibilityRole="link"
-          accessibilityLabel="My course"
-        >
-          <SvgXml xml={art.art15} width={22} height={22} />
-        </Pressable>
-        <Pressable
-          style={styles.link5}
-          onPress={() => router.push("/account")}
-          accessibilityRole="link"
-          accessibilityLabel="Account"
-        >
-          <SvgXml xml={art.art16} width={22} height={22} />
-        </Pressable>
-      </View>
+      <BottomTabBar active="home" state="purchased" fade />
     </ScreenFrame>
   );
 }
@@ -257,12 +274,10 @@ const styles = StyleSheet.create({
     paddingLeft: 7,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#D92D3A",
     borderRadius: 12,
   },
   label2: {
     fontFamily: font.spaceGrotesk[700],
-    color: "#FFFFFF",
     fontSize: 12,
     letterSpacing: -0.3,
   },
@@ -326,9 +341,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexShrink: 0,
     overflow: "hidden",
-    backgroundImage: "radial-gradient(120% 90% at 50% 0%, #2638DA 0%, #0E1C91 55%, #08106A 100%)",
     borderRadius: 28,
-    boxShadow: "0 20px 34px -18px rgba(14,28,145,0.6)",
   },
   artBox: {
     position: "absolute",
@@ -344,14 +357,12 @@ const styles = StyleSheet.create({
   },
   text2: {
     fontFamily: font.manrope[700],
-    color: "rgba(255,255,255,0.72)",
     fontSize: 12,
     lineHeight: 12,
     textDecorationLine: "none",
   },
   text3: {
     fontFamily: font.manrope[800],
-    color: "#FFFFFF",
     fontSize: 22,
     letterSpacing: -0.7,
     lineHeight: 24.2,
@@ -359,7 +370,6 @@ const styles = StyleSheet.create({
   },
   text4: {
     fontFamily: font.manrope[700],
-    color: "rgba(255,255,255,0.72)",
     fontSize: 12,
     lineHeight: 15.6,
     textDecorationLine: "none",
@@ -372,9 +382,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     flexShrink: 0,
-    backgroundColor: "#FFB200",
     borderRadius: 28,
-    boxShadow: "0 0 0 6px rgba(255,255,255,0.12)",
   },
   boxContent: {
     flexDirection: "row",
@@ -542,56 +550,5 @@ const styles = StyleSheet.create({
     color: "#6B7396",
     fontSize: 13,
     textAlign: "center",
-  },
-  box19: {
-    position: "absolute",
-    left: 0,
-    top: 722,
-    right: 0,
-    height: 22,
-    backgroundImage: "linear-gradient(180deg, rgba(246,247,253,0), #F6F7FD)",
-  },
-  nav: {
-    flexDirection: "row",
-    position: "absolute",
-    left: 20,
-    right: 20,
-    bottom: 24,
-    height: 60,
-    paddingTop: 0,
-    paddingRight: 6,
-    paddingBottom: 0,
-    paddingLeft: 6,
-    justifyContent: "space-between",
-    alignItems: "center",
-    backgroundColor: "#0A0E2E",
-    borderRadius: 30,
-    boxShadow: "0 14px 34px rgba(10,14,46,0.3)",
-  },
-  link4: {
-    flexDirection: "row",
-    height: 48,
-    paddingTop: 0,
-    paddingRight: 20,
-    paddingBottom: 0,
-    paddingLeft: 16,
-    gap: 8,
-    alignItems: "center",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 24,
-  },
-  label8: {
-    fontFamily: font.manrope[800],
-    color: "#0A0E2E",
-    fontSize: 14,
-    textDecorationLine: "none",
-  },
-  link5: {
-    flexDirection: "row",
-    width: 86,
-    height: 48,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 24,
   },
 });

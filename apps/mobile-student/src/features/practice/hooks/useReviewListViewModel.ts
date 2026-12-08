@@ -21,13 +21,15 @@ export type ReviewRow = {
   lineColor: string;
 };
 
+export type ReviewMode = "mistakes" | "saved";
+
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 /**
  * Mistakes and Saved share one list screen: filter by ticket/sign, then by topic.
  * `mode` decides the data set and the wording ("to fix" / "saved").
  */
-export function useReviewListViewModel(mode: "mistakes" | "saved") {
+export function useReviewListViewModel(mode: ReviewMode) {
   const data: ReviewSample = mode === "mistakes" ? sampleMistakes : sampleSaved;
   const word = mode === "mistakes" ? "to fix" : "saved";
   const [type, setType] = useState<TypeFilter>("all");

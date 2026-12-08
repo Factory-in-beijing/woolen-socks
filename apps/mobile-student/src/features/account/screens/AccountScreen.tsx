@@ -5,6 +5,8 @@ import { useAccountViewModel } from "../hooks/useAccountViewModel";
 import { SvgXml } from "react-native-svg";
 import { font } from "@/theme/fonts";
 import { ScreenFrame } from "@/components/ScreenFrame";
+import { BottomTabBar } from "@/components/BottomTabBar";
+
 import * as art from "../art/account.art";
 import { CATEGORY_ICONS } from "@/components/categoryIcons";
 import { strings } from "../strings";
@@ -219,33 +221,7 @@ export function AccountScreen() {
           <Text style={styles.text15}>{s.drivenetVersion10}</Text>
         </View>
       </ScrollView>
-      <View style={styles.box18} />
-      <View style={styles.nav}>
-        <Pressable
-          style={styles.link5}
-          onPress={() => router.push("/home-signed-in")}
-          accessibilityRole="link"
-          accessibilityLabel="Home"
-        >
-          <SvgXml xml={art.art21} width={22} height={22} />
-        </Pressable>
-        <Pressable
-          style={styles.link5}
-          onPress={() => router.push("/my-course")}
-          accessibilityRole="link"
-          accessibilityLabel="My course"
-        >
-          <SvgXml xml={art.art22} width={22} height={22} />
-        </Pressable>
-        <Pressable
-          style={styles.link6}
-          onPress={() => router.push("/account")}
-          accessibilityRole="link"
-        >
-          <SvgXml xml={art.art23} width={20} height={20} />
-          <Text style={styles.label10}>{s.account}</Text>
-        </Pressable>
-      </View>
+      <BottomTabBar active="account" state="purchased" fade />
       {vm.catOpen ? (
         <>
           <Pressable
@@ -720,57 +696,6 @@ const styles = StyleSheet.create({
     color: "#A2A9C8",
     fontSize: 12,
     textAlign: "center",
-  },
-  box18: {
-    position: "absolute",
-    left: 0,
-    top: 722,
-    right: 0,
-    height: 22,
-    backgroundImage: "linear-gradient(180deg, rgba(246,247,253,0), #F6F7FD)",
-  },
-  nav: {
-    flexDirection: "row",
-    position: "absolute",
-    left: 20,
-    right: 20,
-    bottom: 24,
-    height: 60,
-    paddingTop: 0,
-    paddingRight: 6,
-    paddingBottom: 0,
-    paddingLeft: 6,
-    justifyContent: "space-between",
-    alignItems: "center",
-    backgroundColor: "#0A0E2E",
-    borderRadius: 30,
-    boxShadow: "0 14px 34px rgba(10,14,46,0.3)",
-  },
-  link5: {
-    flexDirection: "row",
-    width: 86,
-    height: 48,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 24,
-  },
-  link6: {
-    flexDirection: "row",
-    height: 48,
-    paddingTop: 0,
-    paddingRight: 20,
-    paddingBottom: 0,
-    paddingLeft: 16,
-    gap: 8,
-    alignItems: "center",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 24,
-  },
-  label10: {
-    fontFamily: font.manrope[800],
-    color: "#0A0E2E",
-    fontSize: 14,
-    textDecorationLine: "none",
   },
   button4: {
     position: "absolute",

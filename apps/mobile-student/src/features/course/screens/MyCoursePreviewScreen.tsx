@@ -4,14 +4,22 @@ import { useSignInGate } from "../hooks/useSignInGate";
 import { SvgXml } from "react-native-svg";
 import { font } from "@/theme/fonts";
 import { ScreenFrame } from "@/components/ScreenFrame";
-import * as art from "../art/myCourseMember.art";
+import { BottomTabBar } from "@/components/BottomTabBar";
+import type { AccountState } from "@/navigation/accountState";
+
+import * as art from "../art/myCoursePreview.art";
 import { strings } from "../strings";
 
-const s = strings.myCourseMember;
+const s = strings.myCoursePreview;
 
-export function MyCourseMemberScreen() {
+/** Who is looking at the course preview: a visitor without an account, or a signed-in student who has not bought the course. */
+export type CourseAudience = Extract<AccountState, "guest" | "member">;
+
+/** The course preview with its locked content and a "get the course" offer, for visitors and for students who have not bought it. */
+export function MyCoursePreviewScreen({ audience }: { audience: CourseAudience }) {
   const router = useRouter();
   const vm = useSignInGate();
+  const isGuest = audience === "guest";
   return (
     <ScreenFrame background="#F6F7FD">
       <SvgXml xml={art.art1} width={0} height={0} style={styles.artBox} />
@@ -54,9 +62,9 @@ export function MyCourseMemberScreen() {
             </View>
           </View>
           <Pressable
-            style={styles.link2}
-            onPress={() => router.push("/lesson-free")}
-            accessibilityRole="link"
+            style={styles.button}
+            onPress={isGuest ? vm.askSignIn : () => router.push("/lesson-free")}
+            accessibilityRole={isGuest ? "button" : "link"}
             accessibilityLabel="Watch lesson 1 free"
           >
             <View style={styles.box10}>
@@ -88,7 +96,7 @@ export function MyCourseMemberScreen() {
               <View style={styles.box17} />
               <View style={styles.box18}>
                 <Pressable
-                  style={styles.link3}
+                  style={styles.link2}
                   onPress={() => router.push("/get-course")}
                   accessibilityRole="link"
                   accessibilityLabel="Module 1: Convention & administrative law, 2 videos, 52 tickets"
@@ -111,7 +119,7 @@ export function MyCourseMemberScreen() {
                   </View>
                 </Pressable>
                 <Pressable
-                  style={styles.link3}
+                  style={styles.link2}
                   onPress={() => router.push("/get-course")}
                   accessibilityRole="link"
                   accessibilityLabel="Module 2: Complete road signs, 8 videos, 204 tickets"
@@ -134,7 +142,7 @@ export function MyCourseMemberScreen() {
                   </View>
                 </Pressable>
                 <Pressable
-                  style={styles.link3}
+                  style={styles.link2}
                   onPress={() => router.push("/get-course")}
                   accessibilityRole="link"
                   accessibilityLabel="Module 3: Traffic lights & intersections, 5 videos, 99 tickets"
@@ -157,7 +165,7 @@ export function MyCourseMemberScreen() {
                   </View>
                 </Pressable>
                 <Pressable
-                  style={styles.link3}
+                  style={styles.link2}
                   onPress={() => router.push("/get-course")}
                   accessibilityRole="link"
                   accessibilityLabel="Module 4: Controller & special signals, 3 videos, 57 tickets"
@@ -180,7 +188,7 @@ export function MyCourseMemberScreen() {
                   </View>
                 </Pressable>
                 <Pressable
-                  style={styles.link3}
+                  style={styles.link2}
                   onPress={() => router.push("/get-course")}
                   accessibilityRole="link"
                   accessibilityLabel="Module 5: Lights, hazards & malfunctions, 4 videos, 55 tickets"
@@ -203,7 +211,7 @@ export function MyCourseMemberScreen() {
                   </View>
                 </Pressable>
                 <Pressable
-                  style={styles.link3}
+                  style={styles.link2}
                   onPress={() => router.push("/get-course")}
                   accessibilityRole="link"
                   accessibilityLabel="Module 6: Manoeuvres, overtaking & parking, 5 videos, 151 tickets"
@@ -226,7 +234,7 @@ export function MyCourseMemberScreen() {
                   </View>
                 </Pressable>
                 <Pressable
-                  style={styles.link3}
+                  style={styles.link2}
                   onPress={() => router.push("/get-course")}
                   accessibilityRole="link"
                   accessibilityLabel="Module 7: Speed & special zones, 4 videos, 114 tickets"
@@ -249,7 +257,7 @@ export function MyCourseMemberScreen() {
                   </View>
                 </Pressable>
                 <Pressable
-                  style={styles.link3}
+                  style={styles.link2}
                   onPress={() => router.push("/get-course")}
                   accessibilityRole="link"
                   accessibilityLabel="Module 8: Safety, distance & eco-driving, 4 videos, 146 tickets"
@@ -272,7 +280,7 @@ export function MyCourseMemberScreen() {
                   </View>
                 </Pressable>
                 <Pressable
-                  style={styles.link3}
+                  style={styles.link2}
                   onPress={() => router.push("/get-course")}
                   accessibilityRole="link"
                   accessibilityLabel="Module 9: First aid, 1 videos, 43 tickets"
@@ -308,38 +316,12 @@ export function MyCourseMemberScreen() {
           </View>
         </View>
       </ScrollView>
-      <View style={styles.box26} />
-      <View style={styles.nav}>
-        <Pressable
-          style={styles.link4}
-          onPress={() => router.push("/home-member")}
-          accessibilityRole="link"
-          accessibilityLabel="Home"
-        >
-          <SvgXml xml={art.art28} width={22} height={22} />
-        </Pressable>
-        <Pressable
-          style={styles.link5}
-          onPress={() => router.push("/my-course-member")}
-          accessibilityRole="link"
-        >
-          <SvgXml xml={art.art29} width={20} height={20} />
-          <Text style={styles.label7}>{s.myCourse}</Text>
-        </Pressable>
-        <Pressable
-          style={styles.link4}
-          onPress={() => router.push("/account")}
-          accessibilityRole="link"
-          accessibilityLabel="Account"
-        >
-          <SvgXml xml={art.art30} width={22} height={22} />
-        </Pressable>
-      </View>
-      {vm.gate ? (
+      <BottomTabBar active="course" state={audience} fade />
+      {isGuest && vm.gate ? (
         <>
           <View style={styles.box27}>
             <Pressable
-              style={styles.button}
+              style={styles.button2}
               onPress={vm.closeGate}
               accessibilityRole="button"
               accessibilityLabel="Close"
@@ -356,7 +338,7 @@ export function MyCourseMemberScreen() {
                 <Text style={styles.text12}>{s.yourPhoneNumberAnd}</Text>
               </View>
               <Pressable
-                style={styles.link6}
+                style={styles.link5}
                 onPress={() => router.push("/sign-in")}
                 accessibilityRole="link"
               >
@@ -365,7 +347,7 @@ export function MyCourseMemberScreen() {
                   <SvgXml xml={art.art32} width={18} height={18} />
                 </View>
               </Pressable>
-              <Pressable style={styles.button2} onPress={vm.closeGate} accessibilityRole="button">
+              <Pressable style={styles.button3} onPress={vm.closeGate} accessibilityRole="button">
                 <Text style={styles.label8}>{s.notNow}</Text>
               </Pressable>
             </View>
@@ -536,9 +518,10 @@ const styles = StyleSheet.create({
     backgroundColor: "#0A0E2E",
     borderRadius: 20,
   },
-  link2: {
+  button: {
     flexDirection: "row",
     position: "relative",
+    width: "100%",
     padding: 12,
     gap: 12,
     alignItems: "center",
@@ -595,6 +578,7 @@ const styles = StyleSheet.create({
     color: "#8A5A00",
     fontSize: 10,
     letterSpacing: 0.6,
+    textAlign: "left",
     textDecorationLine: "none",
   },
   text5: {
@@ -603,6 +587,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     letterSpacing: -0.2,
     lineHeight: 18,
+    textAlign: "left",
     textDecorationLine: "none",
   },
   text6: {
@@ -611,6 +596,7 @@ const styles = StyleSheet.create({
     color: "#8A93B8",
     fontSize: 12,
     lineHeight: 14.4,
+    textAlign: "left",
     textDecorationLine: "none",
   },
   artBox3: {
@@ -676,7 +662,7 @@ const styles = StyleSheet.create({
     position: "relative",
     gap: 20,
   },
-  link3: {
+  link2: {
     flexDirection: "row",
     position: "relative",
     gap: 16,
@@ -772,57 +758,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 12,
   },
-  box26: {
-    position: "absolute",
-    left: 0,
-    top: 722,
-    right: 0,
-    height: 22,
-    backgroundImage: "linear-gradient(180deg, rgba(246,247,253,0), #F6F7FD)",
-  },
-  nav: {
-    flexDirection: "row",
-    position: "absolute",
-    left: 20,
-    right: 20,
-    bottom: 24,
-    height: 60,
-    paddingTop: 0,
-    paddingRight: 6,
-    paddingBottom: 0,
-    paddingLeft: 6,
-    justifyContent: "space-between",
-    alignItems: "center",
-    backgroundColor: "#0A0E2E",
-    borderRadius: 30,
-    boxShadow: "0 14px 34px rgba(10,14,46,0.3)",
-  },
-  link4: {
-    flexDirection: "row",
-    width: 86,
-    height: 48,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 24,
-  },
-  link5: {
-    flexDirection: "row",
-    height: 48,
-    paddingTop: 0,
-    paddingRight: 20,
-    paddingBottom: 0,
-    paddingLeft: 16,
-    gap: 8,
-    alignItems: "center",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 24,
-  },
-  label7: {
-    fontFamily: font.manrope[800],
-    color: "#0A0E2E",
-    fontSize: 14,
-    textDecorationLine: "none",
-  },
   box27: {
     position: "absolute",
     zIndex: 20,
@@ -831,7 +766,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
   },
-  button: {
+  button2: {
     position: "absolute",
     top: 0,
     left: 0,
@@ -891,7 +826,7 @@ const styles = StyleSheet.create({
     lineHeight: 20.3,
     textAlign: "center",
   },
-  link6: {
+  link5: {
     flexDirection: "row",
     width: "100%",
     height: 56,
@@ -921,7 +856,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFB200",
     borderRadius: 20,
   },
-  button2: {
+  button3: {
     height: 40,
   },
   label8: {

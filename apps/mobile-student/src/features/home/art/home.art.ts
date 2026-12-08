@@ -9,12 +9,6 @@ export const art4 =
   '<svg width="171" height="256" viewBox="0 0 171 256" fill="none">\n      <path d="M0 62 Q0 44 17 39 L146 3 Q171 -4 171 22 V230 Q171 256 145 256 H26 Q0 256 0 230z" fill="#DDE2FA"></path>\n    </svg>';
 export const art5 =
   '<svg width="146" height="128" viewBox="20 18 128 112" fill="none">\n      \n      \n      <g transform="translate(84 76) rotate(-14) translate(-18 0)"><rect x="-34" y="-46" width="68" height="92" rx="12" fill="#ffb200"></rect></g><g transform="translate(84 76) rotate(13) translate(18 0)"><rect x="-34" y="-46" width="68" height="92" rx="12" fill="#9AA7EC"></rect></g><g transform="translate(84 74)">\n        <rect x="-36" y="-48" width="72" height="96" rx="13" fill="#0E1C91"></rect>\n        <rect x="-26" y="-38" width="52" height="24" rx="6" fill="rgba(255,255,255,0.16)"></rect>\n        <path d="M-18 -26h36" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"></path>\n        <rect x="-26" y="-6" width="52" height="10" rx="5" fill="rgba(255,255,255,0.22)"></rect>\n        <rect x="-26" y="10" width="52" height="10" rx="5" fill="#FFB200"></rect>\n        <path d="M-21 15l2.500 2.500 4.500-4.500" stroke="#0A0E2E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>\n        <rect x="-26" y="26" width="52" height="10" rx="5" fill="rgba(255,255,255,0.22)"></rect>\n      </g>\n    </svg>';
-export const art6 =
-  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1C91" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.500 12 3l9 7.500V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>';
-export const art7 =
-  '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C3C8E8" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M10 9.500v5l4.500-2.500z"></path></svg>';
-export const art8 =
-  '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C3C8E8" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>';
 export const art9 =
   '<svg width="171" height="124" viewBox="0 0 171 124" fill="none">\n      <path d="M0 50 Q0 34 16 29 L147 2 Q171 -3 171 20 V100 Q171 124 147 124 H24 Q0 124 0 100z" fill="#0E1C91"></path>\n    </svg>';
 export const art10 =

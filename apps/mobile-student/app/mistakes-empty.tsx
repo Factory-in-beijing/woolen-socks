@@ -1,1 +1,5 @@
-export { MistakesEmptyScreen as default } from "@/features/practice/screens/MistakesEmptyScreen";
+import { ReviewEmptyScreen } from "@/features/practice/screens/ReviewEmptyScreen";
+
+export default function MistakesEmptyRoute() {
+  return <ReviewEmptyScreen mode="mistakes" />;
+}

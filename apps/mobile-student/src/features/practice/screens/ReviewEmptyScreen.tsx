@@ -3,13 +3,50 @@ import { useRouter } from "expo-router";
 import { SvgXml } from "react-native-svg";
 import { font } from "@/theme/fonts";
 import { ScreenFrame } from "@/components/ScreenFrame";
-import * as art from "../art/mistakesEmpty.art";
+import * as art from "../art/reviewEmpty.art";
+import { reviewEmptyArt } from "../art/reviewEmptyVariant.art";
+import type { ReviewMode } from "../hooks/useReviewListViewModel";
 import { strings } from "../strings";
 
-const s = strings.mistakesEmpty;
+const s = strings.reviewEmpty;
 
-export function MistakesEmptyScreen() {
+/** What differs between the two empty states: wording, the two icons and the colours. */
+const MODES = {
+  mistakes: {
+    copy: strings.mistakesEmpty,
+    icons: reviewEmptyArt.mistakes,
+    theme: StyleSheet.create({
+      titleBox: { flexDirection: "column", width: 73, gap: 0, justifyContent: "center" },
+      disc: { backgroundImage: "linear-gradient(160deg, #FFFFFF 0%, #EEF1FF 100%)" },
+      badge: { backgroundColor: "#0E1C91" },
+      badgeText: { color: "#FFB200" },
+      cta: {
+        backgroundImage:
+          "radial-gradient(120% 140% at 0% 0%, #2638DA 0%, #0E1C91 60%, #08106A 100%)",
+      },
+      ctaText: { color: "#FFFFFF" },
+      ctaArrow: { backgroundColor: "#FFB200" },
+    }),
+  },
+  saved: {
+    copy: strings.savedEmpty,
+    icons: reviewEmptyArt.saved,
+    theme: StyleSheet.create({
+      titleBox: { flexDirection: "row", gap: 8 },
+      disc: { backgroundImage: "linear-gradient(160deg, #FFF8E6 0%, #FFE9AE 100%)" },
+      badge: { backgroundColor: "#FFB200" },
+      badgeText: { color: "#0A0E2E" },
+      cta: { backgroundColor: "#FFB200" },
+      ctaText: { color: "#0A0E2E" },
+      ctaArrow: { backgroundColor: "#0A0E2E" },
+    }),
+  },
+} as const;
+
+/** The empty state of the Mistakes and Saved lists. */
+export function ReviewEmptyScreen({ mode }: { mode: ReviewMode }) {
   const router = useRouter();
+  const { copy, icons, theme } = MODES[mode];
   return (
     <ScreenFrame background="#F6F7FD">
       <View style={styles.header}>
@@ -21,17 +58,17 @@ export function MistakesEmptyScreen() {
         >
           <SvgXml xml={art.art1} width={20} height={20} />
         </Pressable>
-        <View style={styles.box}>
-          <Text style={styles.label}>{s.mistakes}</Text>
+        <View style={[styles.box, theme.titleBox]}>
+          <Text style={styles.label}>{copy.title}</Text>
         </View>
         <View style={styles.box2} />
       </View>
       <View style={styles.box3}>
         <View style={styles.box4}>
-          <View style={styles.box5} />
+          <View style={[styles.box5, theme.disc]} />
           <View style={styles.box6} />
           <View style={styles.box7}>
-            <SvgXml xml={art.art2} width={100} height={100} />
+            <SvgXml xml={icons.art2} width={100} height={100} />
           </View>
           <View style={styles.box8}>
             <SvgXml xml={art.art3} width={44} height={44} />
@@ -41,39 +78,39 @@ export function MistakesEmptyScreen() {
           </View>
         </View>
         <View style={styles.box10}>
-          <Text style={styles.title}>{s.nothingToFix}</Text>
-          <Text style={styles.text}>{s.everyTicketAndSign}</Text>
+          <Text style={styles.title}>{copy.heading}</Text>
+          <Text style={styles.text}>{copy.sub}</Text>
         </View>
       </View>
       <View style={styles.box11}>
         <Text style={styles.text2}>{s.howItWorks}</Text>
         <View style={styles.box12}>
-          <View style={styles.box13}>
-            <Text style={styles.label2}>{s.n1}</Text>
+          <View style={[styles.box13, theme.badge]}>
+            <Text style={[styles.label2, theme.badgeText]}>{s.n1}</Text>
           </View>
-          <Text style={styles.text3}>{s.answerATicketOr}</Text>
+          <Text style={styles.text3}>{copy.step1}</Text>
         </View>
         <View style={styles.box12}>
-          <View style={styles.box13}>
-            <Text style={styles.label2}>{s.n2}</Text>
+          <View style={[styles.box13, theme.badge]}>
+            <Text style={[styles.label2, theme.badgeText]}>{s.n2}</Text>
           </View>
-          <Text style={styles.text3}>{s.getItRightTwice}</Text>
+          <Text style={styles.text3}>{copy.step2}</Text>
         </View>
         <View style={styles.box12}>
-          <View style={styles.box13}>
-            <Text style={styles.label2}>{s.n3}</Text>
+          <View style={[styles.box13, theme.badge]}>
+            <Text style={[styles.label2, theme.badgeText]}>{s.n3}</Text>
           </View>
-          <Text style={styles.text3}>{s.fewerMistakesHigherExam}</Text>
+          <Text style={styles.text3}>{copy.step3}</Text>
         </View>
       </View>
       <Pressable
-        style={styles.link2}
+        style={[styles.link2, theme.cta]}
         onPress={() => router.push("/tickets")}
         accessibilityRole="link"
       >
-        <Text style={styles.text4}>{s.practiseTickets}</Text>
-        <View style={styles.box14}>
-          <SvgXml xml={art.art5} width={18} height={18} />
+        <Text style={[styles.text4, theme.ctaText]}>{copy.cta}</Text>
+        <View style={[styles.box14, theme.ctaArrow]}>
+          <SvgXml xml={icons.art5} width={18} height={18} />
         </View>
       </Pressable>
     </ScreenFrame>
@@ -103,10 +140,6 @@ const styles = StyleSheet.create({
     borderRadius: 22,
   },
   box: {
-    flexDirection: "column",
-    width: 73,
-    gap: 0,
-    justifyContent: "center",
     alignItems: "center",
   },
   label: {
@@ -143,7 +176,6 @@ const styles = StyleSheet.create({
     top: 10,
     width: 180,
     height: 180,
-    backgroundImage: "linear-gradient(160deg, #FFFFFF 0%, #EEF1FF 100%)",
     borderRadius: 90,
     boxShadow: "inset 0 0 0 1px rgba(14,28,145,0.06)",
   },
@@ -245,12 +277,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     flexShrink: 0,
-    backgroundColor: "#0E1C91",
     borderRadius: 14,
   },
   label2: {
     fontFamily: font.spaceGrotesk[700],
-    color: "#FFB200",
     fontSize: 13,
   },
   text3: {
@@ -272,13 +302,11 @@ const styles = StyleSheet.create({
     paddingLeft: 24,
     justifyContent: "space-between",
     alignItems: "center",
-    backgroundImage: "radial-gradient(120% 140% at 0% 0%, #2638DA 0%, #0E1C91 60%, #08106A 100%)",
     borderRadius: 30,
     boxShadow: "0 14px 24px -14px rgba(14,28,145,0.6)",
   },
   text4: {
     fontFamily: font.manrope[800],
-    color: "#FFFFFF",
     fontSize: 16,
     letterSpacing: -0.2,
     textDecorationLine: "none",
@@ -289,7 +317,6 @@ const styles = StyleSheet.create({
     height: 44,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#FFB200",
     borderRadius: 22,
   },
 });

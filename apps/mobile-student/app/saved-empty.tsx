@@ -1,1 +1,5 @@
-export { SavedEmptyScreen as default } from "@/features/practice/screens/SavedEmptyScreen";
+import { ReviewEmptyScreen } from "@/features/practice/screens/ReviewEmptyScreen";
+
+export default function SavedEmptyRoute() {
+  return <ReviewEmptyScreen mode="saved" />;
+}

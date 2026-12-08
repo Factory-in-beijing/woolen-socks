@@ -3,6 +3,8 @@ import { useRouter } from "expo-router";
 import { SvgXml } from "react-native-svg";
 import { font } from "@/theme/fonts";
 import { ScreenFrame } from "@/components/ScreenFrame";
+import { BottomTabBar } from "@/components/BottomTabBar";
+
 import * as art from "../art/homeMember.art";
 import { strings } from "../strings";
 
@@ -92,32 +94,7 @@ export function HomeMemberScreen() {
           <Text style={styles.label7}>{s.tickets}</Text>
         </View>
       </Pressable>
-      <View style={styles.nav}>
-        <Pressable
-          style={styles.link5}
-          onPress={() => router.push("/home-member")}
-          accessibilityRole="link"
-        >
-          <SvgXml xml={art.art7} width={20} height={20} />
-          <Text style={styles.label8}>{s.home}</Text>
-        </Pressable>
-        <Pressable
-          style={styles.link6}
-          onPress={() => router.push("/my-course-member")}
-          accessibilityRole="link"
-          accessibilityLabel="My course"
-        >
-          <SvgXml xml={art.art8} width={22} height={22} />
-        </Pressable>
-        <Pressable
-          style={styles.link6}
-          onPress={() => router.push("/account")}
-          accessibilityRole="link"
-          accessibilityLabel="Account"
-        >
-          <SvgXml xml={art.art9} width={22} height={22} />
-        </Pressable>
-      </View>
+      <BottomTabBar active="home" state="member" />
       <Pressable
         style={styles.link7}
         onPress={() => router.push("/road-signs-v3")}
@@ -444,49 +421,6 @@ const styles = StyleSheet.create({
     letterSpacing: -0.4,
     textAlign: "center",
     textDecorationLine: "none",
-  },
-  nav: {
-    flexDirection: "row",
-    position: "absolute",
-    left: 20,
-    right: 20,
-    bottom: 24,
-    height: 60,
-    paddingTop: 0,
-    paddingRight: 6,
-    paddingBottom: 0,
-    paddingLeft: 6,
-    justifyContent: "space-between",
-    alignItems: "center",
-    backgroundColor: "#0A0E2E",
-    borderRadius: 30,
-    boxShadow: "0 14px 34px rgba(10,14,46,0.3)",
-  },
-  link5: {
-    flexDirection: "row",
-    height: 48,
-    paddingTop: 0,
-    paddingRight: 20,
-    paddingBottom: 0,
-    paddingLeft: 16,
-    gap: 8,
-    alignItems: "center",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 24,
-  },
-  label8: {
-    fontFamily: font.manrope[800],
-    color: "#0A0E2E",
-    fontSize: 14,
-    textDecorationLine: "none",
-  },
-  link6: {
-    flexDirection: "row",
-    width: 86,
-    height: 48,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 24,
   },
   link7: {
     position: "absolute",
