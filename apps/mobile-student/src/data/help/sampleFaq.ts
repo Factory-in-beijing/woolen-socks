@@ -16,12 +16,6 @@ export const sampleFaq: FaqEntry[] = [
   },
   {
     topic: "Course",
-    question: "Which languages is the course in?",
-    answer:
-      "Video lessons are in Georgian. Tickets and practice tests come in six languages: Georgian, English, Russian, Azerbaijani, Armenian and Turkish.",
-  },
-  {
-    topic: "Course",
     question: "Can I watch on my computer?",
     answer:
       "Yes. Log in on the DriveNet website with the same phone number and password, and continue where you stopped.",
@@ -48,12 +42,6 @@ export const sampleFaq: FaqEntry[] = [
     question: "Is my card safe?",
     answer:
       "Payments go through Bank of Georgia and your bank confirms them with an SMS code. DriveNet never sees or stores the full card number.",
-  },
-  {
-    topic: "Tickets",
-    question: "How do I change the ticket language?",
-    answer:
-      "Go to Account › Ticket language and pick one of the six languages. Your progress is kept.",
   },
   {
     topic: "Tickets",

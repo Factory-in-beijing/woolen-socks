@@ -71,52 +71,6 @@ export function AccountScreen() {
             </View>
           </Pressable>
           <View style={styles.section2}>
-            <View style={styles.box9}>
-              <Text style={styles.heading}>{s.ticketLanguage}</Text>
-              <Text style={styles.text6}>{s.n6Languages}</Text>
-            </View>
-            <View style={styles.box10}>
-              <View style={styles.box11}>
-                <View style={styles.box12}>
-                  <SvgXml xml={art.art5} width={32} height={32} />
-                </View>
-                <View style={styles.box13}>
-                  <Text style={styles.label5}>
-                    {s.studyTicketsAndTake} <Text style={styles.text7}>{vm.langName}</Text>
-                    {s.text}
-                  </Text>
-                </View>
-              </View>
-              <View style={styles.ticketLanguageBox}>
-                {vm.langs.map((l) => (
-                  <Fragment key={l.code}>
-                    <Pressable
-                      style={[
-                        styles.button,
-                        { ...l.border, backgroundColor: l.bg, boxShadow: l.shadow },
-                      ]}
-                      onPress={l.pick}
-                      accessibilityRole="button"
-                      accessibilityLabel={l.en}
-                    >
-                      <Text style={styles.text8}>{l.native}</Text>
-                      <Text style={[styles.text9, { color: l.subFg }]}>{l.en}</Text>
-                      <View style={[styles.box14, { backgroundColor: l.codeBg }]}>
-                        <SvgXml
-                          xml={art.art6}
-                          width={12}
-                          height={12}
-                          style={{ display: l.markShow }}
-                        />
-                        <Text style={[styles.label6, { color: l.codeFg }]}>{l.short}</Text>
-                      </View>
-                    </Pressable>
-                  </Fragment>
-                ))}
-              </View>
-            </View>
-          </View>
-          <View style={styles.section2}>
             <View style={styles.box15}>
               <Text style={styles.label7}>{s.preferences}</Text>
             </View>
@@ -466,39 +420,6 @@ const styles = StyleSheet.create({
     flexDirection: "column",
     gap: 12,
   },
-  box9: {
-    flexDirection: "row",
-    height: 20,
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  heading: {
-    margin: 0,
-    fontFamily: font.manrope[800],
-    color: "#0A0E2E",
-    fontSize: 17,
-    letterSpacing: -0.4,
-  },
-  text6: {
-    fontFamily: font.manrope[700],
-    color: "#566086",
-    fontSize: 12,
-  },
-  box10: {
-    flexDirection: "column",
-    padding: 16,
-    gap: 12,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E8EBF7",
-    borderRadius: 20,
-    boxShadow: "0 1px 2px rgba(14,28,145,0.04), 0 8px 20px -14px rgba(14,28,145,0.18)",
-  },
-  box11: {
-    flexDirection: "row",
-    gap: 12,
-    alignItems: "center",
-  },
   box12: {
     flexDirection: "row",
     width: 40,
@@ -509,70 +430,6 @@ const styles = StyleSheet.create({
     backgroundImage: "linear-gradient(145deg, #F4F6FF 0%, #E3E8FF 100%)",
     borderRadius: 14,
     boxShadow: "inset 0 0 0 1px rgba(14,28,145,0.05)",
-  },
-  box13: {
-    minWidth: 0,
-    flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: 0,
-  },
-  text7: {
-    fontFamily: font.manrope[800],
-    color: "#0A0E2E",
-  },
-  label5: {
-    fontFamily: font.manrope[700],
-    color: "#566086",
-    fontSize: 13,
-    lineHeight: 17.55,
-  },
-  ticketLanguageBox: {
-    flexDirection: "row",
-    gap: 8,
-    flexWrap: "wrap",
-  },
-  button: {
-    flexDirection: "column",
-    position: "relative",
-    height: 64,
-    padding: 12,
-    gap: 4,
-    justifyContent: "center",
-    borderRadius: 16,
-  },
-  text8: {
-    fontFamily: font.manrope[800],
-    color: "#0A0E2E",
-    fontSize: 15,
-    letterSpacing: -0.2,
-    lineHeight: 16.5,
-    textAlign: "left",
-  },
-  text9: {
-    fontFamily: font.manrope[700],
-    fontSize: 12,
-    lineHeight: 12,
-    textAlign: "left",
-  },
-  box14: {
-    flexDirection: "row",
-    position: "absolute",
-    right: 12,
-    bottom: 12,
-    height: 20,
-    minWidth: 20,
-    paddingTop: 0,
-    paddingRight: 6,
-    paddingBottom: 0,
-    paddingLeft: 6,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 10,
-  },
-  label6: {
-    fontFamily: font.spaceGrotesk[700],
-    fontSize: 11,
-    textAlign: "left",
   },
   box15: {
     flexDirection: "row",

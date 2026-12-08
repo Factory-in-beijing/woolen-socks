@@ -8,10 +8,6 @@ export const ringArt = (dash: string) =>
   `<svg width="72" height="72" viewBox="0 0 72 72" fill="none">\n            <circle cx="36" cy="36" r="31" stroke="rgba(255,255,255,0.16)" stroke-width="6"></circle>\n            <circle cx="36" cy="36" r="31" stroke="#FFB200" stroke-width="6" stroke-linecap="round" stroke-dasharray="${dash} 195"></circle>\n          </svg>`;
 export const art4 =
   '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#7FF0BE" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>';
-export const art5 =
-  '<svg width="32" height="32" viewBox="0 0 40 40"><path d="M5 5h17a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-9l-6 4v-4H5a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4z" fill="#0E1C91"></path><path d="M19 15h16a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-1v4l-6-4h-9a4 4 0 0 1-4-4V19a4 4 0 0 1 4-4z" fill="#FFFFFF" stroke="#DCE2FB" stroke-width="1.600"></path><text x="13.500" y="18" text-anchor="middle" font-family="Manrope_800ExtraBold" font-size="11" font-weight="800" fill="#FFB200">\u10d0</text><text x="27" y="28.500" text-anchor="middle" font-family="SpaceGrotesk_700Bold" font-size="11" font-weight="700" fill="#0E1C91">A</text></svg>';
-export const art6 =
-  '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>';
 export const art7 =
   '<svg width="32" height="32" viewBox="0 0 40 40"><path d="M10 11.500a4 4 0 0 1 3.700-2.500h12.600a4 4 0 0 1 3.700 2.500L33 19H7z" fill="#3A4BD6"></path><path d="M12.500 12.500h15l2 5h-19z" fill="#C9D0F5"></path><rect x="4" y="18" width="32" height="12" rx="5" fill="#0E1C91"></rect><circle cx="11" cy="24" r="2.600" fill="#FFB200"></circle><circle cx="29" cy="24" r="2.600" fill="#FFB200"></circle><rect x="16" y="23" width="8" height="2.400" rx="1.200" fill="#3A4BD6"></rect><rect x="7" y="29" width="5" height="5" rx="2" fill="#0E1C91"></rect><rect x="28" y="29" width="5" height="5" rx="2" fill="#0E1C91"></rect></svg>';
 export const art8 =

@@ -1,6 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { useSignInProfileViewModel } from "../hooks/useSignInProfileViewModel";
 import { SvgXml } from "react-native-svg";
 import { font } from "@/theme/fonts";
 import { ScreenFrame } from "@/components/ScreenFrame";
@@ -11,7 +10,6 @@ const s = strings.signInProfile;
 
 export function SignInProfileScreen() {
   const router = useRouter();
-  const vm = useSignInProfileViewModel();
   return (
     <ScreenFrame background="#0E1C91">
       <SvgXml xml={art.art1} width={390} height={312} style={styles.artBox} />
@@ -42,32 +40,6 @@ export function SignInProfileScreen() {
           <View style={styles.box5}>
             <Text style={styles.text3}>{s.ninoBeridze}</Text>
             <View style={styles.box6} />
-          </View>
-        </View>
-        <View style={styles.box4}>
-          <View style={styles.box7}>
-            <Text style={styles.text2}>{s.ticketLanguage}</Text>
-            <Text style={styles.text4}>{s.changeItAnyTime}</Text>
-          </View>
-          <View style={styles.ticketLanguageBox}>
-            {vm.languages.map((language) => (
-              <Pressable
-                key={language.code}
-                style={[styles.button, language.selected ? styles.buttonOn : styles.buttonOff]}
-                onPress={language.pick}
-                accessibilityRole="button"
-                accessibilityLabel={language.english}
-                accessibilityState={{ selected: language.selected }}
-              >
-                <Text style={styles.text5}>{language.native}</Text>
-                <View style={[styles.box8, language.selected ? styles.codeOn : styles.codeOff]}>
-                  {language.selected ? (
-                    <SvgXml xml={art.checkArt("#FFB200")} width={12} height={12} />
-                  ) : null}
-                  {language.selected ? null : <Text style={styles.label}>{language.short}</Text>}
-                </View>
-              </Pressable>
-            ))}
           </View>
         </View>
       </View>
@@ -210,69 +182,6 @@ const styles = StyleSheet.create({
     height: 22,
     backgroundColor: "#0E1C91",
     borderRadius: 1,
-  },
-  box7: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "baseline",
-  },
-  text4: {
-    fontFamily: font.manrope[700],
-    color: "#A2A9C8",
-    fontSize: 11,
-  },
-  ticketLanguageBox: {
-    flexDirection: "row",
-    gap: 8,
-    flexWrap: "wrap",
-  },
-  button: {
-    flexDirection: "row",
-    position: "relative",
-    height: 52,
-    paddingTop: 0,
-    paddingRight: 12,
-    paddingBottom: 0,
-    paddingLeft: 12,
-    gap: 8,
-    justifyContent: "space-between",
-    alignItems: "center",
-    width: 171,
-    borderRadius: 16,
-    borderWidth: 1,
-  },
-  buttonOn: {
-    backgroundColor: "#FFB200",
-    borderColor: "#FFB200",
-    boxShadow: "0 10px 18px -10px rgba(176,122,0,0.6)",
-  },
-  buttonOff: { backgroundColor: "#F3F5FC", borderColor: "transparent" },
-  codeOn: { backgroundColor: "#0A0E2E" },
-  codeOff: { backgroundColor: "#FFFFFF" },
-  text5: {
-    fontFamily: font.manrope[800],
-    color: "#0A0E2E",
-    fontSize: 15,
-    letterSpacing: -0.2,
-    textAlign: "left",
-  },
-  box8: {
-    flexDirection: "row",
-    height: 20,
-    minWidth: 20,
-    paddingTop: 0,
-    paddingRight: 6,
-    paddingBottom: 0,
-    paddingLeft: 6,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 10,
-  },
-  label: {
-    fontFamily: font.spaceGrotesk[700],
-    color: "#566086",
-    fontSize: 11,
-    textAlign: "left",
   },
   box9: {
     flexDirection: "column",

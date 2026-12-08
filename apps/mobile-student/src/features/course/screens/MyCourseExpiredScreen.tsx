@@ -88,7 +88,7 @@ export function MyCourseExpiredScreen() {
                 style={styles.link2}
                 onPress={() => router.push("/tickets")}
                 accessibilityRole="link"
-                accessibilityLabel="Tickets, free, 921 tickets in 6 languages"
+                accessibilityLabel="Tickets, free, 921 tickets"
               >
                 <View style={styles.box17}>
                   <View style={styles.box18}>

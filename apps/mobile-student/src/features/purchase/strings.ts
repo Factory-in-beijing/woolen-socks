@@ -11,8 +11,6 @@ export const strings = {
     videoLessons: "video lessons",
     n921: "921",
     tickets: "tickets",
-    n6: "6",
-    ticketLanguages: "ticket languages",
     videoLessonsInGeorgian: "Video lessons in Georgian",
     everyLessonIsLinked: "Every lesson is linked to its tickets and road signs",
     shortLessons515: "Short lessons, 5–15 minutes each",

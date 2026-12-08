@@ -5,7 +5,6 @@ import { sampleProgress } from "@/data/course/sampleProgress";
 import { at } from "@/lib/collections";
 import { setLicenceCategory, useLicenceCategory } from "@/state/licenceCategory";
 import { setReminders, useReminders } from "@/state/reminders";
-import { TICKET_LANGUAGES, setTicketLanguage, useTicketLanguage } from "@/state/ticketLanguage";
 import { useDisclosure } from "@/hooks/useDisclosure";
 
 /** How long the "Tap again to log out" confirmation stays before it resets. */
@@ -14,7 +13,6 @@ const LOGOUT_CONFIRM_MS = 4000;
 const RING_CIRCUMFERENCE = 194.8;
 
 export function useAccountViewModel() {
-  const ticketLanguage = useTicketLanguage();
   const category = useLicenceCategory();
   const reminders = useReminders();
   const categorySheet = useDisclosure();
@@ -28,7 +26,6 @@ export function useAccountViewModel() {
     sampleModules.slice(0, completedModules).reduce((sum, m) => sum + m.lessons.length, 0) +
     videosWatchedInModule;
   const currentLesson = at(at(sampleModules, completedModules).lessons, videosWatchedInModule);
-  const language = TICKET_LANGUAGES.find((l) => l.code === ticketLanguage) ?? TICKET_LANGUAGES[0];
 
   return {
     pct: `${Math.round((watched / total) * 100)}%`,
@@ -38,24 +35,6 @@ export function useAccountViewModel() {
     mods: String(completedModules),
     mNum: String(completedModules + 1),
     lesson: currentLesson.title,
-    langName: language.native,
-    langs: TICKET_LANGUAGES.map((l) => {
-      const selected = l.code === ticketLanguage;
-      return {
-        code: l.code,
-        native: l.native,
-        en: l.english,
-        short: selected ? "" : l.short,
-        markShow: selected ? ("flex" as const) : ("none" as const),
-        bg: selected ? "#FFB200" : "#F6F7FD",
-        border: { borderWidth: 1, borderColor: selected ? "#FFB200" : "#EEF0F8" },
-        shadow: selected ? "0 10px 18px -10px rgba(176,122,0,0.6)" : undefined,
-        subFg: selected ? "rgba(10,14,46,0.72)" : "#8A93B8",
-        codeBg: selected ? "#0A0E2E" : "#FFFFFF",
-        codeFg: selected ? "#FFB200" : "#566086",
-        pick: () => setTicketLanguage(l.code),
-      };
-    }),
     remindOn: reminders.on,
     remindTrack: reminders.on ? "#12A06A" : "#D7DBEC",
     remindJustify: reminders.on ? ("flex-end" as const) : ("flex-start" as const),

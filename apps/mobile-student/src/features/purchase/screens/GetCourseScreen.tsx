@@ -70,10 +70,6 @@ export function GetCourseScreen() {
                   <Text style={styles.text5}>{s.n921}</Text>
                   <Text style={styles.text6}>{s.tickets}</Text>
                 </View>
-                <View style={styles.box13}>
-                  <Text style={styles.text5}>{s.n6}</Text>
-                  <Text style={styles.text6}>{s.ticketLanguages}</Text>
-                </View>
               </View>
               <View style={styles.box14} />
               <View style={styles.box15}>
@@ -442,9 +438,6 @@ const styles = StyleSheet.create({
   },
   link2: {
     borderRadius: 26,
-  },
-  image: {
-    width: "100%",
   },
   box22: {
     height: 1,

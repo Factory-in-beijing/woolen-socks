@@ -75,11 +75,9 @@ export const strings = {
   },
   signInProfile: {
     almostDone: "Almost done",
-    yourNameAndThe: "Your name, and the language for tickets.",
+    yourNameAndThe: "Add your name to finish.",
     yourFirstAndLast: "Your first and last name",
     ninoBeridze: "Nino Beridze",
-    ticketLanguage: "Ticket language",
-    changeItAnyTime: "Change it any time",
     startLearning: "Start learning",
   },
   signUpPassword: {

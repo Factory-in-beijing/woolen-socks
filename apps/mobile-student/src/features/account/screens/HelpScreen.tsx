@@ -41,7 +41,7 @@ export function HelpScreen() {
               <SvgXml xml={art.art3} width={18} height={18} />
               <TextInput
                 style={styles.input}
-                placeholder={s.searchEGLanguage}
+                placeholder={s.searchEGPayment}
                 placeholderTextColor="#A2A9C8"
                 value={vm.q}
                 onChangeText={vm.setQ}
