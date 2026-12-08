@@ -86,7 +86,9 @@ export function TestResultScreen({ outcome = "passed" }: { outcome?: TestOutcome
               </View>
               <View style={styles.box13}>
                 <View style={styles.box14}>
-                  <Text style={styles.label5}>{m.q}</Text>
+                  <Text style={styles.label5} numberOfLines={2}>
+                    {m.q}
+                  </Text>
                 </View>
                 <Text style={styles.text10}>
                   {s.you} <Text style={styles.text8}>{m.yours}</Text> {s.correct}{" "}

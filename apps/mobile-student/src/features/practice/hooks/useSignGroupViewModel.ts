@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { sampleSignGroupContent } from "@/data/signs/sampleSigns";
+import { SAMPLE_SIGN_GROUP_COUNT, sampleSignGroup } from "@/data/signs/sampleSigns";
 import { at } from "@/lib/collections";
 
 type Filter = "all" | "todo" | "done";
@@ -8,14 +8,12 @@ const FILTER_LABEL: Array<[Filter, string]> = [
   ["todo", "To learn"],
   ["done", "Learned"],
 ];
-/** Questions in a sign quiz round (shown in the call-to-action text). */
-const QUIZ_QUESTIONS = 6;
 
 /** A group of road signs: filter tabs, a grid of signs and a detail sheet to read, save and mark signs learned. */
 export function useSignGroupViewModel(groupId: number) {
-  const group = sampleSignGroupContent[groupId] ?? sampleSignGroupContent[2];
-  if (!group) throw new RangeError(`No sample content for sign group ${groupId}`);
+  const group = sampleSignGroup(groupId);
   const { signs } = group;
+  const quizQuestions = group.quizOrder.length;
 
   const [filter, setFilter] = useState<Filter>("all");
   const [open, setOpen] = useState<number | null>(null);
@@ -38,6 +36,7 @@ export function useSignGroupViewModel(groupId: number) {
   };
 
   const base = {
+    eyebrow: `Road signs · group ${groupId} of ${SAMPLE_SIGN_GROUP_COUNT}`,
     title: group.title,
     learnedN: String(learnedCount),
     totalN: String(total),
@@ -78,8 +77,8 @@ export function useSignGroupViewModel(groupId: number) {
       filter === "todo" ? "Take the quiz to keep them fresh" : "Open a sign and mark it as learned",
     ctaSub:
       total - learnedCount
-        ? `${total - learnedCount} signs left to learn · ${QUIZ_QUESTIONS} questions`
-        : `All learned · ${QUIZ_QUESTIONS} questions to keep it fresh`,
+        ? `${total - learnedCount} signs left to learn · ${quizQuestions} questions`
+        : `All learned · ${quizQuestions} questions to keep it fresh`,
     detailOpen: open !== null,
   };
   if (open === null) return { ...base, detail: null };

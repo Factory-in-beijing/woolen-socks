@@ -261,6 +261,7 @@ const styles = StyleSheet.create({
     paddingRight: 16,
     paddingBottom: 0,
     paddingLeft: 16,
+    justifyContent: "center",
     backgroundColor: "#FFB200",
     borderRadius: 18,
   },

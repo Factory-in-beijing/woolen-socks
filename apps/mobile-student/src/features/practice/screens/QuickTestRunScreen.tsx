@@ -382,7 +382,10 @@ const styles = StyleSheet.create({
     textAlign: "left",
   },
   box5: {
+    minWidth: 0,
     flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
   },
   label2: {
     fontFamily: font.manrope[500],

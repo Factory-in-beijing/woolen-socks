@@ -6,6 +6,7 @@ import { SvgXml } from "react-native-svg";
 import { font } from "@/theme/fonts";
 import { ScreenFrame } from "@/components/ScreenFrame";
 import * as art from "../art/signQuiz.art";
+import { signGroupRoute } from "../routes";
 import { strings } from "../strings";
 
 const s = strings.signQuiz;
@@ -17,7 +18,7 @@ export function SignQuizScreen({ groupId }: { groupId: number }) {
     <ScreenFrame background="#F6F7FD">
       <Pressable
         style={styles.link}
-        onPress={() => router.push(`/sign-group${groupId === 1 ? "" : groupId}`)}
+        onPress={() => router.push(signGroupRoute(groupId))}
         accessibilityRole="link"
         accessibilityLabel="Leave the quiz"
       >
@@ -25,7 +26,7 @@ export function SignQuizScreen({ groupId }: { groupId: number }) {
       </Pressable>
       <View style={styles.box}>
         <Text style={styles.text}>{s.signQuiz}</Text>
-        <Text style={styles.text2}>{s.prioritySigns}</Text>
+        <Text style={styles.text2}>{vm.title}</Text>
       </View>
       <View style={styles.questionQnumOfQtotalBox}>
         <View style={styles.box2}>
@@ -129,7 +130,7 @@ export function SignQuizScreen({ groupId }: { groupId: number }) {
           <View style={styles.section}>
             <Pressable
               style={styles.link}
-              onPress={() => router.push(`/sign-group${groupId === 1 ? "" : groupId}`)}
+              onPress={() => router.push(signGroupRoute(groupId))}
               accessibilityRole="link"
               accessibilityLabel="Back to the signs"
             >
@@ -179,7 +180,7 @@ export function SignQuizScreen({ groupId }: { groupId: number }) {
             <View style={styles.box14} />
             <Pressable
               style={styles.link2}
-              onPress={() => router.push(`/sign-group${groupId === 1 ? "" : groupId}`)}
+              onPress={() => router.push(signGroupRoute(groupId))}
               accessibilityRole="link"
               accessibilityLabel="Back to the signs"
             >

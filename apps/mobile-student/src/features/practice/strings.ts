@@ -125,15 +125,12 @@ export const strings = {
     browseTickets: "Browse tickets",
   },
   signGroup: {
-    roadSignsGroup2: "Road signs · group 2 of 8",
-    prioritySigns: "Priority signs",
     quizThisGroup: "Quiz this group",
     learned: "Learned",
     whatItMeans: "What it means",
   },
   signQuiz: {
     signQuiz: "Sign quiz",
-    prioritySigns: "Priority signs",
     tapToReadIn: "Tap to read in full",
   },
   testResult: {

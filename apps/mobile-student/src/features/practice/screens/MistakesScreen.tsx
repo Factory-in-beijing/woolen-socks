@@ -147,7 +147,9 @@ export function MistakesScreen() {
                       <Text style={styles.text7}>{it.topic}</Text>
                     </View>
                     <View style={styles.box14}>
-                      <Text style={styles.label6}>{it.question}</Text>
+                      <Text style={styles.label6} numberOfLines={2}>
+                        {it.question}
+                      </Text>
                     </View>
                   </View>
                   <View style={styles.box15}>

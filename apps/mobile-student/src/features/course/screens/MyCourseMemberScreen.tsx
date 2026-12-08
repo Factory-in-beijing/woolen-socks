@@ -70,7 +70,9 @@ export function MyCourseMemberScreen() {
                 <Text style={styles.label3}>{s.freeLesson}</Text>
               </View>
               <Text style={styles.text5}>{s.tryTheFirstLesson}</Text>
-              <Text style={styles.text6}>{s.n1120DutiesOf}</Text>
+              <Text style={styles.text6} numberOfLines={1}>
+                {s.n1120DutiesOf}
+              </Text>
             </View>
             <SvgXml xml={art.art7} width={16} height={16} style={styles.artBox3} />
           </Pressable>

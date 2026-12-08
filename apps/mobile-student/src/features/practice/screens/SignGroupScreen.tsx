@@ -6,6 +6,7 @@ import { SvgXml } from "react-native-svg";
 import { font } from "@/theme/fonts";
 import { ScreenFrame } from "@/components/ScreenFrame";
 import * as art from "../art/signGroup.art";
+import { signQuizRoute } from "../routes";
 import { strings } from "../strings";
 
 const s = strings.signGroup;
@@ -27,7 +28,7 @@ export function SignGroupScreen({ groupId }: { groupId: number }) {
         <SvgXml xml={art.art1} width={20} height={20} />
       </Pressable>
       <View style={styles.box}>
-        <Text style={styles.text}>{s.roadSignsGroup2}</Text>
+        <Text style={styles.text}>{vm.eyebrow}</Text>
         <Text style={styles.title}>{vm.title}</Text>
       </View>
       <View style={styles.learnednOfTotalnLearnedBox}>
@@ -89,7 +90,7 @@ export function SignGroupScreen({ groupId }: { groupId: number }) {
       <View style={styles.box10} />
       <Pressable
         style={styles.link2}
-        onPress={() => router.push("/sign-quiz2")}
+        onPress={() => router.push(signQuizRoute(groupId))}
         accessibilityRole="link"
       >
         <View style={styles.box11}>
