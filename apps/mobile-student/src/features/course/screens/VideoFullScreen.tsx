@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Fragment } from "react";
 import { useRef } from "react";
 import { useRouter } from "expo-router";
+import { useLandscapeLock } from "@/hooks/useScreenOrientation";
 import { useVideoFullViewModel } from "../hooks/useVideoFullViewModel";
 import { SvgXml } from "react-native-svg";
 import { font } from "@/theme/fonts";
@@ -13,6 +14,7 @@ const s = strings.videoFull;
 
 export function VideoFullScreen() {
   const router = useRouter();
+  useLandscapeLock();
   const vm = useVideoFullViewModel();
   const barWidth = useRef(0);
   return (

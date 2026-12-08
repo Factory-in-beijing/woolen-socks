@@ -4,9 +4,9 @@
     "slug": "drivenet-student",
     "version": "1.0.0",
     "scheme": "drivenet",
-    "orientation": "default",
+    "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "plugins": ["expo-router", "expo-splash-screen"],
+    "plugins": ["expo-router", "expo-splash-screen", "expo-screen-orientation"],
     "web": {
       "bundler": "metro",
       "output": "single"

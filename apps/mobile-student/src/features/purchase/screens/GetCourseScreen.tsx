@@ -1,3 +1,4 @@
+import { useRef, type ComponentRef } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useGetCourseViewModel } from "../hooks/useGetCourseViewModel";
@@ -11,7 +12,8 @@ const s = strings.getCourse;
 
 export function GetCourseScreen() {
   const router = useRouter();
-  const vm = useGetCourseViewModel();
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const vm = useGetCourseViewModel(scrollRef);
   return (
     <ScreenFrame background="#F6F7FD">
       <View style={styles.header}>
@@ -29,7 +31,7 @@ export function GetCourseScreen() {
       <ScrollView
         style={styles.box2}
         showsVerticalScrollIndicator={false}
-        ref={vm.scrollRef}
+        ref={scrollRef}
         onScroll={vm.onScroll}
         scrollEventThrottle={16}
       >

@@ -1,13 +1,26 @@
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { Stack, type ErrorBoundaryProps } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
+import { messages } from "@drivenet/i18n";
+import { MessageScreen } from "@/components/MessageScreen";
+import { AppProviders } from "@/providers/AppProviders";
 import { fontAssets } from "@/theme/fonts";
 
 // Keep the native splash screen up until the fonts are ready, so the first thing the student sees is
 // the finished first screen and not a blank one.
 void SplashScreen.preventAutoHideAsync();
+
+/** Catches a crash while rendering any screen, so the student gets a way out instead of a blank or frozen app. */
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  return (
+    <MessageScreen
+      title={messages.screen.crashed}
+      action={{ label: messages.screen.retry, onPress: () => void retry() }}
+    />
+  );
+}
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(fontAssets);
@@ -19,7 +32,7 @@ export default function RootLayout() {
 
   if (!ready) return null;
   return (
-    <>
+    <AppProviders>
       <StatusBar style="dark" />
       <Stack
         screenOptions={{
@@ -29,6 +42,6 @@ export default function RootLayout() {
           freezeOnBlur: true,
         }}
       />
-    </>
+    </AppProviders>
   );
 }
