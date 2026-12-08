@@ -57,6 +57,8 @@ export default tseslint.config(
     languageOptions: {
       globals: { module: "writable", require: "readonly", __dirname: "readonly" },
     },
+    // CommonJS config files (e.g. metro.config.cjs) can only load modules with require().
+    rules: { "@typescript-eslint/no-require-imports": "off" },
   },
   prettier,
 );

@@ -6,7 +6,13 @@
     "scheme": "drivenet",
     "orientation": "default",
     "userInterfaceStyle": "light",
-    "plugins": ["expo-router"],
-    "web": { "bundler": "metro", "output": "single" }
+    "plugins": ["expo-router", "expo-splash-screen"],
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "experiments": {
+      "reactCompiler": true
+    }
   }
 }

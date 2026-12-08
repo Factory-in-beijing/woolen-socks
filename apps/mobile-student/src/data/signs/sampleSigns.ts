@@ -14,15 +14,17 @@ import type { SignGroupContent } from "./types";
 
 export type { Sign, SignGroupContent } from "./types";
 
-const sampleSignGroups: readonly SignGroupContent[] = [
-  signGroup1,
-  signGroup2,
-  signGroup3,
-  signGroup4,
-  signGroup5,
-  signGroup6,
-  signGroup7,
-  signGroup8,
+// Each entry is a getter so a group's (large) module only runs when that group is opened; Metro's inline
+// requires turn these references into on-demand requires. Group `n` is at index `n - 1`.
+const sampleSignGroups: ReadonlyArray<() => SignGroupContent> = [
+  () => signGroup1,
+  () => signGroup2,
+  () => signGroup3,
+  () => signGroup4,
+  () => signGroup5,
+  () => signGroup6,
+  () => signGroup7,
+  () => signGroup8,
 ];
 
 /** How many sign groups the sample catalogue has. */
@@ -30,7 +32,7 @@ export const SAMPLE_SIGN_GROUP_COUNT = sampleSignGroups.length;
 
 /** The sample content of one sign group; an unknown group is a programming error, never a silent fallback. */
 export function sampleSignGroup(groupId: number): SignGroupContent {
-  const group = sampleSignGroups.find((g) => g.id === groupId);
-  if (!group) throw new RangeError(`No sample content for sign group ${groupId}`);
-  return group;
+  const load = sampleSignGroups[groupId - 1];
+  if (!load) throw new RangeError(`No sample content for sign group ${groupId}`);
+  return load();
 }

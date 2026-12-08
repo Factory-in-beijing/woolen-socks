@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Fragment } from "react";
 import { useRouter } from "expo-router";
 import { useSignGroupViewModel } from "../hooks/useSignGroupViewModel";
@@ -12,7 +12,11 @@ import { strings } from "../strings";
 const s = strings.signGroup;
 
 // Sign cards sit in two columns of the 350px list with an 8px gap.
-const CARD_WIDTH = (350 - 8) / 2;
+const SIGN_COLUMNS = 2;
+const CARD_WIDTH = (350 - 8) / SIGN_COLUMNS;
+// Three rows are visible at first; the list keeps about two screens of cards mounted.
+const INITIAL_CARDS = 6;
+const GRID_WINDOW_SIZE = 5;
 
 export function SignGroupScreen({ groupId }: { groupId: number }) {
   const router = useRouter();
@@ -52,41 +56,48 @@ export function SignGroupScreen({ groupId }: { groupId: number }) {
           </Fragment>
         ))}
       </View>
-      <ScrollView style={styles.box3} showsVerticalScrollIndicator={false}>
-        <View style={styles.box4}>
-          {vm.grid.map((entry) => (
-            <Fragment key={entry.key}>
-              <Pressable
-                style={styles.button2}
-                onPress={entry.open}
-                accessibilityRole="button"
-                accessibilityLabel={entry.aria}
-              >
-                <View style={styles.box5}>
-                  <SvgXml xml={entry.svg} width="100%" height={76} />
-                  <View style={[styles.box6, { display: entry.done ? "flex" : "none" }]}>
-                    <SvgXml xml={art.art3} width={12} height={12} />
-                  </View>
-                </View>
-                <View style={styles.box7}>
-                  <Text style={styles.text6}>{entry.code}</Text>
-                  <View style={styles.box8}>
-                    <Text style={styles.label}>{entry.name}</Text>
-                  </View>
-                </View>
-              </Pressable>
-            </Fragment>
-          ))}
-        </View>
-        {vm.emptyShow ? (
-          <>
+      {/* Virtualised: only the cards near the viewport are mounted, so a 48-sign group does not parse 48 SVGs up front. */}
+      <FlatList
+        style={styles.box3}
+        data={vm.grid}
+        keyExtractor={(entry) => entry.key}
+        numColumns={SIGN_COLUMNS}
+        columnWrapperStyle={styles.gridRow}
+        contentContainerStyle={styles.box4}
+        initialNumToRender={INITIAL_CARDS}
+        maxToRenderPerBatch={INITIAL_CARDS}
+        windowSize={GRID_WINDOW_SIZE}
+        showsVerticalScrollIndicator={false}
+        renderItem={({ item: entry }) => (
+          <Pressable
+            style={styles.button2}
+            onPress={entry.open}
+            accessibilityRole="button"
+            accessibilityLabel={entry.aria}
+          >
+            <View style={styles.box5}>
+              <SvgXml xml={entry.svg} width="100%" height={76} />
+              <View style={[styles.box6, { display: entry.done ? "flex" : "none" }]}>
+                <SvgXml xml={art.art3} width={12} height={12} />
+              </View>
+            </View>
+            <View style={styles.box7}>
+              <Text style={styles.text6}>{entry.code}</Text>
+              <View style={styles.box8}>
+                <Text style={styles.label}>{entry.name}</Text>
+              </View>
+            </View>
+          </Pressable>
+        )}
+        ListFooterComponent={
+          vm.emptyShow ? (
             <View style={styles.box9}>
               <Text style={styles.text7}>{vm.emptyTitle}</Text>
               <Text style={styles.text8}>{vm.emptySub}</Text>
             </View>
-          </>
-        ) : null}
-      </ScrollView>
+          ) : undefined
+        }
+      />
       <View style={styles.box10} />
       <Pressable
         style={styles.link2}
@@ -325,10 +336,11 @@ const styles = StyleSheet.create({
     height: 570,
   },
   box4: {
-    flexDirection: "row",
     paddingBottom: 16,
     gap: 8,
-    flexWrap: "wrap",
+  },
+  gridRow: {
+    gap: 8,
   },
   button2: {
     flexDirection: "column",
