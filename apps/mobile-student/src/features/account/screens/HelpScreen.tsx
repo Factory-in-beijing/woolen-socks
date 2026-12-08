@@ -598,7 +598,6 @@ const styles = StyleSheet.create({
   },
   label6: {
     fontFamily: font.manrope[700],
-    color: "inherit",
     fontSize: 15,
     lineHeight: 19.5,
     textAlign: "left",
@@ -669,6 +668,5 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     color: "#0E1C91",
     fontSize: 13,
-    textDecorationLine: "none",
   },
 });

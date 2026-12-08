@@ -348,7 +348,6 @@ const styles = StyleSheet.create({
     fontFamily: font.spaceGrotesk[700],
     color: "#D92D3A",
     fontSize: 13,
-    textDecorationLine: "none",
   },
   box13: {
     flexDirection: "column",
@@ -365,7 +364,6 @@ const styles = StyleSheet.create({
     color: "#0A0E2E",
     fontSize: 14,
     lineHeight: 18.2,
-    textDecorationLine: "none",
   },
   text8: {
     color: "#D92D3A",
@@ -377,7 +375,6 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[700],
     color: "#566086",
     fontSize: 12,
-    textDecorationLine: "none",
   },
   artBox3: {
     flexShrink: 0,
@@ -425,7 +422,6 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     color: "#0A0E2E",
     fontSize: 16,
-    textDecorationLine: "none",
   },
   box16: {
     flexDirection: "row",

@@ -528,7 +528,6 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     color: "#0E1C91",
     fontSize: 13,
-    textDecorationLine: "none",
   },
   button5: {
     flexDirection: "row",

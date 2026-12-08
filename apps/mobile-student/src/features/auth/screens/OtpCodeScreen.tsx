@@ -3,12 +3,27 @@ import { useRouter } from "expo-router";
 import { SvgXml } from "react-native-svg";
 import { font } from "@/theme/fonts";
 import { ScreenFrame } from "@/components/ScreenFrame";
-import * as art from "../art/resetCode.art";
+import * as art from "../art/otpCode.art";
 import { strings } from "../strings";
 
-const s = strings.resetCode;
+const s = strings.otpCode;
 
-export function ResetCodeScreen() {
+/** Where the code screen sits in its flow: the back target, the next screen and the step dots. */
+interface OtpCodeScreenProps {
+  backTo: string;
+  continueTo: string;
+  /** Total steps of the flow; the code is always step 2. */
+  stepCount: number;
+}
+
+/** Step 1 is done, step 2 (this screen) is the active bar, later steps are still to do. */
+function stepStyle(index: number) {
+  if (index === 0) return styles.stepDone;
+  return index === 1 ? styles.stepActive : styles.stepTodo;
+}
+
+/** The one-time-code screen shared by sign-up, log-in and password reset. */
+export function OtpCodeScreen({ backTo, continueTo, stepCount }: OtpCodeScreenProps) {
   const router = useRouter();
   return (
     <ScreenFrame background="#0E1C91">
@@ -16,16 +31,16 @@ export function ResetCodeScreen() {
       <View style={styles.header}>
         <Pressable
           style={styles.link}
-          onPress={() => router.push("/forgot-password")}
+          onPress={() => router.push(backTo)}
           accessibilityRole="link"
           accessibilityLabel="Previous step"
         >
           <SvgXml xml={art.art2} width={20} height={20} />
         </Pressable>
-        <View style={styles.step2Of3Box}>
-          <View style={styles.box} />
-          <View style={styles.box2} />
-          <View style={styles.box3} />
+        <View style={styles.steps}>
+          {Array.from({ length: stepCount }, (_, i) => (
+            <View key={i} style={stepStyle(i)} />
+          ))}
         </View>
         <View style={styles.box4} />
       </View>
@@ -34,7 +49,7 @@ export function ResetCodeScreen() {
           <Text style={styles.title}>{s.enterTheCode}</Text>
           <Text style={styles.text3}>
             {s.sentTo} <Text style={styles.text}>{s.n9955551234}</Text> {s.text}{" "}
-            <Text style={styles.text2} onPress={() => router.push("/forgot-password")}>
+            <Text style={styles.text2} onPress={() => router.push(backTo)}>
               {s.change}
             </Text>
           </Text>
@@ -68,7 +83,7 @@ export function ResetCodeScreen() {
       <View style={styles.box8}>
         <Pressable
           style={styles.link2}
-          onPress={() => router.push("/new-password")}
+          onPress={() => router.push(continueTo)}
           accessibilityRole="link"
         >
           <Text style={styles.label3}>{s.verify}</Text>
@@ -108,7 +123,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.26)",
     borderRadius: 22,
   },
-  step2Of3Box: {
+  steps: {
     flexDirection: "row",
     height: 28,
     paddingTop: 0,
@@ -120,19 +135,19 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.12)",
     borderRadius: 14,
   },
-  box: {
+  stepDone: {
     width: 8,
     height: 8,
     backgroundColor: "rgba(255,255,255,0.9)",
     borderRadius: 4,
   },
-  box2: {
+  stepActive: {
     width: 24,
     height: 8,
     backgroundColor: "#FFB200",
     borderRadius: 4,
   },
-  box3: {
+  stepTodo: {
     width: 8,
     height: 8,
     backgroundColor: "rgba(255,255,255,0.3)",
@@ -180,7 +195,6 @@ const styles = StyleSheet.create({
   text2: {
     fontFamily: font.manrope[800],
     color: "#0E1C91",
-    textDecorationLine: "none",
   },
   text3: {
     fontFamily: font.manrope[600],
@@ -259,7 +273,6 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     color: "#0A0E2E",
     fontSize: 16,
-    textDecorationLine: "none",
   },
   box9: {
     flexDirection: "row",

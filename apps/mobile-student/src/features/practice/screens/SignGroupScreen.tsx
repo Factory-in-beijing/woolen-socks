@@ -401,7 +401,6 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: font.manrope[700],
-    color: "inherit",
     fontSize: 13,
     lineHeight: 18,
     textAlign: "left",
@@ -466,14 +465,12 @@ const styles = StyleSheet.create({
     fontSize: 16,
     letterSpacing: -0.3,
     lineHeight: 16,
-    textDecorationLine: "none",
   },
   text10: {
     fontFamily: font.manrope[700],
     color: "#5A4300",
     fontSize: 12,
     lineHeight: 12,
-    textDecorationLine: "none",
   },
   box12: {
     flexDirection: "row",

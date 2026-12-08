@@ -239,7 +239,6 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     color: "#FFFFFF",
     fontSize: 12,
-    textDecorationLine: "none",
   },
   box8: {
     flexDirection: "row",
@@ -278,7 +277,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
     lineHeight: 12,
     textTransform: "uppercase",
-    textDecorationLine: "none",
   },
   text3: {
     fontFamily: font.manrope[800],
@@ -286,7 +284,6 @@ const styles = StyleSheet.create({
     fontSize: 19,
     letterSpacing: -0.4,
     lineHeight: 22.8,
-    textDecorationLine: "none",
   },
   box11: {
     flexDirection: "row",
@@ -311,7 +308,6 @@ const styles = StyleSheet.create({
     fontFamily: font.spaceGrotesk[700],
     color: "rgba(255,255,255,0.86)",
     fontSize: 13,
-    textDecorationLine: "none",
   },
   box14: {
     flexDirection: "row",

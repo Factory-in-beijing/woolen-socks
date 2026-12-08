@@ -404,7 +404,6 @@ const styles = StyleSheet.create({
   },
   text5: {
     fontFamily: font.manrope[800],
-    color: "inherit",
     fontSize: 15,
     letterSpacing: -0.2,
     lineHeight: 20,

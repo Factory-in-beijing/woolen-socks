@@ -160,7 +160,6 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     color: "#0E1C91",
     fontSize: 12,
-    textDecorationLine: "none",
   },
   box14: {
     flexDirection: "column",

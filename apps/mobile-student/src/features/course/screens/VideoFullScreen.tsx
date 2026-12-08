@@ -408,13 +408,11 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     color: "rgba(255,255,255,0.6)",
     fontSize: 12,
-    textDecorationLine: "none",
   },
   label4: {
     fontFamily: font.manrope[800],
     color: "#FFFFFF",
     fontSize: 12,
-    textDecorationLine: "none",
   },
   box14: {
     flexDirection: "row",

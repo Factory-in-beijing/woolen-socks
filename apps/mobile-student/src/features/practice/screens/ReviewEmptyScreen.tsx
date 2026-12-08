@@ -309,7 +309,6 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     fontSize: 16,
     letterSpacing: -0.2,
-    textDecorationLine: "none",
   },
   box14: {
     flexDirection: "row",

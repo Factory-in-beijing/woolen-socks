@@ -144,7 +144,6 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     color: "#0E1C91",
     fontSize: 14,
-    textDecorationLine: "none",
   },
   section: {
     position: "absolute",
@@ -313,7 +312,6 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     color: "#0A0E2E",
     fontSize: 16,
-    textDecorationLine: "none",
   },
   box14: {
     flexDirection: "row",
@@ -370,7 +368,6 @@ const styles = StyleSheet.create({
     fontSize: 19,
     letterSpacing: -0.4,
     textAlign: "center",
-    textDecorationLine: "none",
   },
   link6: {
     position: "absolute",
@@ -406,7 +403,6 @@ const styles = StyleSheet.create({
     fontSize: 19,
     letterSpacing: -0.4,
     textAlign: "center",
-    textDecorationLine: "none",
   },
   link7: {
     position: "absolute",

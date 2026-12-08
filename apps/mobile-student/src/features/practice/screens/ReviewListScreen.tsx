@@ -359,20 +359,17 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[700],
     fontSize: 12,
     lineHeight: 12,
-    textDecorationLine: "none",
   },
   text3: {
     fontFamily: font.manrope[800],
     fontSize: 22,
     letterSpacing: -0.7,
     lineHeight: 24.2,
-    textDecorationLine: "none",
   },
   text4: {
     fontFamily: font.manrope[700],
     fontSize: 12,
     lineHeight: 15.6,
-    textDecorationLine: "none",
   },
   box7: {
     flexDirection: "row",
@@ -475,30 +472,25 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     fontSize: 10,
     letterSpacing: 0.4,
-    textDecorationLine: "none",
   },
   text6: {
     fontFamily: font.spaceGrotesk[700],
     color: "#0E1C91",
     fontSize: 12,
-    textDecorationLine: "none",
   },
   text7: {
     overflow: "hidden",
     fontFamily: font.manrope[800],
     color: "#8A93B8",
     fontSize: 11,
-    textDecorationLine: "none",
   },
   box14: {
     overflow: "hidden",
   },
   label6: {
     fontFamily: font.manrope[700],
-    color: "inherit",
     fontSize: 14,
     lineHeight: 18.2,
-    textDecorationLine: "none",
   },
   box15: {
     flexDirection: "column",
@@ -521,7 +513,6 @@ const styles = StyleSheet.create({
     fontFamily: font.spaceGrotesk[700],
     color: "#8A5A00",
     fontSize: 11,
-    textDecorationLine: "none",
   },
   box17: {
     position: "absolute",

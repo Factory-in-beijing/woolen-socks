@@ -439,13 +439,11 @@ const styles = StyleSheet.create({
   text10: {
     fontFamily: font.manrope[800],
     fontSize: 14,
-    textDecorationLine: "none",
   },
   text11: {
     fontFamily: font.manrope[700],
     color: "#566086",
     fontSize: 11,
-    textDecorationLine: "none",
   },
   text12: {
     color: "#8A93B8",
@@ -455,7 +453,6 @@ const styles = StyleSheet.create({
     fontFamily: font.spaceGrotesk[700],
     color: "#0A0E2E",
     fontSize: 17,
-    textDecorationLine: "none",
   },
   box20: {
     position: "absolute",
@@ -491,7 +488,6 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 17,
     letterSpacing: -0.3,
-    textDecorationLine: "none",
   },
   box22: {
     flexDirection: "row",
