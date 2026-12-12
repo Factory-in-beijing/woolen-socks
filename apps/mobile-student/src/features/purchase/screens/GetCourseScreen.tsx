@@ -1,3 +1,4 @@
+import { useRef, type ComponentRef } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useGetCourseViewModel } from "../hooks/useGetCourseViewModel";
@@ -11,7 +12,8 @@ const s = strings.getCourse;
 
 export function GetCourseScreen() {
   const router = useRouter();
-  const vm = useGetCourseViewModel();
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const vm = useGetCourseViewModel(scrollRef);
   return (
     <ScreenFrame background="#F6F7FD">
       <View style={styles.header}>
@@ -29,7 +31,7 @@ export function GetCourseScreen() {
       <ScrollView
         style={styles.box2}
         showsVerticalScrollIndicator={false}
-        ref={vm.scrollRef}
+        ref={scrollRef}
         onScroll={vm.onScroll}
         scrollEventThrottle={16}
       >
@@ -67,10 +69,6 @@ export function GetCourseScreen() {
                 <View style={styles.box13}>
                   <Text style={styles.text5}>{s.n921}</Text>
                   <Text style={styles.text6}>{s.tickets}</Text>
-                </View>
-                <View style={styles.box13}>
-                  <Text style={styles.text5}>{s.n6}</Text>
-                  <Text style={styles.text6}>{s.ticketLanguages}</Text>
                 </View>
               </View>
               <View style={styles.box14} />
@@ -441,9 +439,6 @@ const styles = StyleSheet.create({
   link2: {
     borderRadius: 26,
   },
-  image: {
-    width: "100%",
-  },
   box22: {
     height: 1,
     flexGrow: 1,
@@ -470,7 +465,6 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     color: "#FFFFFF",
     fontSize: 16,
-    textDecorationLine: "none",
   },
   box23: {
     flexDirection: "row",
@@ -518,7 +512,6 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     color: "#FFFFFF",
     fontSize: 14,
-    textDecorationLine: "none",
   },
   box25: {
     flexDirection: "row",

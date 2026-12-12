@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Sign } from "@/data/signs/sampleSigns";
+import type { Sign } from "@/data/signs/types";
 import { buildQuizOptions } from "./signQuiz";
 
 const sign = (name: string): Sign => ({ code: name, name, description: "", svg: "" });

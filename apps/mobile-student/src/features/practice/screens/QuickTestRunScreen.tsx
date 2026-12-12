@@ -382,7 +382,10 @@ const styles = StyleSheet.create({
     textAlign: "left",
   },
   box5: {
+    minWidth: 0,
     flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
   },
   label2: {
     fontFamily: font.manrope[500],
@@ -591,7 +594,6 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     color: "#0A0E2E",
     fontSize: 16,
-    textDecorationLine: "none",
   },
   box17: {
     flexDirection: "row",
@@ -693,7 +695,6 @@ const styles = StyleSheet.create({
     color: "#D92D3A",
     fontSize: 15,
     textAlign: "center",
-    textDecorationLine: "none",
   },
   box20: {
     position: "absolute",

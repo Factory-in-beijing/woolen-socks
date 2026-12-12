@@ -1,4 +1,4 @@
-import type { Sign } from "@/data/signs/sampleSigns";
+import type { Sign } from "@/data/signs/types";
 
 /** Number of wrong options shown next to the right one. */
 const WRONG_OPTIONS = 2;

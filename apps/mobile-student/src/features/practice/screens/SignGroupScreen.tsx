@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Fragment } from "react";
 import { useRouter } from "expo-router";
 import { useSignGroupViewModel } from "../hooks/useSignGroupViewModel";
@@ -6,12 +6,17 @@ import { SvgXml } from "react-native-svg";
 import { font } from "@/theme/fonts";
 import { ScreenFrame } from "@/components/ScreenFrame";
 import * as art from "../art/signGroup.art";
+import { signQuizRoute } from "../routes";
 import { strings } from "../strings";
 
 const s = strings.signGroup;
 
 // Sign cards sit in two columns of the 350px list with an 8px gap.
-const CARD_WIDTH = (350 - 8) / 2;
+const SIGN_COLUMNS = 2;
+const CARD_WIDTH = (350 - 8) / SIGN_COLUMNS;
+// Three rows are visible at first; the list keeps about two screens of cards mounted.
+const INITIAL_CARDS = 6;
+const GRID_WINDOW_SIZE = 5;
 
 export function SignGroupScreen({ groupId }: { groupId: number }) {
   const router = useRouter();
@@ -27,7 +32,7 @@ export function SignGroupScreen({ groupId }: { groupId: number }) {
         <SvgXml xml={art.art1} width={20} height={20} />
       </Pressable>
       <View style={styles.box}>
-        <Text style={styles.text}>{s.roadSignsGroup2}</Text>
+        <Text style={styles.text}>{vm.eyebrow}</Text>
         <Text style={styles.title}>{vm.title}</Text>
       </View>
       <View style={styles.learnednOfTotalnLearnedBox}>
@@ -51,45 +56,52 @@ export function SignGroupScreen({ groupId }: { groupId: number }) {
           </Fragment>
         ))}
       </View>
-      <ScrollView style={styles.box3} showsVerticalScrollIndicator={false}>
-        <View style={styles.box4}>
-          {vm.grid.map((entry) => (
-            <Fragment key={entry.key}>
-              <Pressable
-                style={styles.button2}
-                onPress={entry.open}
-                accessibilityRole="button"
-                accessibilityLabel={entry.aria}
-              >
-                <View style={styles.box5}>
-                  <SvgXml xml={entry.svg} width="100%" height={76} />
-                  <View style={[styles.box6, { display: entry.done ? "flex" : "none" }]}>
-                    <SvgXml xml={art.art3} width={12} height={12} />
-                  </View>
-                </View>
-                <View style={styles.box7}>
-                  <Text style={styles.text6}>{entry.code}</Text>
-                  <View style={styles.box8}>
-                    <Text style={styles.label}>{entry.name}</Text>
-                  </View>
-                </View>
-              </Pressable>
-            </Fragment>
-          ))}
-        </View>
-        {vm.emptyShow ? (
-          <>
+      {/* Virtualised: only the cards near the viewport are mounted, so a 48-sign group does not parse 48 SVGs up front. */}
+      <FlatList
+        style={styles.box3}
+        data={vm.grid}
+        keyExtractor={(entry) => entry.key}
+        numColumns={SIGN_COLUMNS}
+        columnWrapperStyle={styles.gridRow}
+        contentContainerStyle={styles.box4}
+        initialNumToRender={INITIAL_CARDS}
+        maxToRenderPerBatch={INITIAL_CARDS}
+        windowSize={GRID_WINDOW_SIZE}
+        showsVerticalScrollIndicator={false}
+        renderItem={({ item: entry }) => (
+          <Pressable
+            style={styles.button2}
+            onPress={entry.open}
+            accessibilityRole="button"
+            accessibilityLabel={entry.aria}
+          >
+            <View style={styles.box5}>
+              <SvgXml xml={entry.svg} width="100%" height={76} />
+              <View style={[styles.box6, { display: entry.done ? "flex" : "none" }]}>
+                <SvgXml xml={art.art3} width={12} height={12} />
+              </View>
+            </View>
+            <View style={styles.box7}>
+              <Text style={styles.text6}>{entry.code}</Text>
+              <View style={styles.box8}>
+                <Text style={styles.label}>{entry.name}</Text>
+              </View>
+            </View>
+          </Pressable>
+        )}
+        ListFooterComponent={
+          vm.emptyShow ? (
             <View style={styles.box9}>
               <Text style={styles.text7}>{vm.emptyTitle}</Text>
               <Text style={styles.text8}>{vm.emptySub}</Text>
             </View>
-          </>
-        ) : null}
-      </ScrollView>
+          ) : undefined
+        }
+      />
       <View style={styles.box10} />
       <Pressable
         style={styles.link2}
-        onPress={() => router.push("/sign-quiz2")}
+        onPress={() => router.push(signQuizRoute(groupId))}
         accessibilityRole="link"
       >
         <View style={styles.box11}>
@@ -324,10 +336,11 @@ const styles = StyleSheet.create({
     height: 570,
   },
   box4: {
-    flexDirection: "row",
     paddingBottom: 16,
     gap: 8,
-    flexWrap: "wrap",
+  },
+  gridRow: {
+    gap: 8,
   },
   button2: {
     flexDirection: "column",
@@ -388,7 +401,6 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: font.manrope[700],
-    color: "inherit",
     fontSize: 13,
     lineHeight: 18,
     textAlign: "left",
@@ -453,14 +465,12 @@ const styles = StyleSheet.create({
     fontSize: 16,
     letterSpacing: -0.3,
     lineHeight: 16,
-    textDecorationLine: "none",
   },
   text10: {
     fontFamily: font.manrope[700],
     color: "#5A4300",
     fontSize: 12,
     lineHeight: 12,
-    textDecorationLine: "none",
   },
   box12: {
     flexDirection: "row",

@@ -122,8 +122,6 @@ const styles = StyleSheet.create({
   },
   text: {
     fontFamily: font.manrope[500],
-    color: "inherit",
-    textDecorationLine: "none",
   },
   box5: {
     position: "absolute",
@@ -172,7 +170,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     letterSpacing: 0.1,
     textAlign: "center",
-    textDecorationLine: "none",
   },
   box10: {
     position: "absolute",

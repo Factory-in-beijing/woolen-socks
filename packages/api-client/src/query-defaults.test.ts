@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { QUERY_DEFAULTS, retryDelayMs } from "./query-defaults.ts";
+import { createAppQueryClient, QUERY_DEFAULTS, retryDelayMs } from "./query-defaults.ts";
 
 describe("read retry backoff (principle 22)", () => {
   it("grows exponentially and is capped", () => {
@@ -10,5 +10,15 @@ describe("read retry backoff (principle 22)", () => {
   it("never exceeds the cap for any attempt", () => {
     for (let n = 0; n < 50; n++)
       expect(retryDelayMs(n)).toBeLessThanOrEqual(QUERY_DEFAULTS.retryMaxMs);
+  });
+});
+
+describe("createAppQueryClient", () => {
+  it("retries reads with backoff, never retries writes", () => {
+    const { queries, mutations } = createAppQueryClient().getDefaultOptions();
+    expect(queries?.retry).toBe(QUERY_DEFAULTS.readRetries);
+    expect(queries?.retryDelay).toBe(retryDelayMs);
+    expect(queries?.staleTime).toBe(QUERY_DEFAULTS.staleMs);
+    expect(mutations?.retry).toBe(0);
   });
 });

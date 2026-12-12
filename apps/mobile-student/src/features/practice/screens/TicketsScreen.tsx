@@ -639,7 +639,6 @@ const styles = StyleSheet.create({
     letterSpacing: -0.2,
     lineHeight: 15.4,
     textAlign: "left",
-    textDecorationLine: "none",
   },
   box17: {
     flexDirection: "row",
@@ -652,7 +651,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 12.1,
     textAlign: "left",
-    textDecorationLine: "none",
   },
   box18: {
     height: 4,
@@ -706,7 +704,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 12.1,
     textAlign: "left",
-    textDecorationLine: "none",
   },
   stbadMistakesBox: {
     flexDirection: "row",
@@ -732,7 +729,6 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 13,
     textAlign: "left",
-    textDecorationLine: "none",
   },
   link3: {
     flexDirection: "column",
@@ -768,7 +764,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 12.1,
     textAlign: "left",
-    textDecorationLine: "none",
   },
   box23: {
     flexDirection: "row",
@@ -1015,13 +1010,11 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     fontSize: 17,
     letterSpacing: -0.3,
-    textDecorationLine: "none",
   },
   text13: {
     opacity: 0.8,
     fontFamily: font.manrope[700],
     fontSize: 12,
-    textDecorationLine: "none",
   },
   box37: {
     flexDirection: "row",
@@ -1255,7 +1248,6 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     color: "#0A0E2E",
     fontSize: 16,
-    textDecorationLine: "none",
   },
   box49: {
     flexDirection: "row",
@@ -1293,7 +1285,6 @@ const styles = StyleSheet.create({
     fontFamily: font.spaceGrotesk[700],
     color: "#0A0E2E",
     fontSize: 13,
-    textDecorationLine: "none",
   },
   box52: {
     flexDirection: "row",
@@ -1350,7 +1341,6 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     color: "#FFFFFF",
     fontSize: 14,
-    textDecorationLine: "none",
   },
   resetProgressBox: {
     flexDirection: "column",

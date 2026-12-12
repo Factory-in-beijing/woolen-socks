@@ -3,6 +3,8 @@ import { useRouter } from "expo-router";
 import { SvgXml } from "react-native-svg";
 import { font } from "@/theme/fonts";
 import { ScreenFrame } from "@/components/ScreenFrame";
+import { BottomTabBar } from "@/components/BottomTabBar";
+
 import * as art from "../art/homeSignedIn.art";
 import { strings } from "../strings";
 
@@ -109,32 +111,7 @@ export function HomeSignedInScreen() {
           <Text style={styles.label6}>{s.tickets}</Text>
         </View>
       </Pressable>
-      <View style={styles.nav}>
-        <Pressable
-          style={styles.link6}
-          onPress={() => router.push("/home-signed-in")}
-          accessibilityRole="link"
-        >
-          <SvgXml xml={art.art8} width={20} height={20} />
-          <Text style={styles.label7}>{s.home}</Text>
-        </Pressable>
-        <Pressable
-          style={styles.link7}
-          onPress={() => router.push("/my-course")}
-          accessibilityRole="link"
-          accessibilityLabel="My course"
-        >
-          <SvgXml xml={art.art9} width={22} height={22} />
-        </Pressable>
-        <Pressable
-          style={styles.link7}
-          onPress={() => router.push("/account")}
-          accessibilityRole="link"
-          accessibilityLabel="Account"
-        >
-          <SvgXml xml={art.art10} width={22} height={22} />
-        </Pressable>
-      </View>
+      <BottomTabBar active="home" state="purchased" />
       <Pressable
         style={styles.link8}
         onPress={() => router.push("/road-signs-v3")}
@@ -193,7 +170,6 @@ const styles = StyleSheet.create({
     fontFamily: font.spaceGrotesk[700],
     color: "#FFB200",
     fontSize: 15,
-    textDecorationLine: "none",
   },
   box2: {
     flexDirection: "column",
@@ -204,15 +180,12 @@ const styles = StyleSheet.create({
     color: "#6B7396",
     fontSize: 12,
     lineHeight: 12,
-    textDecorationLine: "none",
   },
   text2: {
     fontFamily: font.manrope[800],
-    color: "inherit",
     fontSize: 18,
     letterSpacing: -0.4,
     lineHeight: 18,
-    textDecorationLine: "none",
   },
   link2: {
     flexDirection: "row",
@@ -285,13 +258,11 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     color: "#FFFFFF",
     fontSize: 12,
-    textDecorationLine: "none",
   },
   text3: {
     fontFamily: font.spaceGrotesk[700],
     color: "rgba(255,255,255,0.75)",
     fontSize: 13,
-    textDecorationLine: "none",
   },
   box7: {
     flexDirection: "row",
@@ -313,7 +284,6 @@ const styles = StyleSheet.create({
     color: "rgba(255,255,255,0.72)",
     fontSize: 12,
     lineHeight: 12,
-    textDecorationLine: "none",
   },
   text5: {
     fontFamily: font.manrope[800],
@@ -321,7 +291,6 @@ const styles = StyleSheet.create({
     fontSize: 24,
     letterSpacing: -0.8,
     lineHeight: 26.88,
-    textDecorationLine: "none",
   },
   box9: {
     flexDirection: "row",
@@ -347,7 +316,6 @@ const styles = StyleSheet.create({
     fontFamily: font.spaceGrotesk[700],
     color: "rgba(255,255,255,0.8)",
     fontSize: 12,
-    textDecorationLine: "none",
   },
   box12: {
     flexDirection: "row",
@@ -412,14 +380,12 @@ const styles = StyleSheet.create({
     color: "#0E1C91",
     fontSize: 15,
     letterSpacing: -0.3,
-    textDecorationLine: "none",
   },
   text7: {
     fontFamily: font.spaceGrotesk[700],
     color: "#0E1C91",
     fontSize: 10,
     letterSpacing: -0.3,
-    textDecorationLine: "none",
   },
   box16: {
     flexDirection: "column",
@@ -432,18 +398,15 @@ const styles = StyleSheet.create({
   },
   text8: {
     fontFamily: font.manrope[800],
-    color: "inherit",
     fontSize: 15,
     letterSpacing: -0.3,
     lineHeight: 15,
-    textDecorationLine: "none",
   },
   text9: {
     fontFamily: font.manrope[700],
     color: "#6B7396",
     fontSize: 12,
     lineHeight: 14.4,
-    textDecorationLine: "none",
   },
   box17: {
     flexDirection: "row",
@@ -463,7 +426,6 @@ const styles = StyleSheet.create({
     fontFamily: font.spaceGrotesk[700],
     color: "#12A06A",
     fontSize: 12,
-    textDecorationLine: "none",
   },
   box18: {
     position: "absolute",
@@ -511,50 +473,6 @@ const styles = StyleSheet.create({
     fontSize: 19,
     letterSpacing: -0.4,
     textAlign: "center",
-    textDecorationLine: "none",
-  },
-  nav: {
-    flexDirection: "row",
-    position: "absolute",
-    left: 20,
-    right: 20,
-    bottom: 24,
-    height: 60,
-    paddingTop: 0,
-    paddingRight: 6,
-    paddingBottom: 0,
-    paddingLeft: 6,
-    justifyContent: "space-between",
-    alignItems: "center",
-    backgroundColor: "#0A0E2E",
-    borderRadius: 30,
-    boxShadow: "0 14px 34px rgba(10,14,46,0.3)",
-  },
-  link6: {
-    flexDirection: "row",
-    height: 48,
-    paddingTop: 0,
-    paddingRight: 20,
-    paddingBottom: 0,
-    paddingLeft: 16,
-    gap: 8,
-    alignItems: "center",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 24,
-  },
-  label7: {
-    fontFamily: font.manrope[800],
-    color: "#0A0E2E",
-    fontSize: 14,
-    textDecorationLine: "none",
-  },
-  link7: {
-    flexDirection: "row",
-    width: 86,
-    height: 48,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 24,
   },
   link8: {
     position: "absolute",
@@ -590,7 +508,6 @@ const styles = StyleSheet.create({
     fontSize: 19,
     letterSpacing: -0.4,
     textAlign: "center",
-    textDecorationLine: "none",
   },
   link9: {
     position: "absolute",

@@ -333,7 +333,6 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     color: "#0E1C91",
     fontSize: 13,
-    textDecorationLine: "none",
   },
   artBox2: {
     flexShrink: 0,
@@ -457,7 +456,6 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     color: "#0A0E2E",
     fontSize: 16,
-    textDecorationLine: "none",
   },
   box18: {
     flexDirection: "row",
@@ -556,7 +554,6 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     color: "#FFFFFF",
     fontSize: 16,
-    textDecorationLine: "none",
   },
   button4: {
     height: 56,

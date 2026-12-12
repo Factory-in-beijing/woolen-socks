@@ -36,6 +36,8 @@ export const ka = {
     empty: "მონაცემები არ მოიძებნა",
     retry: "ხელახლა ცდა",
     errorCode: "შეცდომის კოდი",
+    crashed: "რაღაც არასწორად მოხდა",
+    home: "მთავარი",
   },
   system: {
     buildInfo: "ბილდის ინფორმაცია",

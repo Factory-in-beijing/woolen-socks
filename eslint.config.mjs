@@ -1,6 +1,7 @@
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import prettier from "eslint-config-prettier";
+import reactHooks from "eslint-plugin-react-hooks";
 
 export default tseslint.config(
   {
@@ -44,6 +45,16 @@ export default tseslint.config(
     },
   },
   {
+    // Rules of React: hooks order plus the React Compiler checks. The compiler silently skips a component that
+    // breaks them, so a violation here is a lost optimisation, not just a style issue.
+    files: [
+      "apps/mobile-student/**/*.{ts,tsx}",
+      "apps/web/**/*.{ts,tsx}",
+      "packages/ui/**/*.{ts,tsx}",
+    ],
+    ...reactHooks.configs.flat["recommended-latest"],
+  },
+  {
     // node:test registers tests with top-level calls whose promises are owned by the runner.
     files: ["**/*.test.ts"],
     rules: { "@typescript-eslint/no-floating-promises": "off" },
@@ -57,6 +68,8 @@ export default tseslint.config(
     languageOptions: {
       globals: { module: "writable", require: "readonly", __dirname: "readonly" },
     },
+    // CommonJS config files (e.g. metro.config.cjs) can only load modules with require().
+    rules: { "@typescript-eslint/no-require-imports": "off" },
   },
   prettier,
 );

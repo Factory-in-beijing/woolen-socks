@@ -18,3 +18,23 @@ pnpm --filter @drivenet/mobile-student export:web   # web build (used for visual
 | `src/features/<feature>/strings.ts` | UI texts of the feature (English)                                                 |
 | `src/components/`                   | Shared UI building blocks (`ScreenFrame`, ...)                                    |
 | `src/theme/`                        | Fonts and design tokens                                                           |
+
+## Performance
+
+What is in place (principle 24: measured, not guessed):
+
+| Measure                                                        | Where                                     | Why                                                                                              |
+| -------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Inline requires                                                | `metro.config.cjs`                        | A module runs when first used, not at start-up; opening one sign group no longer loads all eight |
+| React Compiler                                                 | `experiments.reactCompiler` in `app.json` | Automatic memoisation of screens and view models, so a tap re-renders only what changed          |
+| Native splash screen held until fonts are ready                | `app/_layout.tsx`                         | No blank first frame                                                                             |
+| `freezeOnBlur` on the stack                                    | `app/_layout.tsx`                         | Screens under the top one stop re-rendering                                                      |
+| Virtualised sign grid (`FlatList`, 6 cards first, window of 5) | `SignGroupScreen`                         | A 48-sign group parses only the SVGs near the viewport                                           |
+
+Measured on the web build with the CPU throttled 4x (median of 5 loads, time until the screen is visible), before → after:
+sign group 1 1396 → 1128 ms, sign group 7 1430 → 1187 ms, tickets 1789 → 1224 ms, quick test 1263 → 1218 ms, home 1345 → 1244 ms.
+Screenshots of all 65 screens are unchanged by these measures.
+
+Still to do, and needs a real device or a native build to measure: cold start and memory on a mid-range Android and an older
+iPhone, embedding the fonts natively (`expo-font` config plugin), and `FlatList` with cursor paging for the lists that become
+server-backed (tickets, mistakes, saved, notifications) when the API is attached.

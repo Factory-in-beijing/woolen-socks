@@ -8,6 +8,8 @@ import { MaterialChipGrid } from "../components/MaterialChipGrid";
 import { ModuleCard } from "../components/ModuleCard";
 import { LessonRow } from "../components/LessonRow";
 import { ScreenFrame } from "@/components/ScreenFrame";
+import { BottomTabBar } from "@/components/BottomTabBar";
+
 import * as art from "../art/myCourse.art";
 import { strings } from "../strings";
 
@@ -123,33 +125,7 @@ export function MyCourseScreen() {
           </View>
         </View>
       </ScrollView>
-      <View style={styles.box46} />
-      <View style={styles.nav}>
-        <Pressable
-          style={styles.link3}
-          onPress={() => router.push("/home-signed-in")}
-          accessibilityRole="link"
-          accessibilityLabel="Home"
-        >
-          <SvgXml xml={art.art145} width={22} height={22} />
-        </Pressable>
-        <Pressable
-          style={styles.link4}
-          onPress={() => router.push("/my-course")}
-          accessibilityRole="link"
-        >
-          <SvgXml xml={art.art146} width={20} height={20} />
-          <Text style={styles.label4}>{s.myCourse}</Text>
-        </Pressable>
-        <Pressable
-          style={styles.link3}
-          onPress={() => router.push("/account")}
-          accessibilityRole="link"
-          accessibilityLabel="Account"
-        >
-          <SvgXml xml={art.art147} width={22} height={22} />
-        </Pressable>
-      </View>
+      <BottomTabBar active="course" state="purchased" fade />
     </ScreenFrame>
   );
 }
@@ -263,7 +239,6 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     color: "#FFFFFF",
     fontSize: 12,
-    textDecorationLine: "none",
   },
   box8: {
     flexDirection: "row",
@@ -302,7 +277,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
     lineHeight: 12,
     textTransform: "uppercase",
-    textDecorationLine: "none",
   },
   text3: {
     fontFamily: font.manrope[800],
@@ -310,7 +284,6 @@ const styles = StyleSheet.create({
     fontSize: 19,
     letterSpacing: -0.4,
     lineHeight: 22.8,
-    textDecorationLine: "none",
   },
   box11: {
     flexDirection: "row",
@@ -335,7 +308,6 @@ const styles = StyleSheet.create({
     fontFamily: font.spaceGrotesk[700],
     color: "rgba(255,255,255,0.86)",
     fontSize: 13,
-    textDecorationLine: "none",
   },
   box14: {
     flexDirection: "row",
@@ -455,56 +427,5 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[700],
     color: "#566086",
     fontSize: 12,
-  },
-  box46: {
-    position: "absolute",
-    left: 0,
-    top: 722,
-    right: 0,
-    height: 22,
-    backgroundImage: "linear-gradient(180deg, rgba(246,247,253,0), #F6F7FD)",
-  },
-  nav: {
-    flexDirection: "row",
-    position: "absolute",
-    left: 20,
-    right: 20,
-    bottom: 24,
-    height: 60,
-    paddingTop: 0,
-    paddingRight: 6,
-    paddingBottom: 0,
-    paddingLeft: 6,
-    justifyContent: "space-between",
-    alignItems: "center",
-    backgroundColor: "#0A0E2E",
-    borderRadius: 30,
-    boxShadow: "0 14px 34px rgba(10,14,46,0.3)",
-  },
-  link3: {
-    flexDirection: "row",
-    width: 86,
-    height: 48,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 24,
-  },
-  link4: {
-    flexDirection: "row",
-    height: 48,
-    paddingTop: 0,
-    paddingRight: 20,
-    paddingBottom: 0,
-    paddingLeft: 16,
-    gap: 8,
-    alignItems: "center",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 24,
-  },
-  label4: {
-    fontFamily: font.manrope[800],
-    color: "#0A0E2E",
-    fontSize: 14,
-    textDecorationLine: "none",
   },
 });

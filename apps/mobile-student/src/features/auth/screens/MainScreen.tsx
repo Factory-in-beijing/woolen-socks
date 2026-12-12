@@ -95,7 +95,6 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     color: "#FFFFFF",
     fontSize: 17,
-    textDecorationLine: "none",
   },
   link2: {
     flexDirection: "row",
@@ -108,7 +107,6 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     color: "#0e1c91",
     fontSize: 15,
-    textDecorationLine: "none",
   },
   box2: {
     position: "absolute",

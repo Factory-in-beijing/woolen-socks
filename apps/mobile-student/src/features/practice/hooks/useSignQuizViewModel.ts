@@ -1,10 +1,8 @@
 import { useState } from "react";
-import { sampleSignGroupContent } from "@/data/signs/sampleSigns";
+import { sampleSignGroup } from "@/data/signs/sampleSigns";
 import { at } from "@/lib/collections";
 import { buildQuizOptions } from "../domain/signQuiz";
 
-/** Questions per round and the order they are asked in (signs still to learn first). SAMPLE until the server builds rounds. */
-const QUESTION_ORDER = [3, 4, 5, 0, 1, 2];
 const NEARLY_THERE_AT = 8;
 const COLLAPSED_LINES = 2;
 
@@ -12,21 +10,22 @@ const firstSentence = (text: string) => `${text.split(". ")[0]?.replace(/\.$/, "
 
 /** A round of the sign quiz: name the sign, immediate feedback, expandable meanings and a results list. */
 export function useSignQuizViewModel(groupId: number) {
-  const group = sampleSignGroupContent[groupId] ?? sampleSignGroupContent[2];
-  if (!group) throw new RangeError(`No sample content for sign group ${groupId}`);
+  const group = sampleSignGroup(groupId);
   const { signs } = group;
-  const questionCount = QUESTION_ORDER.length;
+  /** The order the questions are asked in (signs still to learn first). SAMPLE until the server builds rounds. */
+  const questionOrder = group.quizOrder;
+  const questionCount = questionOrder.length;
 
   const [q, setQ] = useState(0);
   const [picks, setPicks] = useState<Record<number, number>>({});
   const [openMeaning, setOpenMeaning] = useState<Record<string, boolean>>({});
   const [done, setDone] = useState(false);
 
-  const sign = at(QUESTION_ORDER, q);
+  const sign = at(questionOrder, q);
   const chosen = picks[q];
   const answered = chosen !== undefined;
   const last = q === questionCount - 1;
-  const correctCount = QUESTION_ORDER.filter((s, n) => picks[n] === s).length;
+  const correctCount = questionOrder.filter((s, n) => picks[n] === s).length;
   const current = at(signs, sign);
 
   const answers = buildQuizOptions(signs, sign, q).map((index, n) => {
@@ -65,10 +64,10 @@ export function useSignQuizViewModel(groupId: number) {
     };
   });
 
-  const wrongQuestions = QUESTION_ORDER.map((_, n) => n).filter(
-    (n) => picks[n] !== undefined && picks[n] !== at(QUESTION_ORDER, n),
-  );
-  const reviewQuestions = wrongQuestions.length ? wrongQuestions : QUESTION_ORDER.map((_, n) => n);
+  const wrongQuestions = questionOrder
+    .map((_, n) => n)
+    .filter((n) => picks[n] !== undefined && picks[n] !== at(questionOrder, n));
+  const reviewQuestions = wrongQuestions.length ? wrongQuestions : questionOrder.map((_, n) => n);
   const restart = () => {
     setQ(0);
     setPicks({});
@@ -77,9 +76,10 @@ export function useSignQuizViewModel(groupId: number) {
   };
 
   return {
+    title: group.title,
     qNum: String(q + 1),
     qTotal: String(questionCount),
-    strip: QUESTION_ORDER.map((s, n) => {
+    strip: questionOrder.map((s, n) => {
       const p = picks[n];
       return {
         key: n,
@@ -132,8 +132,8 @@ export function useSignQuizViewModel(groupId: number) {
       ? `${wrongQuestions.length} mistakes`
       : `${questionCount} signs`,
     review: reviewQuestions.map((n) => {
-      const reviewed = at(signs, at(QUESTION_ORDER, n));
-      const ok = picks[n] === at(QUESTION_ORDER, n);
+      const reviewed = at(signs, at(questionOrder, n));
+      const ok = picks[n] === at(questionOrder, n);
       return {
         key: n,
         svg: reviewed.svg,

@@ -76,7 +76,7 @@ export function PayCardScreen() {
             <TextInput
               style={styles.input}
               placeholder={s.n0000000000000000}
-              placeholderTextColor="#A2A9C8"
+              placeholderTextColor="#B8BED8"
               value={vm.numVal}
               onChangeText={vm.numSet}
               keyboardType="number-pad"
@@ -96,7 +96,7 @@ export function PayCardScreen() {
               <TextInput
                 style={styles.input}
                 placeholder={s.mmYy}
-                placeholderTextColor="#A2A9C8"
+                placeholderTextColor="#B8BED8"
                 value={vm.expVal}
                 onChangeText={vm.expSet}
                 keyboardType="number-pad"
@@ -112,7 +112,7 @@ export function PayCardScreen() {
               <TextInput
                 style={styles.input}
                 placeholder={s.text2}
-                placeholderTextColor="#A2A9C8"
+                placeholderTextColor="#B8BED8"
                 value={vm.cvcVal}
                 onChangeText={vm.cvcSet}
                 keyboardType="number-pad"
@@ -130,7 +130,7 @@ export function PayCardScreen() {
             <TextInput
               style={styles.input2}
               placeholder={s.asWrittenOnThe}
-              placeholderTextColor="#A2A9C8"
+              placeholderTextColor="#B8BED8"
               value={vm.nameVal}
               onChangeText={vm.nameSet}
               onFocus={vm.nameFocus}
@@ -437,7 +437,6 @@ const styles = StyleSheet.create({
   },
   text8: {
     fontFamily: font.manrope[800],
-    color: "inherit",
     fontSize: 14,
     lineHeight: 16.8,
     textAlign: "left",
@@ -503,7 +502,6 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     color: "#0A0E2E",
     fontSize: 16,
-    textDecorationLine: "none",
   },
   box18: {
     flexDirection: "row",

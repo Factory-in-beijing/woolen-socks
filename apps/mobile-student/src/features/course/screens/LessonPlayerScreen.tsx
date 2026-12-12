@@ -508,7 +508,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.4,
     lineHeight: 11,
     textTransform: "uppercase",
-    textDecorationLine: "none",
   },
   text10: {
     fontFamily: font.manrope[800],
@@ -516,13 +515,11 @@ const styles = StyleSheet.create({
     fontSize: 15,
     letterSpacing: -0.2,
     lineHeight: 18.75,
-    textDecorationLine: "none",
   },
   text11: {
     fontFamily: font.spaceGrotesk[700],
     color: "#8A93B8",
     fontSize: 13,
-    textDecorationLine: "none",
   },
   box26: {
     position: "absolute",
@@ -562,7 +559,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
     lineHeight: 11,
     textTransform: "uppercase",
-    textDecorationLine: "none",
   },
   text13: {
     overflow: "hidden",
@@ -571,7 +567,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     letterSpacing: -0.2,
     lineHeight: 16.5,
-    textDecorationLine: "none",
   },
   box28: {
     flexDirection: "row",

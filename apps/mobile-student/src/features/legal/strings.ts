@@ -27,7 +27,7 @@ export const strings = {
       "Lessons and materials belong to DriveNet. You may watch them for your own learning, not copy or resell them.",
     whatWeCollect: "What we collect",
     yourNamePhoneNumber:
-      "Your name, phone number, optional email, your progress in lessons, tickets and tests, and app settings such as ticket language.",
+      "Your name, phone number, optional email, your progress in lessons, tickets and tests, and app settings.",
     payments: "Payments",
     cardPaymentsAreProcessed:
       "Card payments are processed by Bank of Georgia. DriveNet never sees or stores your full card number.",

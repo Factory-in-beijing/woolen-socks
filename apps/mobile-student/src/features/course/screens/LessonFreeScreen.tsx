@@ -566,7 +566,6 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     color: "#0A0E2E",
     fontSize: 15,
-    textDecorationLine: "none",
   },
   box22: {
     flexDirection: "row",
@@ -615,7 +614,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
     lineHeight: 11,
     textTransform: "uppercase",
-    textDecorationLine: "none",
   },
   text10: {
     overflow: "hidden",
@@ -623,7 +621,6 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 15,
     lineHeight: 16.5,
-    textDecorationLine: "none",
   },
   box25: {
     flexDirection: "row",

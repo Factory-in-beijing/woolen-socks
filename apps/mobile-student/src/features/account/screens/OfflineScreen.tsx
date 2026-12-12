@@ -279,7 +279,6 @@ const styles = StyleSheet.create({
     fontFamily: font.manrope[800],
     color: "#12A06A",
     fontSize: 11,
-    textDecorationLine: "none",
   },
   box15: {
     flexDirection: "column",
@@ -290,14 +289,12 @@ const styles = StyleSheet.create({
     color: "#0A0E2E",
     fontSize: 15,
     lineHeight: 18,
-    textDecorationLine: "none",
   },
   text3: {
     fontFamily: font.manrope[700],
     color: "#8A93B8",
     fontSize: 12,
     lineHeight: 14.4,
-    textDecorationLine: "none",
   },
   button: {
     flexDirection: "row",

@@ -35,6 +35,8 @@ export const en = {
     empty: "Nothing found",
     retry: "Try again",
     errorCode: "Error code",
+    crashed: "Something went wrong",
+    home: "Home",
   },
   system: {
     buildInfo: "Build information",
