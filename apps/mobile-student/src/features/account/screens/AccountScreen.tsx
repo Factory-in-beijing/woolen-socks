@@ -165,7 +165,7 @@ export function AccountScreen() {
             <>
               <Pressable
                 style={styles.link4}
-                onPress={() => startOver(router, "/welcome")}
+                onPress={() => void vm.endSession().then(() => startOver(router, "/welcome"))}
                 accessibilityRole="link"
               >
                 <SvgXml xml={art.art20} width={18} height={18} />

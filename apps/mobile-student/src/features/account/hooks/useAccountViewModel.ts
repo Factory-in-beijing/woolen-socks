@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { sampleLicenceCategories } from "@/data/practice/sampleTickets";
 import { sampleModules } from "@/data/course/sampleCourse";
@@ -6,6 +7,7 @@ import { at } from "@/lib/collections";
 import { setLicenceCategory, useLicenceCategory } from "@/state/licenceCategory";
 import { setReminders, useReminders } from "@/state/reminders";
 import { useDisclosure } from "@/hooks/useDisclosure";
+import { signOut } from "@/services/session";
 
 /** How long the "Tap again to log out" confirmation stays before it resets. */
 const LOGOUT_CONFIRM_MS = 4000;
@@ -16,6 +18,7 @@ export function useAccountViewModel() {
   const category = useLicenceCategory();
   const reminders = useReminders();
   const categorySheet = useDisclosure();
+  const serverData = useQueryClient();
   const [confirmLogout, setConfirmLogout] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -47,6 +50,11 @@ export function useAccountViewModel() {
       timer.current = setTimeout(() => setConfirmLogout(false), LOGOUT_CONFIRM_MS);
     },
     cancelLogout: () => setConfirmLogout(false),
+    /** The second tap: the next person to use this phone must find nothing of this student's. */
+    endSession: async () => {
+      await signOut();
+      serverData.clear();
+    },
     catCode: at(sampleLicenceCategories, category).code,
     catOpen: categorySheet.open,
     openCat: categorySheet.show,
