@@ -25,8 +25,8 @@ variable "min_instances" {
 
 variable "max_instances" {
   type        = number
-  default     = 100
-  description = "Ceiling, paid for only when used. Sized for the owner's peak (about 100k concurrent); set it from the load test."
+  default     = 40
+  description = "Ceiling, paid for only when used; also caps the bill under abuse. Headroom for 10k concurrent users (working assumption); set it from the load test."
 }
 
 variable "firestore_location" {
