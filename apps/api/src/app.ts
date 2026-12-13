@@ -7,6 +7,9 @@ import Fastify, {
 } from "fastify";
 import { registerHealth } from "./http/health.ts";
 import { registerInternalJobs, type InternalJobsDeps } from "./http/internal-jobs.ts";
+import type { IdentityModule } from "./modules/identity/index.ts";
+import type { Authenticator } from "./shared/http/auth.ts";
+import type { IdempotencyStore } from "./shared/idempotency/idempotency.ts";
 import type { Clock } from "./shared/clock.ts";
 import { AppError, toProblem } from "./shared/errors.ts";
 import type { Logger } from "./shared/logger.ts";
@@ -17,6 +20,7 @@ export interface AppDeps {
   logger: Logger;
   /** Present only when Cloud Tasks / Scheduler are configured (not in local dev). */
   internalJobs?: InternalJobsDeps;
+  auth?: { identity: IdentityModule; authenticator: Authenticator; idempotency: IdempotencyStore };
 }
 
 /** Builds the single Cloud Run service. Modules register their routes here; dependencies arrive through `deps` (principle 20). */
@@ -56,6 +60,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   });
 
   registerHealth(app);
+  deps.auth?.identity.register(app, deps.auth);
   if (deps.internalJobs) registerInternalJobs(app, deps.internalJobs);
   return app;
 }

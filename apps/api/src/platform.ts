@@ -1,6 +1,9 @@
+import { randomBytes } from "node:crypto";
 import { CloudTasksClient } from "@google-cloud/tasks";
 import type { Env } from "./config.ts";
 import type { InternalJobsDeps } from "./http/internal-jobs.ts";
+import { createIdentityModule, type IdentityModule } from "./modules/identity/index.ts";
+import { TestNumbersSmsSender } from "./modules/notifications/index.ts";
 import type { Authenticator } from "./shared/http/auth.ts";
 import { createAuthenticator } from "./shared/http/auth.ts";
 import type { MembershipReader } from "./shared/auth/workspace.ts";
@@ -16,7 +19,8 @@ import { FirestoreUnitOfWork } from "./shared/infrastructure/firestore-uow.ts";
 import { GoogleOidcVerifier } from "./shared/infrastructure/google-oidc-verifier.ts";
 import type { IdempotencyStore } from "./shared/idempotency/idempotency.ts";
 import type { JobDispatcher, JobStore } from "./shared/jobs/ports.ts";
-import type { JobHandlers } from "./shared/jobs/runner.ts";
+import { InlineJobDispatcher } from "./shared/jobs/inline-dispatcher.ts";
+import type { JobHandler, RunnerDeps } from "./shared/jobs/runner.ts";
 import type { Logger } from "./shared/logger.ts";
 
 /** Everything modules need from the outside world, assembled once at the edge (principle 20: effects at the edge). */
@@ -30,16 +34,17 @@ export interface Platform {
   /** M1 replaces this with the memberships repository. Until then nobody belongs to any workspace (default-deny). */
   memberships: MembershipReader;
   internalJobs: InternalJobsDeps | undefined;
+  /** Absent when OTP_SECRET is not configured: the auth routes are then not mounted. */
+  identity: IdentityModule | undefined;
 }
-
-/** Job handlers are registered by modules as their use cases appear (e.g. "payout", "hold-expiry"). None exist yet. */
-export const JOB_HANDLERS: JobHandlers = {};
 
 export function createPlatform(env: Env, clock: Clock, logger: Logger): Platform {
   const db = firestore();
   const uow = new FirestoreUnitOfWork(db);
   const jobStore = new FirestoreJobStore(db);
 
+  // Filled by the modules below; the runner reads it when a job arrives.
+  const handlers: Record<string, JobHandler> = {};
   let jobDispatcher: JobDispatcher | undefined;
   let internalJobs: InternalJobsDeps | undefined;
   if (env.SERVICE_URL && env.TASKS_QUEUE_PATH && env.TASKS_INVOKER_SA) {
@@ -62,7 +67,7 @@ export function createPlatform(env: Env, clock: Clock, logger: Logger): Platform
         dispatcher: jobDispatcher,
         clock,
         logger,
-        handlers: JOB_HANDLERS,
+        handlers,
         maxAttempts: env.JOB_MAX_ATTEMPTS,
         leaseMs: env.JOB_LEASE_SECONDS * 1000,
       },
@@ -72,7 +77,45 @@ export function createPlatform(env: Env, clock: Clock, logger: Logger): Platform
     logger.warn("Cloud Tasks is not configured: /internal/jobs is not mounted (local development)");
   }
 
+  // On the emulator there are no Cloud Tasks: jobs run in this process.
+  const local = env.FIRESTORE_EMULATOR_HOST !== undefined;
+  if (!jobDispatcher && local) {
+    const inline = new InlineJobDispatcher();
+    const runner: RunnerDeps = {
+      uow,
+      store: jobStore,
+      dispatcher: inline,
+      clock,
+      logger,
+      handlers,
+      maxAttempts: env.JOB_MAX_ATTEMPTS,
+      leaseMs: env.JOB_LEASE_SECONDS * 1000,
+    };
+    inline.runner = runner;
+    jobDispatcher = inline;
+  }
+
+  let identity: IdentityModule | undefined;
+  const secret = env.OTP_SECRET ?? (local ? randomBytes(32).toString("hex") : undefined);
+  if (secret && jobDispatcher) {
+    const testPhones = new Set(env.OTP_TEST_PHONES?.split(",").map((p) => p.trim()) ?? []);
+    identity = createIdentityModule({
+      uow,
+      store: jobStore,
+      dispatcher: jobDispatcher,
+      clock,
+      logger,
+      sms: new TestNumbersSmsSender(testPhones),
+      secret,
+      testNumbers: env.OTP_TEST_CODE ? { phones: testPhones, code: env.OTP_TEST_CODE } : undefined,
+    });
+    Object.assign(handlers, identity.jobHandlers);
+  } else {
+    logger.warn("Sign-in is not configured (OTP_SECRET, job queue): /v1/auth is not mounted");
+  }
+
   return {
+    identity,
     clock,
     uow,
     jobStore,

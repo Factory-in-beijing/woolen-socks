@@ -22,6 +22,109 @@ paths:
                 $ref: "#/components/schemas/Health"
         default:
           $ref: "#/components/responses/Problem"
+  /v1/auth/codes:
+    post:
+      operationId: sendCode
+      summary: Text a one-time code (public)
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendCodeRequest"
+      responses:
+        "202":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CodeSent"
+        default:
+          $ref: "#/components/responses/Problem"
+  /v1/auth/codes/verify:
+    post:
+      operationId: verifyCode
+      summary: Check the code and get a ticket (public)
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyCodeRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CodeVerified"
+        default:
+          $ref: "#/components/responses/Problem"
+  /v1/auth/register:
+    post:
+      operationId: register
+      summary: Create the account after the phone is verified (public)
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Me"
+        default:
+          $ref: "#/components/responses/Problem"
+  /v1/auth/password:
+    post:
+      operationId: resetPassword
+      summary: Set a new password after the phone is verified (public)
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPasswordRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PasswordChanged"
+        default:
+          $ref: "#/components/responses/Problem"
+  /v1/me:
+    get:
+      operationId: getMe
+      summary: The signed-in student's profile
+      security:
+        - firebaseIdToken: []
+      responses:
+        "200":
+          description: Profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Me"
+        default:
+          $ref: "#/components/responses/Problem"
 components:
   securitySchemes:
     firebaseIdToken:
@@ -58,6 +161,70 @@ components:
           schema:
             $ref: "#/components/schemas/Problem"
   schemas:
+    Phone:
+      type: string
+      pattern: '^\+995\d{9}$'
+    Password:
+      type: string
+      format: password
+      minLength: 8
+      description: At least one letter and one digit.
+    CodePurpose:
+      type: string
+      enum: [signup, reset]
+    SendCodeRequest:
+      type: object
+      required: [phone, purpose]
+      properties:
+        phone: { $ref: "#/components/schemas/Phone" }
+        purpose: { $ref: "#/components/schemas/CodePurpose" }
+    CodeSent:
+      type: object
+      required: [resendAfterSeconds, expiresInSeconds]
+      properties:
+        resendAfterSeconds: { type: integer }
+        expiresInSeconds: { type: integer }
+    VerifyCodeRequest:
+      type: object
+      required: [phone, purpose, code]
+      properties:
+        phone: { $ref: "#/components/schemas/Phone" }
+        purpose: { $ref: "#/components/schemas/CodePurpose" }
+        code: { type: string, pattern: '^\d{6}$' }
+    CodeVerified:
+      type: object
+      required: [accountExists]
+      properties:
+        accountExists: { type: boolean }
+        ticket:
+          type: string
+          description: Absent when there is nothing to do (sign-up on an existing account, reset without one).
+    RegisterRequest:
+      type: object
+      required: [ticket, password, fullName, email]
+      properties:
+        ticket: { type: string }
+        password: { $ref: "#/components/schemas/Password" }
+        fullName: { type: string, minLength: 1 }
+        email: { type: string, format: email }
+    ResetPasswordRequest:
+      type: object
+      required: [ticket, password]
+      properties:
+        ticket: { type: string }
+        password: { $ref: "#/components/schemas/Password" }
+    PasswordChanged:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [ok] }
+    Me:
+      type: object
+      required: [phone, fullName, email]
+      properties:
+        phone: { $ref: "#/components/schemas/Phone" }
+        fullName: { type: string }
+        email: { type: string, format: email }
     Health:
       type: object
       required: [status]

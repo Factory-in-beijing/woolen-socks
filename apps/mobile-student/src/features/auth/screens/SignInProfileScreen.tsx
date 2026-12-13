@@ -1,7 +1,11 @@
+import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { SvgXml } from "react-native-svg";
+import { RegistrationProfileSchema } from "@drivenet/schemas";
 import { font } from "@/theme/fonts";
+import { CtaButton } from "@/components/CtaButton";
+import { TextField } from "@/components/TextField";
 import { ScreenFrame } from "@/components/ScreenFrame";
 import * as art from "../art/signInProfile.art";
 import { strings } from "../strings";
@@ -10,6 +14,9 @@ const s = strings.signInProfile;
 
 export function SignInProfileScreen() {
   const router = useRouter();
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const valid = RegistrationProfileSchema.safeParse({ fullName, email }).success;
   return (
     <ScreenFrame background="#0E1C91">
       <SvgXml xml={art.art1} width={390} height={312} style={styles.artBox} />
@@ -35,25 +42,33 @@ export function SignInProfileScreen() {
           <Text style={styles.title}>{s.almostDone}</Text>
           <Text style={styles.text}>{s.yourNameAndThe}</Text>
         </View>
-        <View style={styles.box4}>
-          <Text style={styles.text2}>{s.yourFirstAndLast}</Text>
-          <View style={styles.box5}>
-            <Text style={styles.text3}>{s.ninoBeridze}</Text>
-            <View style={styles.box6} />
-          </View>
-        </View>
+        <TextField
+          label={s.yourFirstAndLast}
+          placeholder={s.ninoBeridze}
+          value={fullName}
+          onChangeText={setFullName}
+          autoCapitalize="words"
+          autoComplete="name"
+          textContentType="name"
+        />
+        <TextField
+          label={s.email}
+          placeholder={s.emailExample}
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="email"
+          keyboardType="email-address"
+          textContentType="emailAddress"
+        />
       </View>
       <View style={styles.box9}>
-        <Pressable
-          style={styles.link2}
+        <CtaButton
+          label={s.startLearning}
+          disabled={!valid}
           onPress={() => router.push("/home-member")}
-          accessibilityRole="link"
-        >
-          <Text style={styles.label2}>{s.startLearning}</Text>
-          <View style={styles.box10}>
-            <SvgXml xml={art.art4} width={18} height={18} />
-          </View>
-        </Pressable>
+        />
       </View>
     </ScreenFrame>
   );
@@ -151,38 +166,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20.3,
   },
-  text2: {
-    fontFamily: font.manrope[800],
-    color: "#566086",
-    fontSize: 12,
-    letterSpacing: 0.3,
-  },
-  box5: {
-    flexDirection: "row",
-    height: 60,
-    paddingTop: 0,
-    paddingRight: 16,
-    paddingBottom: 0,
-    paddingLeft: 16,
-    gap: 12,
-    alignItems: "center",
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1.5,
-    borderColor: "#0E1C91",
-    borderRadius: 18,
-    boxShadow: "0 0 0 4px rgba(14,28,145,0.08)",
-  },
-  text3: {
-    fontFamily: font.manrope[700],
-    color: "#0A0E2E",
-    fontSize: 17,
-  },
-  box6: {
-    width: 2,
-    height: 22,
-    backgroundColor: "#0E1C91",
-    borderRadius: 1,
-  },
   box9: {
     flexDirection: "column",
     position: "absolute",
@@ -190,32 +173,5 @@ const styles = StyleSheet.create({
     bottom: 24,
     width: 350,
     gap: 16,
-  },
-  link2: {
-    flexDirection: "row",
-    height: 60,
-    paddingTop: 0,
-    paddingRight: 8,
-    paddingBottom: 0,
-    paddingLeft: 24,
-    justifyContent: "space-between",
-    alignItems: "center",
-    backgroundColor: "#FFB200",
-    borderRadius: 30,
-    boxShadow: "0 14px 30px -12px rgba(176,122,0,0.6)",
-  },
-  label2: {
-    fontFamily: font.manrope[800],
-    color: "#0A0E2E",
-    fontSize: 16,
-  },
-  box10: {
-    flexDirection: "row",
-    width: 44,
-    height: 44,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "#0A0E2E",
-    borderRadius: 22,
   },
 });

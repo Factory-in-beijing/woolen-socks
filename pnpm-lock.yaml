@@ -105,6 +105,9 @@ importers:
       '@drivenet/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@drivenet/schemas':
+        specifier: workspace:*
+        version: link:../../packages/schemas
       '@expo-google-fonts/manrope':
         specifier: '*'
         version: 0.4.3

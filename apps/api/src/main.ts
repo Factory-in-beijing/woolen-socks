@@ -11,6 +11,15 @@ const app = buildApp({
   clock: systemClock,
   logger,
   ...(platform.internalJobs ? { internalJobs: platform.internalJobs } : {}),
+  ...(platform.identity
+    ? {
+        auth: {
+          identity: platform.identity,
+          authenticator: platform.authenticator,
+          idempotency: platform.idempotency,
+        },
+      }
+    : {}),
 });
 
 // Cloud Run sends SIGTERM before stopping an instance; stop accepting work and let in-flight requests finish.
