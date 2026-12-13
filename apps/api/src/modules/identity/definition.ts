@@ -11,6 +11,8 @@ export const IDENTITY_DEFINITION: CodeRules & { readonly smsText: (code: string)
   // Working assumptions, not yet approved: time to finish the form after the code, and how long the record is kept.
   ticketTtlSeconds: 15 * 60,
   retentionHours: 48,
+  /** Longer than the identity-provider calls can take. Working assumption. */
+  claimSeconds: 120,
   // Placeholder wording until the owner supplies the SMS text.
   smsText: (code) => `DriveNet code: ${code}`,
 };

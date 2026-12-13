@@ -27,7 +27,11 @@ async function signUp(): Promise<{ idToken: string; localId: string }> {
 describe("FirebaseTokenVerifier against the Auth emulator", () => {
   it("accepts a real ID token and returns its uid", async () => {
     const { idToken, localId } = await signUp();
-    expect(await new FirebaseTokenVerifier().verify(idToken)).toEqual({ uid: localId });
+    // A login made directly at the provider carries no proof of the phone number.
+    expect(await new FirebaseTokenVerifier().verify(idToken)).toEqual({
+      uid: localId,
+      phoneVerified: false,
+    });
   });
 
   it("rejects garbage and tampered tokens with a single 401 unauthenticated", async () => {

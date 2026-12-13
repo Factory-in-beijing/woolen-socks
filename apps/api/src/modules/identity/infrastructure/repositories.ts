@@ -1,4 +1,4 @@
-import type { Firestore, Timestamp } from "firebase-admin/firestore";
+import { FieldValue, type Firestore, type Timestamp } from "firebase-admin/firestore";
 import type { PrincipalId } from "../../../shared/domain/ids.ts";
 import type { Tx } from "../../../shared/domain/tx.ts";
 import { firestore } from "../../../shared/infrastructure/firebase.ts";
@@ -6,10 +6,11 @@ import { asFirestoreTx } from "../../../shared/infrastructure/firestore-uow.ts";
 import type { Profile, ProfileRepository, VerificationRepository } from "../domain/ports.ts";
 import type { Verification } from "../domain/verification.ts";
 
-type VerificationDoc = Omit<Verification, "sentAt" | "verifiedAt" | "consumedAt"> & {
+type VerificationDoc = Omit<Verification, "sentAt" | "verifiedAt" | "consumedAt" | "claimedAt"> & {
   sentAt: Timestamp;
   verifiedAt: Timestamp | null;
   consumedAt: Timestamp | null;
+  claimedAt?: Timestamp | null;
 };
 
 /** `phoneVerifications/{hash of phone}`: short-lived, removed by the TTL policy on `purgeAt`. */
@@ -35,6 +36,7 @@ export class FirestoreVerificationRepository implements VerificationRepository {
       sentThatDay: data.sentThatDay,
       verifiedAt: data.verifiedAt?.toDate() ?? null,
       consumedAt: data.consumedAt?.toDate() ?? null,
+      claimedAt: data.claimedAt?.toDate() ?? null,
       definitionVersion: data.definitionVersion,
     };
   }
@@ -78,6 +80,15 @@ export class FirestoreProfileRepository implements ProfileRepository {
       version: 1,
       createdAt,
       updatedAt: createdAt,
+    });
+  }
+
+  update(tx: Tx, id: PrincipalId, profile: Profile, updatedAt: Date): void {
+    asFirestoreTx(tx).update(this.ref(id), {
+      fullName: profile.fullName,
+      email: profile.email,
+      version: FieldValue.increment(1),
+      updatedAt,
     });
   }
 }

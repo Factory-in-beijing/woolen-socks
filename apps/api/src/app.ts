@@ -5,9 +5,11 @@ import Fastify, {
   type FastifyInstance,
   type FastifyReply,
 } from "fastify";
+import { registerCors } from "./http/cors.ts";
 import { registerHealth } from "./http/health.ts";
 import { registerInternalJobs, type InternalJobsDeps } from "./http/internal-jobs.ts";
 import type { IdentityModule } from "./modules/identity/index.ts";
+import type { LearningModule } from "./modules/learning/index.ts";
 import type { Authenticator } from "./shared/http/auth.ts";
 import type { IdempotencyStore } from "./shared/idempotency/idempotency.ts";
 import type { Clock } from "./shared/clock.ts";
@@ -18,16 +20,27 @@ import { resolveTraceId } from "./shared/trace.ts";
 export interface AppDeps {
   clock: Clock;
   logger: Logger;
+  /** Web origins that may call the API from a browser. */
+  corsOrigins?: readonly string[];
   /** Present only when Cloud Tasks / Scheduler are configured (not in local dev). */
   internalJobs?: InternalJobsDeps;
   auth?: { identity: IdentityModule; authenticator: Authenticator; idempotency: IdempotencyStore };
+  learning?: {
+    module: LearningModule;
+    authenticator: Authenticator;
+    idempotency: IdempotencyStore;
+  };
 }
+
+/** Every body this API takes is a short form. Operational limit (working assumption), far below Fastify's 1 MB. */
+const BODY_LIMIT_BYTES = 32 * 1024;
 
 /** Builds the single Cloud Run service. Modules register their routes here; dependencies arrive through `deps` (principle 20). */
 export function buildApp(deps: AppDeps): FastifyInstance {
   const logger: FastifyBaseLogger = deps.logger;
   const app = Fastify({
     loggerInstance: logger,
+    bodyLimit: BODY_LIMIT_BYTES,
     genReqId: (req) => resolveTraceId(req.headers["x-trace-id"]),
     logController: new LogController({ requestIdLogLabel: "traceId" }),
   });
@@ -35,6 +48,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   app.addHook("onRequest", async (req, reply) => {
     reply.header("x-trace-id", req.id);
   });
+  registerCors(app, new Set(deps.corsOrigins));
 
   const sendProblem = (error: unknown, traceId: string, reply: FastifyReply) => {
     const problem = toProblem(error, traceId);
@@ -47,7 +61,12 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 
   app.setErrorHandler((error: unknown, req, reply) => {
     if (error instanceof AppError) {
-      req.log.warn({ errorCode: error.code }, "request failed");
+      // Expected failures are warnings; a failing dependency is an error and keeps its cause (principle 23).
+      if (toProblem(error, req.id).status >= 500) {
+        req.log.error({ errorCode: error.code, err: error.cause }, "request failed");
+      } else {
+        req.log.warn({ errorCode: error.code }, "request failed");
+      }
       return sendProblem(error, req.id, reply);
     }
     const status = (error as Partial<FastifyError>).statusCode;
@@ -61,6 +80,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 
   registerHealth(app);
   deps.auth?.identity.register(app, deps.auth);
+  deps.learning?.module.register(app, deps.learning);
   if (deps.internalJobs) registerInternalJobs(app, deps.internalJobs);
   return app;
 }

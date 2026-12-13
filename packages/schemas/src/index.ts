@@ -4,3 +4,4 @@ export * from "./definition.ts";
 export * from "./errors.ts";
 export * from "./registration.ts";
 export * from "./auth.ts";
+export * from "./learning.ts";

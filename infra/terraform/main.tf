@@ -7,6 +7,7 @@ resource "google_project_service" "apis" {
     "secretmanager.googleapis.com",
     "artifactregistry.googleapis.com",
     "firestore.googleapis.com",
+    "identitytoolkit.googleapis.com",
   ])
   service            = each.value
   disable_on_destroy = false
@@ -27,6 +28,7 @@ resource "google_firestore_database" "default" {
   type                              = "FIRESTORE_NATIVE"
   point_in_time_recovery_enablement = "POINT_IN_TIME_RECOVERY_ENABLED" # backups/PITR on (Firestore block)
   deletion_policy                   = "ABANDON"
+  delete_protection_state           = "DELETE_PROTECTION_ENABLED" # nobody deletes student data by accident
   depends_on                        = [google_project_service.apis]
 }
 
@@ -37,10 +39,32 @@ resource "google_service_account" "api" {
 }
 
 resource "google_project_iam_member" "api_roles" {
-  for_each = toset(["roles/datastore.user", "roles/cloudtasks.enqueuer", "roles/logging.logWriter"])
-  project  = var.project_id
-  role     = each.value
-  member   = "serviceAccount:${google_service_account.api.email}"
+  # firebaseauth.admin: the API creates accounts and sets passwords (sign-up, password reset).
+  for_each = toset([
+    "roles/datastore.user",
+    "roles/cloudtasks.enqueuer",
+    "roles/logging.logWriter",
+    "roles/firebaseauth.admin",
+  ])
+  project = var.project_id
+  role    = each.value
+  member  = "serviceAccount:${google_service_account.api.email}"
+}
+
+# Key that protects one-time SMS codes (principle 15). Terraform creates the empty secret only, so the value never
+# reaches Terraform state: add it once with gcloud before the first full apply (docs/setup-firebase.md).
+resource "google_secret_manager_secret" "otp" {
+  secret_id = "drivenet-otp-secret"
+  replication {
+    auto {}
+  }
+  depends_on = [google_project_service.apis]
+}
+
+resource "google_secret_manager_secret_iam_member" "api_reads_otp" {
+  secret_id = google_secret_manager_secret.otp.id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${google_service_account.api.email}"
 }
 
 # Background jobs (principle 8): a job is a Firestore record + a task here; handlers live at /internal/jobs.
@@ -101,6 +125,30 @@ resource "google_cloud_run_v2_service" "api" {
         name  = "TASKS_INVOKER_SA"
         value = google_service_account.invoker.email
       }
+      env {
+        name = "OTP_SECRET"
+        value_source {
+          secret_key_ref {
+            secret  = google_secret_manager_secret.otp.secret_id
+            version = "latest"
+          }
+        }
+      }
+      # Staging only, until there is an SMS provider: the listed numbers accept the fixed code.
+      dynamic "env" {
+        for_each = var.otp_test_phones == "" ? {} : {
+          OTP_TEST_PHONES = var.otp_test_phones
+          OTP_TEST_CODE   = var.otp_test_code
+        }
+        content {
+          name  = env.key
+          value = env.value
+        }
+      }
+      env {
+        name  = "LEARNING_SAMPLE_CONTENT"
+        value = tostring(var.learning_sample_content)
+      }
       resources {
         limits = { cpu = "1", memory = "512Mi" }
       }
@@ -111,7 +159,7 @@ resource "google_cloud_run_v2_service" "api" {
     # Cloud Build owns the image and traffic split after the first apply.
     ignore_changes = [template[0].containers[0].image, client, client_version, traffic]
   }
-  depends_on = [google_project_service.apis]
+  depends_on = [google_project_service.apis, google_secret_manager_secret_iam_member.api_reads_otp]
 }
 
 # Authentication is the service's own JWT check (Firebase ID token), so the endpoint itself is public.

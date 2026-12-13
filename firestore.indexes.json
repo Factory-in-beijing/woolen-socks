@@ -17,7 +17,142 @@
           "order": "ASCENDING"
         }
       ]
+    },
+    {
+      "collectionGroup": "quickTests",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "userId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "finishedAt",
+          "order": "DESCENDING"
+        }
+      ]
     }
   ],
-  "fieldOverrides": []
+  "fieldOverrides": [
+    {
+      "collectionGroup": "ticketProgress",
+      "fieldPath": "entries",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "signProgress",
+      "fieldPath": "entries",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "quickTests",
+      "fieldPath": "questions",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "quickTests",
+      "fieldPath": "answers",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "idempotency",
+      "fieldPath": "createdAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "idempotency",
+      "fieldPath": "completedAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "jobs",
+      "fieldPath": "createdAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "jobs",
+      "fieldPath": "updatedAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "jobs",
+      "fieldPath": "runAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "phoneVerifications",
+      "fieldPath": "createdAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "phoneVerifications",
+      "fieldPath": "updatedAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "phoneVerifications",
+      "fieldPath": "sentAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "phoneVerifications",
+      "fieldPath": "verifiedAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "phoneVerifications",
+      "fieldPath": "consumedAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "phoneVerifications",
+      "fieldPath": "claimedAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "profiles",
+      "fieldPath": "createdAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "profiles",
+      "fieldPath": "updatedAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "ticketProgress",
+      "fieldPath": "updatedAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "signProgress",
+      "fieldPath": "updatedAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "quickTests",
+      "fieldPath": "createdAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "quickTests",
+      "fieldPath": "updatedAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "quickTests",
+      "fieldPath": "startedAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "quickTests",
+      "fieldPath": "deadline",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "quickTests",
+      "fieldPath": "finishedAt",
+      "indexes": []
+    }
+  ]
 }

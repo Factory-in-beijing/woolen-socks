@@ -6,7 +6,7 @@ import { createAuthenticator } from "./auth.ts";
 
 const verifier: TokenVerifier = {
   verify: async (t) => {
-    if (t === "good") return { uid: "u1" };
+    if (t === "good") return { uid: "u1", phoneVerified: false };
     throw new AppError("unauthenticated", "Invalid token");
   },
 };
@@ -29,6 +29,7 @@ describe("authenticator (lazy: public routes never see a bad token)", () => {
     expect((await principalFor({ authorization: "Bearer good" })).json()).toEqual({
       kind: "user",
       id: "u1",
+      phoneVerified: false,
     });
   });
   it("invalid token, wrong scheme or empty token → 401 unauthenticated, all alike", async () => {

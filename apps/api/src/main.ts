@@ -10,11 +10,21 @@ const platform = createPlatform(env, systemClock, logger);
 const app = buildApp({
   clock: systemClock,
   logger,
+  corsOrigins: env.CORS_ORIGINS,
   ...(platform.internalJobs ? { internalJobs: platform.internalJobs } : {}),
   ...(platform.identity
     ? {
         auth: {
           identity: platform.identity,
+          authenticator: platform.authenticator,
+          idempotency: platform.idempotency,
+        },
+      }
+    : {}),
+  ...(platform.learning
+    ? {
+        learning: {
+          module: platform.learning,
           authenticator: platform.authenticator,
           idempotency: platform.idempotency,
         },

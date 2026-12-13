@@ -103,6 +103,263 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /** Edit name and email */
+        patch: operations["updateMe"];
+        trace?: never;
+    };
+    "/v1/learning/topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ticket topics of a licence category */
+        get: operations["listTopics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/learning/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tickets to practise, without answers */
+        get: operations["listTickets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/learning/tickets/{ticketId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One ticket, without its answer */
+        get: operations["getTicket"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/learning/tickets/{ticketId}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer a ticket in practice */
+        post: operations["answerTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/learning/tickets/{ticketId}/saved": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put a ticket on the Saved list or remove it */
+        put: operations["saveTicket"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/learning/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ticket progress for the Tickets screen */
+        get: operations["getProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/learning/progress/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Clear answers and mistakes; saved tickets stay */
+        post: operations["resetProgress"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/learning/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The Mistakes or the Saved list */
+        get: operations["getReviewList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/learning/signs/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every road sign the student has touched */
+        get: operations["getSignProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/learning/signs/{code}/marks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Mark a sign learned or saved */
+        put: operations["markSign"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/learning/signs/{code}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** One sign-quiz answer */
+        post: operations["answerSign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/learning/quick-tests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quick-test rules, streak and last runs */
+        get: operations["listQuickTests"];
+        put?: never;
+        /** Start a test; an open one is abandoned */
+        post: operations["startQuickTest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/learning/quick-tests/{testId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One test of the signed-in student */
+        get: operations["getQuickTest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/learning/quick-tests/{testId}/answers/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Answer one question (once) */
+        put: operations["answerQuickTest"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/learning/quick-tests/{testId}/abandon": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Leave the test; it is not counted */
+        post: operations["abandonQuickTest"];
+        delete?: never;
+        options?: never;
+        head?: never;
         patch?: never;
         trace?: never;
     };
@@ -192,6 +449,187 @@ export interface components {
          * @description Business date in Asia/Tbilisi, computed by the server
          */
         BusinessDate: string;
+        /**
+         * @description B covers B and B1.
+         * @enum {string}
+         */
+        LicenceCategory: "B";
+        SignCode: string;
+        EmptyRequest: Record<string, never>;
+        Done: {
+            /** @enum {string} */
+            status: "ok";
+        };
+        TopicList: {
+            contentVersion: string;
+            items: {
+                id: number;
+                title: string;
+                ticketCount: number;
+            }[];
+        };
+        Ticket: {
+            id: number;
+            topicId: number;
+            question: string;
+            answers: string[];
+            imageUrl: string | null;
+            saved: boolean;
+            lastResult: ("right" | "wrong") | null;
+        };
+        TicketPage: {
+            items: components["schemas"]["Ticket"][];
+            nextCursor: string | null;
+        };
+        AnswerRequest: {
+            choice: number;
+        };
+        TicketVerdict: {
+            correct: boolean;
+            rightChoice: number;
+            explanation: string[];
+        };
+        SavedState: {
+            saved: boolean;
+        };
+        Progress: {
+            category: components["schemas"]["LicenceCategory"];
+            contentVersion: string;
+            total: number;
+            right: number;
+            wrong: number;
+            left: number;
+            mistakesCount: number;
+            savedCount: number;
+            nextTicketId: number | null;
+            recent: {
+                ticketId: number;
+                correct: boolean;
+            }[];
+            topics: {
+                topicId: number;
+                total: number;
+                right: number;
+                wrong: number;
+            }[];
+        };
+        ResetProgressRequest: {
+            category: components["schemas"]["LicenceCategory"];
+        };
+        ReviewPage: {
+            totals: {
+                all: number;
+                tickets: number;
+                signs: number;
+            };
+            topics: {
+                topicId: number;
+                count: number;
+            }[];
+            items: {
+                /** @enum {string} */
+                kind: "ticket" | "sign";
+                /** @description Ticket id or sign code. */
+                id: string;
+                topicId: number | null;
+                question: string | null;
+                wrongCount: number;
+            }[];
+            nextCursor: string | null;
+        };
+        SignProgressList: {
+            items: {
+                code: components["schemas"]["SignCode"];
+                learned: boolean;
+                saved: boolean;
+                toFix: boolean;
+                wrongCount: number;
+            }[];
+        };
+        MarkSignRequest: {
+            learned?: boolean;
+            saved?: boolean;
+        };
+        SignMarks: {
+            learned: boolean;
+            saved: boolean;
+        };
+        AnswerSignRequest: {
+            chosenCode: components["schemas"]["SignCode"];
+        };
+        SignVerdict: {
+            correct: boolean;
+        };
+        StartQuickTestRequest: {
+            category: components["schemas"]["LicenceCategory"];
+        };
+        QuickTestQuestion: {
+            number: number;
+            ticketId: number;
+            topicId: number;
+            question: string;
+            answers: string[];
+            imageUrl: string | null;
+            yourChoice: number | null;
+            /** @description Null until this question is answered. */
+            rightChoice: number | null;
+            explanation: string[] | null;
+        };
+        QuickTest: {
+            id: string;
+            /** @enum {string} */
+            status: "active" | "passed" | "failed" | "abandoned";
+            failReason: ("mistakes" | "time") | null;
+            startedAt: components["schemas"]["Instant"];
+            deadline: components["schemas"]["Instant"];
+            /** Format: date-time */
+            finishedAt: string | null;
+            serverTime: components["schemas"]["Instant"];
+            maxMistakes: number;
+            mistakes: number;
+            correct: number;
+            questions: components["schemas"]["QuickTestQuestion"][];
+        };
+        QuickTestVerdict: {
+            correct: boolean;
+            rightChoice: number;
+            explanation: string[];
+            /** @enum {string} */
+            status: "active" | "passed" | "failed" | "abandoned";
+            failReason: ("mistakes" | "time") | null;
+            mistakes: number;
+            answered: number;
+        };
+        QuickTestState: {
+            /** @enum {string} */
+            status: "active" | "passed" | "failed" | "abandoned";
+        };
+        QuickTestSummary: {
+            id: string;
+            /** @enum {string} */
+            status: "active" | "passed" | "failed" | "abandoned";
+            failReason: ("mistakes" | "time") | null;
+            finishedAt: components["schemas"]["Instant"];
+            durationSeconds: number;
+            questionCount: number;
+            mistakes: number;
+            correct: number;
+        };
+        QuickTestOverview: {
+            rules: {
+                questionCount: number;
+                maxMistakes: number;
+                timeLimitMinutes: number;
+                passesInRowGoal: number;
+            };
+            streak: number;
+            items: components["schemas"]["QuickTestSummary"][];
+        };
+        UpdateProfileRequest: {
+            fullName?: string;
+            /** Format: email */
+            email?: string;
+        };
     };
     responses: {
         /** @description Error (RFC 9457 problem+json) */
@@ -207,7 +645,7 @@ export interface components {
     parameters: {
         /** @description School or personal workspace. The server verifies membership; the client never decides access. */
         WorkspaceId: string;
-        /** @description Required on every POST/PUT. Same key means same effect and same response. */
+        /** @description Required on every POST/PUT/PATCH. Same key means same effect and same response. */
         IdempotencyKey: string;
         Limit: number;
         /** @description Opaque cursor from `nextCursor`. Offset pagination is forbidden. */
@@ -244,7 +682,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description Required on every POST/PUT. Same key means same effect and same response. */
+                /** @description Required on every POST/PUT/PATCH. Same key means same effect and same response. */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
             };
             path?: never;
@@ -272,7 +710,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description Required on every POST/PUT. Same key means same effect and same response. */
+                /** @description Required on every POST/PUT/PATCH. Same key means same effect and same response. */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
             };
             path?: never;
@@ -300,7 +738,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description Required on every POST/PUT. Same key means same effect and same response. */
+                /** @description Required on every POST/PUT/PATCH. Same key means same effect and same response. */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
             };
             path?: never;
@@ -328,7 +766,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description Required on every POST/PUT. Same key means same effect and same response. */
+                /** @description Required on every POST/PUT/PATCH. Same key means same effect and same response. */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
             };
             path?: never;
@@ -368,6 +806,461 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Me"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateMe: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required on every POST/PUT/PATCH. Same key means same effect and same response. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listTopics: {
+        parameters: {
+            query?: {
+                category?: components["schemas"]["LicenceCategory"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listTickets: {
+        parameters: {
+            query?: {
+                category?: components["schemas"]["LicenceCategory"];
+                topicIds?: string;
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor from `nextCursor`. Offset pagination is forbidden. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticketId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ticket"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    answerTicket: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required on every POST/PUT/PATCH. Same key means same effect and same response. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                ticketId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketVerdict"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveTicket: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required on every POST/PUT/PATCH. Same key means same effect and same response. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                ticketId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavedState"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedState"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getProgress: {
+        parameters: {
+            query?: {
+                category?: components["schemas"]["LicenceCategory"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Progress"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    resetProgress: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required on every POST/PUT/PATCH. Same key means same effect and same response. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetProgressRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getReviewList: {
+        parameters: {
+            query: {
+                list: "mistakes" | "saved";
+                category?: components["schemas"]["LicenceCategory"];
+                kind?: "ticket" | "sign";
+                topicId?: number;
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor from `nextCursor`. Offset pagination is forbidden. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getSignProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignProgressList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    markSign: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required on every POST/PUT/PATCH. Same key means same effect and same response. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                code: components["schemas"]["SignCode"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkSignRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignMarks"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    answerSign: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required on every POST/PUT/PATCH. Same key means same effect and same response. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                code: components["schemas"]["SignCode"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerSignRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignVerdict"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listQuickTests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuickTestOverview"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    startQuickTest: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required on every POST/PUT/PATCH. Same key means same effect and same response. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartQuickTestRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuickTest"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getQuickTest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                testId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuickTest"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    answerQuickTest: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required on every POST/PUT/PATCH. Same key means same effect and same response. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                testId: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuickTestVerdict"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    abandonQuickTest: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required on every POST/PUT/PATCH. Same key means same effect and same response. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                testId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmptyRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuickTestState"];
                 };
             };
             default: components["responses"]["Problem"];

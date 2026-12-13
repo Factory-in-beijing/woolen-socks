@@ -2,7 +2,7 @@
 #   promote:   _REVISION=sha-<SHORT_SHA>-tag is not needed; use --to-tags
 #   rollback:  gcloud builds submit --config cloudbuild.promote.yaml --substitutions _TO_REVISION=<previous revision>,_PERCENT=100
 substitutions:
-  _REGION: europe-west1
+  _REGION: europe-west3
   _SERVICE: drivenet-api
   _TO_TAG: ""
   _TO_REVISION: ""

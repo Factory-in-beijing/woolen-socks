@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { unwrap } from "../../../shared/domain/result.ts";
-import { checkCode, isTicketOpen, nextSend, type CodeRules } from "./verification.ts";
+import { checkCode, claim, isTicketOpen, nextSend, type CodeRules } from "./verification.ts";
 
 const rules: CodeRules = {
   version: 1,
@@ -9,6 +9,7 @@ const rules: CodeRules = {
   resendAfterSeconds: 60,
   sendsPerDay: 2,
   ticketTtlSeconds: 900,
+  claimSeconds: 120,
   retentionHours: 48,
 };
 const phone = "+995555123456";
@@ -63,5 +64,14 @@ describe("ticket", () => {
     expect(isTicketOpen({ ...verified, consumedAt: after(12) }, "signup", after(13), rules)).toBe(
       false,
     );
+  });
+});
+
+describe("claiming a ticket", () => {
+  it("lets one request hold it, until it gives it back or the claim lapses", () => {
+    const held = unwrap(claim(first, t0, rules));
+    expect(claim(held, after(119), rules).ok).toBe(false);
+    expect(claim(held, after(120), rules).ok).toBe(true);
+    expect(claim({ ...held, claimedAt: null }, after(1), rules).ok).toBe(true);
   });
 });

@@ -125,6 +125,370 @@ paths:
                 $ref: "#/components/schemas/Me"
         default:
           $ref: "#/components/responses/Problem"
+    patch:
+      operationId: updateMe
+      summary: Edit name and email
+      security:
+        - firebaseIdToken: []
+      parameters:
+        - { "$ref": "#/components/parameters/IdempotencyKey" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { "$ref": "#/components/schemas/UpdateProfileRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { "$ref": "#/components/schemas/Me" }
+        default: { "$ref": "#/components/responses/Problem" }
+  /v1/learning/topics:
+    get:
+      operationId: listTopics
+      summary: Ticket topics of a licence category
+      security:
+        - firebaseIdToken: []
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema: { "$ref": "#/components/schemas/LicenceCategory" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { "$ref": "#/components/schemas/TopicList" }
+        default: { "$ref": "#/components/responses/Problem" }
+  /v1/learning/tickets:
+    get:
+      operationId: listTickets
+      summary: Tickets to practise, without answers
+      security:
+        - firebaseIdToken: []
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema: { "$ref": "#/components/schemas/LicenceCategory" }
+        - name: topicIds
+          in: query
+          required: false
+          schema: { type: string, description: Comma separated topic ids; absent means all. }
+        - { "$ref": "#/components/parameters/Limit" }
+        - { "$ref": "#/components/parameters/Cursor" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { "$ref": "#/components/schemas/TicketPage" }
+        default: { "$ref": "#/components/responses/Problem" }
+  /v1/learning/tickets/{ticketId}:
+    get:
+      operationId: getTicket
+      summary: One ticket, without its answer
+      security:
+        - firebaseIdToken: []
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { "$ref": "#/components/schemas/Ticket" }
+        default: { "$ref": "#/components/responses/Problem" }
+  /v1/learning/tickets/{ticketId}/answers:
+    post:
+      operationId: answerTicket
+      summary: Answer a ticket in practice
+      security:
+        - firebaseIdToken: []
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+        - { "$ref": "#/components/parameters/IdempotencyKey" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { "$ref": "#/components/schemas/AnswerRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { "$ref": "#/components/schemas/TicketVerdict" }
+        default: { "$ref": "#/components/responses/Problem" }
+  /v1/learning/tickets/{ticketId}/saved:
+    put:
+      operationId: saveTicket
+      summary: Put a ticket on the Saved list or remove it
+      security:
+        - firebaseIdToken: []
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+        - { "$ref": "#/components/parameters/IdempotencyKey" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { "$ref": "#/components/schemas/SavedState" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { "$ref": "#/components/schemas/SavedState" }
+        default: { "$ref": "#/components/responses/Problem" }
+  /v1/learning/progress:
+    get:
+      operationId: getProgress
+      summary: Ticket progress for the Tickets screen
+      security:
+        - firebaseIdToken: []
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema: { "$ref": "#/components/schemas/LicenceCategory" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { "$ref": "#/components/schemas/Progress" }
+        default: { "$ref": "#/components/responses/Problem" }
+  /v1/learning/progress/reset:
+    post:
+      operationId: resetProgress
+      summary: Clear answers and mistakes; saved tickets stay
+      security:
+        - firebaseIdToken: []
+      parameters:
+        - { "$ref": "#/components/parameters/IdempotencyKey" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { "$ref": "#/components/schemas/ResetProgressRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { "$ref": "#/components/schemas/Done" }
+        default: { "$ref": "#/components/responses/Problem" }
+  /v1/learning/review:
+    get:
+      operationId: getReviewList
+      summary: The Mistakes or the Saved list
+      security:
+        - firebaseIdToken: []
+      parameters:
+        - name: list
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [mistakes, saved]
+        - name: category
+          in: query
+          required: false
+          schema: { "$ref": "#/components/schemas/LicenceCategory" }
+        - name: kind
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [ticket, sign]
+        - name: topicId
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1 }
+        - { "$ref": "#/components/parameters/Limit" }
+        - { "$ref": "#/components/parameters/Cursor" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { "$ref": "#/components/schemas/ReviewPage" }
+        default: { "$ref": "#/components/responses/Problem" }
+  /v1/learning/signs/progress:
+    get:
+      operationId: getSignProgress
+      summary: Every road sign the student has touched
+      security:
+        - firebaseIdToken: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { "$ref": "#/components/schemas/SignProgressList" }
+        default: { "$ref": "#/components/responses/Problem" }
+  /v1/learning/signs/{code}/marks:
+    put:
+      operationId: markSign
+      summary: Mark a sign learned or saved
+      security:
+        - firebaseIdToken: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: { "$ref": "#/components/schemas/SignCode" }
+        - { "$ref": "#/components/parameters/IdempotencyKey" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { "$ref": "#/components/schemas/MarkSignRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { "$ref": "#/components/schemas/SignMarks" }
+        default: { "$ref": "#/components/responses/Problem" }
+  /v1/learning/signs/{code}/answers:
+    post:
+      operationId: answerSign
+      summary: One sign-quiz answer
+      security:
+        - firebaseIdToken: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: { "$ref": "#/components/schemas/SignCode" }
+        - { "$ref": "#/components/parameters/IdempotencyKey" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { "$ref": "#/components/schemas/AnswerSignRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { "$ref": "#/components/schemas/SignVerdict" }
+        default: { "$ref": "#/components/responses/Problem" }
+  /v1/learning/quick-tests:
+    get:
+      operationId: listQuickTests
+      summary: Quick-test rules, streak and last runs
+      security:
+        - firebaseIdToken: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { "$ref": "#/components/schemas/QuickTestOverview" }
+        default: { "$ref": "#/components/responses/Problem" }
+    post:
+      operationId: startQuickTest
+      summary: Start a test; an open one is abandoned
+      security:
+        - firebaseIdToken: []
+      parameters:
+        - { "$ref": "#/components/parameters/IdempotencyKey" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { "$ref": "#/components/schemas/StartQuickTestRequest" }
+      responses:
+        "201":
+          description: OK
+          content:
+            application/json:
+              schema: { "$ref": "#/components/schemas/QuickTest" }
+        default: { "$ref": "#/components/responses/Problem" }
+  /v1/learning/quick-tests/{testId}:
+    get:
+      operationId: getQuickTest
+      summary: One test of the signed-in student
+      security:
+        - firebaseIdToken: []
+      parameters:
+        - name: testId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { "$ref": "#/components/schemas/QuickTest" }
+        default: { "$ref": "#/components/responses/Problem" }
+  /v1/learning/quick-tests/{testId}/answers/{number}:
+    put:
+      operationId: answerQuickTest
+      summary: Answer one question (once)
+      security:
+        - firebaseIdToken: []
+      parameters:
+        - name: testId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: number
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+        - { "$ref": "#/components/parameters/IdempotencyKey" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { "$ref": "#/components/schemas/AnswerRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { "$ref": "#/components/schemas/QuickTestVerdict" }
+        default: { "$ref": "#/components/responses/Problem" }
+  /v1/learning/quick-tests/{testId}/abandon:
+    post:
+      operationId: abandonQuickTest
+      summary: Leave the test; it is not counted
+      security:
+        - firebaseIdToken: []
+      parameters:
+        - name: testId
+          in: path
+          required: true
+          schema: { type: string }
+        - { "$ref": "#/components/parameters/IdempotencyKey" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { "$ref": "#/components/schemas/EmptyRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { "$ref": "#/components/schemas/QuickTestState" }
+        default: { "$ref": "#/components/responses/Problem" }
 components:
   securitySchemes:
     firebaseIdToken:
@@ -142,7 +506,7 @@ components:
       name: Idempotency-Key
       in: header
       required: true
-      description: Required on every POST/PUT. Same key means same effect and same response.
+      description: Required on every POST/PUT/PATCH. Same key means same effect and same response.
       schema: { type: string, minLength: 8, maxLength: 128 }
     Limit:
       name: limit
@@ -279,3 +643,352 @@ components:
       type: string
       format: date
       description: Business date in Asia/Tbilisi, computed by the server
+    LicenceCategory:
+      type: string
+      enum: [B]
+      description: B covers B and B1.
+    SignCode:
+      type: string
+      pattern: "^\\d{1,2}(\\.\\d{1,3}){1,3}(–\\d{1,2}(\\.\\d{1,3}){1,3})?$"
+    EmptyRequest: { type: object }
+    Done:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+    TopicList:
+      type: object
+      required: [contentVersion, items]
+      properties:
+        contentVersion: { type: string }
+        items:
+          type: array
+          items:
+            type: object
+            required: [id, title, ticketCount]
+            properties:
+              id: { type: integer }
+              title: { type: string }
+              ticketCount: { type: integer }
+    Ticket:
+      type: object
+      required: [id, topicId, question, answers, imageUrl, saved, lastResult]
+      properties:
+        id: { type: integer }
+        topicId: { type: integer }
+        question: { type: string }
+        answers:
+          type: array
+          items: { type: string }
+          minItems: 3
+          maxItems: 3
+        imageUrl:
+          type: [string, "null"]
+        saved: { type: boolean }
+        lastResult:
+          oneOf:
+            - type: string
+              enum: [right, wrong]
+            - { type: "null" }
+    TicketPage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items: { "$ref": "#/components/schemas/Ticket" }
+        nextCursor:
+          type: [string, "null"]
+    AnswerRequest:
+      type: object
+      required: [choice]
+      properties:
+        choice: { type: integer, minimum: 0, maximum: 2 }
+    TicketVerdict:
+      type: object
+      required: [correct, rightChoice, explanation]
+      properties:
+        correct: { type: boolean }
+        rightChoice: { type: integer }
+        explanation:
+          type: array
+          items: { type: string }
+          minItems: 3
+          maxItems: 3
+    SavedState:
+      type: object
+      required: [saved]
+      properties:
+        saved: { type: boolean }
+    Progress:
+      type: object
+      required:
+        - category
+        - contentVersion
+        - total
+        - right
+        - wrong
+        - left
+        - mistakesCount
+        - savedCount
+        - nextTicketId
+        - recent
+        - topics
+      properties:
+        category: { "$ref": "#/components/schemas/LicenceCategory" }
+        contentVersion: { type: string }
+        total: { type: integer }
+        right: { type: integer }
+        wrong: { type: integer }
+        left: { type: integer }
+        mistakesCount: { type: integer }
+        savedCount: { type: integer }
+        nextTicketId:
+          type: [integer, "null"]
+        recent:
+          type: array
+          items:
+            type: object
+            required: [ticketId, correct]
+            properties:
+              ticketId: { type: integer }
+              correct: { type: boolean }
+        topics:
+          type: array
+          items:
+            type: object
+            required: [topicId, total, right, wrong]
+            properties:
+              topicId: { type: integer }
+              total: { type: integer }
+              right: { type: integer }
+              wrong: { type: integer }
+    ResetProgressRequest:
+      type: object
+      required: [category]
+      properties:
+        category: { "$ref": "#/components/schemas/LicenceCategory" }
+    ReviewPage:
+      type: object
+      required: [totals, topics, items, nextCursor]
+      properties:
+        totals:
+          type: object
+          required: [all, tickets, signs]
+          properties:
+            all: { type: integer }
+            tickets: { type: integer }
+            signs: { type: integer }
+        topics:
+          type: array
+          items:
+            type: object
+            required: [topicId, count]
+            properties:
+              topicId: { type: integer }
+              count: { type: integer }
+        items:
+          type: array
+          items:
+            type: object
+            required: [kind, id, topicId, question, wrongCount]
+            properties:
+              kind:
+                type: string
+                enum: [ticket, sign]
+              id: { type: string, description: Ticket id or sign code. }
+              topicId:
+                type: [integer, "null"]
+              question:
+                type: [string, "null"]
+              wrongCount: { type: integer }
+        nextCursor:
+          type: [string, "null"]
+    SignProgressList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [code, learned, saved, toFix, wrongCount]
+            properties:
+              code: { "$ref": "#/components/schemas/SignCode" }
+              learned: { type: boolean }
+              saved: { type: boolean }
+              toFix: { type: boolean }
+              wrongCount: { type: integer }
+    MarkSignRequest:
+      type: object
+      minProperties: 1
+      properties:
+        learned: { type: boolean }
+        saved: { type: boolean }
+    SignMarks:
+      type: object
+      required: [learned, saved]
+      properties:
+        learned: { type: boolean }
+        saved: { type: boolean }
+    AnswerSignRequest:
+      type: object
+      required: [chosenCode]
+      properties:
+        chosenCode: { "$ref": "#/components/schemas/SignCode" }
+    SignVerdict:
+      type: object
+      required: [correct]
+      properties:
+        correct: { type: boolean }
+    StartQuickTestRequest:
+      type: object
+      required: [category]
+      properties:
+        category: { "$ref": "#/components/schemas/LicenceCategory" }
+    QuickTestQuestion:
+      type: object
+      required:
+        - number
+        - ticketId
+        - topicId
+        - question
+        - answers
+        - imageUrl
+        - yourChoice
+        - rightChoice
+        - explanation
+      properties:
+        number: { type: integer }
+        ticketId: { type: integer }
+        topicId: { type: integer }
+        question: { type: string }
+        answers:
+          type: array
+          items: { type: string }
+          minItems: 3
+          maxItems: 3
+        imageUrl:
+          type: [string, "null"]
+        yourChoice:
+          type: [integer, "null"]
+        rightChoice:
+          type: [integer, "null"]
+          description: Null until this question is answered.
+        explanation:
+          type: [array, "null"]
+          items: { type: string }
+    QuickTest:
+      type: object
+      required:
+        - id
+        - status
+        - failReason
+        - startedAt
+        - deadline
+        - finishedAt
+        - serverTime
+        - maxMistakes
+        - mistakes
+        - correct
+        - questions
+      properties:
+        id: { type: string }
+        status:
+          type: string
+          enum: [active, passed, failed, abandoned]
+        failReason:
+          oneOf:
+            - type: string
+              enum: [mistakes, time]
+            - { type: "null" }
+        startedAt: { "$ref": "#/components/schemas/Instant" }
+        deadline: { "$ref": "#/components/schemas/Instant" }
+        finishedAt:
+          type: [string, "null"]
+          format: date-time
+        serverTime: { "$ref": "#/components/schemas/Instant" }
+        maxMistakes: { type: integer }
+        mistakes: { type: integer }
+        correct: { type: integer }
+        questions:
+          type: array
+          items: { "$ref": "#/components/schemas/QuickTestQuestion" }
+    QuickTestVerdict:
+      type: object
+      required: [correct, rightChoice, explanation, status, failReason, mistakes, answered]
+      properties:
+        correct: { type: boolean }
+        rightChoice: { type: integer }
+        explanation:
+          type: array
+          items: { type: string }
+          minItems: 3
+          maxItems: 3
+        status:
+          type: string
+          enum: [active, passed, failed, abandoned]
+        failReason:
+          oneOf:
+            - type: string
+              enum: [mistakes, time]
+            - { type: "null" }
+        mistakes: { type: integer }
+        answered: { type: integer }
+    QuickTestState:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [active, passed, failed, abandoned]
+    QuickTestSummary:
+      type: object
+      required:
+        - id
+        - status
+        - failReason
+        - finishedAt
+        - durationSeconds
+        - questionCount
+        - mistakes
+        - correct
+      properties:
+        id: { type: string }
+        status:
+          type: string
+          enum: [active, passed, failed, abandoned]
+        failReason:
+          oneOf:
+            - type: string
+              enum: [mistakes, time]
+            - { type: "null" }
+        finishedAt: { "$ref": "#/components/schemas/Instant" }
+        durationSeconds: { type: integer }
+        questionCount: { type: integer }
+        mistakes: { type: integer }
+        correct: { type: integer }
+    QuickTestOverview:
+      type: object
+      required: [rules, streak, items]
+      properties:
+        rules:
+          type: object
+          required: [questionCount, maxMistakes, timeLimitMinutes, passesInRowGoal]
+          properties:
+            questionCount: { type: integer }
+            maxMistakes: { type: integer }
+            timeLimitMinutes: { type: integer }
+            passesInRowGoal: { type: integer }
+        streak: { type: integer }
+        items:
+          type: array
+          items: { "$ref": "#/components/schemas/QuickTestSummary" }
+    UpdateProfileRequest:
+      type: object
+      minProperties: 1
+      properties:
+        fullName: { type: string, minLength: 1 }
+        email: { type: string, format: email }

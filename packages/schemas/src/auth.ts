@@ -16,6 +16,7 @@ export const PasswordSchema = z
 export const CODE_LENGTH = 6;
 export const CodeSchema = z.string().regex(new RegExp(`^\\d{${CODE_LENGTH}}$`));
 export const CodePurposeSchema = z.enum(["signup", "reset"]);
+export type CodePurpose = z.infer<typeof CodePurposeSchema>;
 
 /**
  * Students log in with phone + password. The identity provider only knows email + password, so the phone is turned into

@@ -61,6 +61,7 @@ export async function withIdempotency<T>(
   scope: IdempotencyScope,
   requestBody: unknown,
   run: () => Promise<IdempotentResult<T>>,
+  options: { storeSuccess?: boolean } = {},
 ): Promise<IdempotentResult<T>> {
   const begun = await store.begin(scope, hashRequest(requestBody));
   switch (begun.kind) {
@@ -83,10 +84,13 @@ export async function withIdempotency<T>(
   }
   try {
     const result = await run();
-    await store.complete(scope, { kind: "ok", status: result.status, body: result.body });
+    // A response holding a credential is not kept: the key is released and a retry runs the use case again, which
+    // must then be safe to repeat.
+    if (options.storeSuccess === false) await store.abandon(scope);
+    else await store.complete(scope, { kind: "ok", status: result.status, body: result.body });
     return result;
   } catch (error) {
-    if (error instanceof AppError && error.code !== "internal_error" && !isServerSide(error.code)) {
+    if (error instanceof AppError && isFinalAnswer(error.code)) {
       await store.complete(scope, { kind: "app_error", code: error.code, message: error.message });
     } else {
       await store.abandon(scope);
@@ -95,5 +99,11 @@ export async function withIdempotency<T>(
   }
 }
 
-const isServerSide = (code: ErrorCode): boolean =>
-  code === "dependency_unavailable" || code === "payment_unavailable";
+/** Only answers that would be the same on a retry are stored; outages, bugs and "still busy" are not. */
+const isFinalAnswer = (code: ErrorCode): boolean =>
+  ![
+    "internal_error",
+    "dependency_unavailable",
+    "payment_unavailable",
+    "idempotency_conflict",
+  ].includes(code);

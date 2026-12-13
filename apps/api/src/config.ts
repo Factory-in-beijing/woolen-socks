@@ -21,6 +21,8 @@ const EnvSchema = z
     JOB_SWEEP_AFTER_SECONDS: z.coerce.number().int().min(1).default(60),
     JOB_SWEEP_LIMIT: z.coerce.number().int().min(1).max(500).default(100),
     IDEMPOTENCY_TTL_HOURS: z.coerce.number().int().min(1).default(24),
+    // Cloud Run ends a request after 300 s, so an unfinished record older than this belongs to a dead request.
+    IDEMPOTENCY_LEASE_SECONDS: z.coerce.number().int().min(1).default(330),
 
     // Sign-in. Without OTP_SECRET the auth routes are off (except on the emulator, which gets a random one).
     OTP_SECRET: z.string().min(32).optional(),
@@ -32,6 +34,30 @@ const EnvSchema = z
       .optional(),
     // Set by the Emulator Suite tooling, never in a deployed service.
     FIRESTORE_EMULATOR_HOST: z.string().optional(),
+    FIREBASE_AUTH_EMULATOR_HOST: z.string().optional(),
+    // Local development against a real project: run background jobs inside this process instead of Cloud Tasks.
+    JOBS_INLINE: z.stringbool().default(false),
+    // Serve placeholder tickets (no real question bank yet). Never for real students.
+    LEARNING_SAMPLE_CONTENT: z.stringbool().default(false),
+    // Web origins (comma separated) allowed to call the API from a browser.
+    CORS_ORIGINS: z
+      .string()
+      .default("")
+      .transform((s) =>
+        s
+          .split(",")
+          .map((o) => o.trim())
+          .filter(Boolean),
+      ),
+    // Set by Cloud Run itself; used to refuse local-only settings on a deployed service.
+    K_SERVICE: z.string().optional(),
+  })
+  .refine((e) => !(e.JOBS_INLINE && e.K_SERVICE), {
+    message: "JOBS_INLINE is for local development only",
+  })
+  // The Auth emulator setting makes the Admin SDK accept unsigned tokens: never on a deployed service.
+  .refine((e) => !((e.FIRESTORE_EMULATOR_HOST || e.FIREBASE_AUTH_EMULATOR_HOST) && e.K_SERVICE), {
+    message: "Emulator hosts are for local development only",
   })
   .refine((e) => !e.OTP_TEST_PHONES === !e.OTP_TEST_CODE, {
     message: "OTP_TEST_PHONES and OTP_TEST_CODE must be set together",

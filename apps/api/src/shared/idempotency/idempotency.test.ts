@@ -27,6 +27,16 @@ describe("withIdempotency (principle 6)", () => {
     expect(second).toEqual(first);
   });
 
+  it("keeps no response that holds a credential, and runs again on a retry", async () => {
+    const store = new InMemoryIdempotencyStore();
+    let runs = 0;
+    const run = async () => ({ status: 200, body: { ticket: `t${++runs}` } });
+    const options = { storeSuccess: false };
+    await withIdempotency(store, scope, {}, run, options);
+    await withIdempotency(store, scope, {}, run, options);
+    expect(runs).toBe(2);
+  });
+
   it("key order in the body does not matter; a changed body is a conflict", async () => {
     expect(hashRequest({ a: 1, b: { c: 2, d: 3 } })).toBe(hashRequest({ b: { d: 3, c: 2 }, a: 1 }));
     const store = new InMemoryIdempotencyStore();
