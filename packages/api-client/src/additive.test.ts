@@ -90,4 +90,18 @@ describe("additive-only API changes (principle 1)", () => {
     delete must(e.components?.schemas, "schemas")["Item"];
     expect(findBreakingChanges(base(), e)).toContain("removed schema Item");
   });
+
+  it("compares a list of types by its members, not by identity", () => {
+    const nullable = (types: string[]) => {
+      const doc = base();
+      itemProps(doc)["note"] = { type: types };
+      return doc;
+    };
+    const before = nullable(["string", "null"]);
+    expect(findBreakingChanges(before, nullable(["string", "null"]))).toEqual([]);
+    expect(findBreakingChanges(before, nullable(["null", "string"]))).toEqual([]);
+    expect(findBreakingChanges(before, nullable(["integer", "null"]))).toEqual([
+      "changed type of Item.note: null | string → integer | null",
+    ]);
+  });
 });
