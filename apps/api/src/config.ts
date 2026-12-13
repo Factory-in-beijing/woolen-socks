@@ -21,6 +21,20 @@ const EnvSchema = z
     JOB_SWEEP_AFTER_SECONDS: z.coerce.number().int().min(1).default(60),
     JOB_SWEEP_LIMIT: z.coerce.number().int().min(1).max(500).default(100),
     IDEMPOTENCY_TTL_HOURS: z.coerce.number().int().min(1).default(24),
+
+    // Sign-in. Without OTP_SECRET the auth routes are off (except on the emulator, which gets a random one).
+    OTP_SECRET: z.string().min(32).optional(),
+    // Until there is an SMS provider: these numbers (comma separated) accept OTP_TEST_CODE, nobody else gets a code.
+    OTP_TEST_PHONES: z.string().optional(),
+    OTP_TEST_CODE: z
+      .string()
+      .regex(/^\d{6}$/)
+      .optional(),
+    // Set by the Emulator Suite tooling, never in a deployed service.
+    FIRESTORE_EMULATOR_HOST: z.string().optional(),
+  })
+  .refine((e) => !e.OTP_TEST_PHONES === !e.OTP_TEST_CODE, {
+    message: "OTP_TEST_PHONES and OTP_TEST_CODE must be set together",
   })
   .refine(
     (e) =>

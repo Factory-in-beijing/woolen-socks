@@ -184,3 +184,12 @@ resource "google_monitoring_alert_policy" "job_failed" {
   }
   notification_channels = [for c in google_monitoring_notification_channel.email : c.id]
 }
+
+# Sign-up and password-reset codes are temporary: deleted after `purgeAt`.
+resource "google_firestore_field" "phone_verification_ttl" {
+  project    = var.project_id
+  database   = google_firestore_database.default.name
+  collection = "phoneVerifications"
+  field      = "purgeAt"
+  ttl_config {}
+}

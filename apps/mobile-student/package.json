@@ -13,6 +13,7 @@
   "dependencies": {
     "@drivenet/api-client": "workspace:*",
     "@drivenet/i18n": "workspace:*",
+    "@drivenet/schemas": "workspace:*",
     "@expo-google-fonts/manrope": "*",
     "@expo-google-fonts/noto-sans-georgian": "*",
     "@expo-google-fonts/space-grotesk": "*",

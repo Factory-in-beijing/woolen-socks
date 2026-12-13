@@ -45,7 +45,7 @@ export const strings = {
     password: "Password",
     text: "••••••••",
     email: "Email",
-    optionalForReceipts: "Optional · for receipts",
+    optionalForReceipts: "For receipts and reminders",
     nameExampleCom: "name@example.com",
     licenceCategory: "Licence category",
     bB1: "B, B1",

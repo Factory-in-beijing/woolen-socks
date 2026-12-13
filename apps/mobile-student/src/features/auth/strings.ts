@@ -75,9 +75,11 @@ export const strings = {
   },
   signInProfile: {
     almostDone: "Almost done",
-    yourNameAndThe: "Add your name to finish.",
+    yourNameAndThe: "Add your name and email to finish.",
     yourFirstAndLast: "Your first and last name",
     ninoBeridze: "Nino Beridze",
+    email: "Email",
+    emailExample: "name@example.com",
     startLearning: "Start learning",
   },
   signUpPassword: {
