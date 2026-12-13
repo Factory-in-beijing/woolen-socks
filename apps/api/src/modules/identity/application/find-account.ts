@@ -10,5 +10,10 @@ export async function findAccount(
   const id = await deps.identity.findByPhone(phone);
   if (!id) return {};
   const profile = await deps.uow.run((tx) => deps.profiles.get(tx, id));
-  return profile ? { id, profile } : { id };
+  if (!profile) return { id };
+  if (profile.phone === phone) return { id, profile };
+  // The provider lets a signed-in user change their own login address. An account must not take over another
+  // number that way: give the address back, so the number is free again.
+  await deps.identity.restoreLogin(id, profile.phone);
+  return {};
 }

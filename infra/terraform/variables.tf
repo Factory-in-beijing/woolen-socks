@@ -5,7 +5,7 @@ variable "project_id" {
 
 variable "region" {
   type    = string
-  default = "europe-west1"
+  default = "europe-west3"
 }
 
 variable "api_image" {
@@ -30,8 +30,8 @@ variable "max_instances" {
 
 variable "firestore_location" {
   type        = string
-  default     = "eur3"
-  description = "Firestore location is permanent once created; pick deliberately (eur3 = EU multi-region, nam5 = US)."
+  default     = "europe-west3"
+  description = "Firestore location is permanent once created; keep it in the same region as the API."
 }
 
 variable "alert_email" {
@@ -44,4 +44,30 @@ variable "job_sweep_schedule" {
   type        = string
   default     = "*/5 * * * *"
   description = "Cron (Asia/Tbilisi) for re-dispatching jobs that never reached the queue. A working assumption, tune from monitoring."
+}
+
+variable "otp_test_phones" {
+  type        = string
+  default     = ""
+  description = "Staging only: comma separated +995 numbers that accept otp_test_code. Leave empty in production."
+}
+
+variable "otp_test_code" {
+  type        = string
+  default     = ""
+  description = "Six random digits, set together with otp_test_phones. Whoever knows it can register those numbers."
+  validation {
+    condition     = var.otp_test_code == "" || can(regex("^[0-9]{6}$", var.otp_test_code))
+    error_message = "otp_test_code must be six digits."
+  }
+  validation {
+    condition     = var.otp_test_code != "000000" && var.otp_test_code != "123456"
+    error_message = "A deployed server needs a random test code, not the local example."
+  }
+}
+
+variable "learning_sample_content" {
+  type        = bool
+  default     = false
+  description = "Staging only: serve placeholder tickets until the real ones are loaded."
 }

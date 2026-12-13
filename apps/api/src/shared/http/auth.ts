@@ -22,7 +22,7 @@ export function createAuthenticator(verifier: TokenVerifier): Authenticator {
     const match = /^Bearer (\S+)$/.exec(header);
     if (!match?.[1]) throw new AppError("unauthenticated", "Authentication required");
     const token = await verifier.verify(match[1]);
-    return userPrincipal(principalId(token.uid));
+    return userPrincipal(principalId(token.uid), token.phoneVerified);
   };
 
   return {

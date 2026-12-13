@@ -11,6 +11,8 @@ export interface CodeRules {
   readonly sendsPerDay: number;
   readonly ticketTtlSeconds: number;
   readonly retentionHours: number;
+  /** How long one request may hold a ticket while it talks to the identity provider. */
+  readonly claimSeconds: number;
 }
 
 /** The one live code of a phone number. The code itself is never stored: it is derived from a server secret. */
@@ -24,6 +26,8 @@ export interface Verification {
   readonly sentThatDay: number;
   readonly verifiedAt: Date | null;
   readonly consumedAt: Date | null;
+  /** Set while a registration or password reset is running on this ticket. */
+  readonly claimedAt: Date | null;
   readonly definitionVersion: number;
 }
 
@@ -57,6 +61,7 @@ export function nextSend(
     sentThatDay,
     verifiedAt: null,
     consumedAt: null,
+    claimedAt: null,
     definitionVersion: rules.version,
   });
 }
@@ -94,4 +99,16 @@ export function isTicketOpen(
     current.consumedAt === null &&
     secondsBetween(current.verifiedAt, now) < rules.ticketTtlSeconds
   );
+}
+
+/** False when the claim lapsed and another request took the ticket over. */
+export const ownsClaim = (current: Verification, claimed: Verification): boolean =>
+  current.claimedAt?.getTime() === claimed.claimedAt?.getTime();
+
+/** Marks the ticket as in use. A crashed request frees it by itself after `claimSeconds`. */
+export function claim(current: Verification, now: Date, rules: CodeRules): Result<Verification> {
+  if (current.claimedAt && secondsBetween(current.claimedAt, now) < rules.claimSeconds) {
+    return err(new AppError("idempotency_conflict", "This request is already being processed"));
+  }
+  return ok({ ...current, claimedAt: now });
 }

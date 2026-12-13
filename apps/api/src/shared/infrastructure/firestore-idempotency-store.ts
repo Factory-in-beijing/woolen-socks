@@ -20,6 +20,8 @@ export class FirestoreIdempotencyStore implements IdempotencyStore {
     private readonly db: Firestore,
     private readonly clock: Clock,
     private readonly ttlMs: number,
+    /** After this long an unfinished request is taken to have died. Longer than the Cloud Run request timeout. */
+    private readonly leaseMs: number,
   ) {}
 
   private ref(scope: IdempotencyScope) {
@@ -46,6 +48,7 @@ export class FirestoreIdempotencyStore implements IdempotencyStore {
         state: string;
         requestHash: string;
         expiresAt: { toDate(): Date };
+        createdAt: { toDate(): Date };
         outcomeJson?: string;
       };
       if (data.expiresAt.toDate().getTime() <= now.getTime()) {
@@ -55,6 +58,10 @@ export class FirestoreIdempotencyStore implements IdempotencyStore {
       if (data.requestHash !== requestHash) return { kind: "mismatch" };
       if (data.state === "completed" && data.outcomeJson !== undefined) {
         return { kind: "replay", outcome: JSON.parse(data.outcomeJson) as StoredOutcome };
+      }
+      if (now.getTime() - data.createdAt.toDate().getTime() >= this.leaseMs) {
+        tx.set(ref, fresh);
+        return { kind: "started" };
       }
       return { kind: "in_progress" };
     });

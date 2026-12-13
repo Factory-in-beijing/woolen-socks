@@ -5,7 +5,12 @@ import type { PrincipalId } from "../domain/ids.ts";
  * that will live in a policy rule/config, not here.
  */
 export type Principal =
-  { readonly kind: "anonymous" } | { readonly kind: "user"; readonly id: PrincipalId };
+  | { readonly kind: "anonymous" }
+  | { readonly kind: "user"; readonly id: PrincipalId; readonly phoneVerified: boolean };
 
 export const anonymous: Principal = { kind: "anonymous" };
-export const userPrincipal = (id: PrincipalId): Principal => ({ kind: "user", id });
+export const userPrincipal = (id: PrincipalId, phoneVerified = false): Principal => ({
+  kind: "user",
+  id,
+  phoneVerified,
+});

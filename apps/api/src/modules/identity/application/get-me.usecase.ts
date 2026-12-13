@@ -5,6 +5,6 @@ import type { Profile } from "../domain/ports.ts";
 import type { IdentityDeps } from "./deps.ts";
 
 export async function getMe(deps: IdentityDeps, id: PrincipalId): Promise<Result<Profile>> {
-  const profile = await deps.uow.run((tx) => deps.profiles.get(tx, id));
+  const profile = await deps.uow.read((tx) => deps.profiles.get(tx, id));
   return profile ? ok(profile) : err(new AppError("not_found", "Account not found"));
 }

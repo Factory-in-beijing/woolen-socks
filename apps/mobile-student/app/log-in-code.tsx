@@ -1,6 +1,6 @@
-import { OtpCodeScreen } from "@/features/auth/screens/OtpCodeScreen";
+import { Redirect } from "expo-router";
 
-// Log-in: phone number → code (2 steps), then straight into the app.
+// Log-in is phone number and password (ADR-0004); no screen leads here any more.
 export default function LogInCodeRoute() {
-  return <OtpCodeScreen backTo="/log-in" continueTo="/home-signed-in" stepCount={2} />;
+  return <Redirect href="/log-in" />;
 }

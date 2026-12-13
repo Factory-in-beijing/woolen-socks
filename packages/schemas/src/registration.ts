@@ -9,3 +9,10 @@ export const RegistrationProfileSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email()),
 });
 export type RegistrationProfile = z.infer<typeof RegistrationProfileSchema>;
+
+/** "Edit profile": name and email, one or both. The phone number is the login and is not edited here. */
+export const UpdateProfileBodySchema = RegistrationProfileSchema.partial().refine(
+  (b) => b.fullName !== undefined || b.email !== undefined,
+  { message: "fullName or email is required" },
+);
+export type UpdateProfileBody = z.infer<typeof UpdateProfileBodySchema>;

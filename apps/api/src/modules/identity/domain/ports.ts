@@ -17,6 +17,8 @@ export interface ProfileRepository {
   get(tx: Tx, id: PrincipalId): Promise<Profile | undefined>;
   /** Create-only: a second profile for the same id aborts the transaction. */
   create(tx: Tx, id: PrincipalId, profile: Profile, createdAt: Date): void;
+  /** Only after `get` in the same transaction. */
+  update(tx: Tx, id: PrincipalId, profile: Profile, updatedAt: Date): void;
 }
 
 /** The identity provider (Firebase Auth) behind a port. All of these are external calls: never inside a transaction. */
@@ -26,6 +28,8 @@ export interface IdentityProvider {
   /** Also ends every other session of the account. */
   setPassword(id: PrincipalId, password: string): Promise<void>;
   remove(id: PrincipalId): Promise<void>;
+  /** Puts the login address back to the account's own number. */
+  restoreLogin(id: PrincipalId, phone: string): Promise<void>;
 }
 
 /** Codes and tickets derived from a server secret, so neither is ever stored. */

@@ -1,7 +1,7 @@
 # PR gates (one pipeline for backend, web and later mobile) + staging deploy of the API.
 # Substitutions are set on the trigger. NOT yet run against a real GCP project (no project exists yet).
 substitutions:
-  _REGION: europe-west1
+  _REGION: europe-west3
   _AR_REPO: drivenet
   _SERVICE: drivenet-api
   _API_BASE_REF: origin/main
@@ -39,7 +39,8 @@ steps:
       ]
 
   - id: integration
-    name: node:22-bookworm
+    # Debian trixie: its default JRE is 21, the oldest the Emulator Suite accepts.
+    name: node:22-trixie
     waitFor: [install]
     entrypoint: bash
     # Firebase Emulator Suite needs a JRE; rules + repository tests run against the emulator, not mocks (principle 21)

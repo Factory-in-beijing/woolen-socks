@@ -3,6 +3,11 @@ import { CloudTasksClient } from "@google-cloud/tasks";
 import type { Env } from "./config.ts";
 import type { InternalJobsDeps } from "./http/internal-jobs.ts";
 import { createIdentityModule, type IdentityModule } from "./modules/identity/index.ts";
+import {
+  createLearningModule,
+  sampleCatalog,
+  type LearningModule,
+} from "./modules/learning/index.ts";
 import { TestNumbersSmsSender } from "./modules/notifications/index.ts";
 import type { Authenticator } from "./shared/http/auth.ts";
 import { createAuthenticator } from "./shared/http/auth.ts";
@@ -36,6 +41,8 @@ export interface Platform {
   internalJobs: InternalJobsDeps | undefined;
   /** Absent when OTP_SECRET is not configured: the auth routes are then not mounted. */
   identity: IdentityModule | undefined;
+  /** Absent while there is no question bank: the theory routes are then not mounted. */
+  learning: LearningModule | undefined;
 }
 
 export function createPlatform(env: Env, clock: Clock, logger: Logger): Platform {
@@ -77,9 +84,9 @@ export function createPlatform(env: Env, clock: Clock, logger: Logger): Platform
     logger.warn("Cloud Tasks is not configured: /internal/jobs is not mounted (local development)");
   }
 
-  // On the emulator there are no Cloud Tasks: jobs run in this process.
+  // Local development has no Cloud Tasks: jobs run in this process.
   const local = env.FIRESTORE_EMULATOR_HOST !== undefined;
-  if (!jobDispatcher && local) {
+  if (!jobDispatcher && (local || env.JOBS_INLINE)) {
     const inline = new InlineJobDispatcher();
     const runner: RunnerDeps = {
       uow,
@@ -114,13 +121,25 @@ export function createPlatform(env: Env, clock: Clock, logger: Logger): Platform
     logger.warn("Sign-in is not configured (OTP_SECRET, job queue): /v1/auth is not mounted");
   }
 
+  // Until the real bank exists the only catalogue is the placeholder one.
+  const learning =
+    local || env.LEARNING_SAMPLE_CONTENT
+      ? createLearningModule({ uow, clock, catalog: sampleCatalog() })
+      : undefined;
+
   return {
     identity,
+    learning,
     clock,
     uow,
     jobStore,
     jobDispatcher,
-    idempotency: new FirestoreIdempotencyStore(db, clock, env.IDEMPOTENCY_TTL_HOURS * 3_600_000),
+    idempotency: new FirestoreIdempotencyStore(
+      db,
+      clock,
+      env.IDEMPOTENCY_TTL_HOURS * 3_600_000,
+      env.IDEMPOTENCY_LEASE_SECONDS * 1000,
+    ),
     authenticator: createAuthenticator(new FirebaseTokenVerifier()),
     memberships: denyAllMemberships,
     internalJobs,

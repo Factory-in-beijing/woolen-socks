@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { usePasswordField } from "@/hooks/usePasswordField";
 import { PasswordField } from "@/components/PasswordField";
 import { PasswordStrength } from "@/components/PasswordStrength";
@@ -9,6 +10,7 @@ import { font } from "@/theme/fonts";
 import { CtaButton } from "@/components/CtaButton";
 import { StepHeader } from "@/components/StepHeader";
 import { ScreenFrame } from "@/components/ScreenFrame";
+import { authFlow, updateFlow } from "../flow";
 import * as art from "../art/signUpPassword.art";
 import { strings } from "../strings";
 
@@ -18,6 +20,8 @@ export function SignUpPasswordScreen() {
   const router = useRouter();
   const pw = usePasswordField();
   const valid = isPasswordAcceptable(pw.value);
+  const [verified] = useState(() => authFlow.get()?.ticket !== undefined);
+  if (!verified) return <Redirect href="/sign-in" />;
   return (
     <ScreenFrame background="#0E1C91">
       <SvgXml xml={art.art1} width={390} height={312} style={styles.artBox} />
@@ -41,7 +45,13 @@ export function SignUpPasswordScreen() {
         <Text style={styles.text6}>{s.keepItToYourself}</Text>
         {valid ? (
           <>
-            <CtaButton label={s.continue} onPress={() => router.push("/sign-in-profile")} />
+            <CtaButton
+              label={s.continue}
+              onPress={() => {
+                updateFlow({ password: pw.value });
+                router.push("/sign-in-profile");
+              }}
+            />
           </>
         ) : null}
         {!valid ? (

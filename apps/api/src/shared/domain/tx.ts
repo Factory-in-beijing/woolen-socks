@@ -10,4 +10,6 @@ export type Tx = Brand<object, "Tx">;
 export interface UnitOfWork {
   /** One use case = one small transaction: reads first, then writes, no external calls inside (principle 7). */
   run<T>(work: (tx: Tx) => Promise<T>): Promise<T>;
+  /** A consistent snapshot for screens: no writes, no locks, so reading never blocks a writer. */
+  read<T>(work: (tx: Tx) => Promise<T>): Promise<T>;
 }

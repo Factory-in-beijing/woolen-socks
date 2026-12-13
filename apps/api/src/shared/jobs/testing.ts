@@ -54,6 +54,9 @@ export class InMemoryJobStore implements JobStore {
 
 export class InMemoryUnitOfWork implements UnitOfWork {
   constructor(private readonly store?: InMemoryJobStore) {}
+  read<T>(work: (tx: Tx) => Promise<T>): Promise<T> {
+    return work({} as Tx);
+  }
   async run<T>(work: (tx: Tx) => Promise<T>): Promise<T> {
     this.store?.begin();
     try {

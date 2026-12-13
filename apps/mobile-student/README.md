@@ -38,3 +38,16 @@ Screenshots of all 65 screens are unchanged by these measures.
 Still to do, and needs a real device or a native build to measure: cold start and memory on a mid-range Android and an older
 iPhone, embedding the fonts natively (`expo-font` config plugin), and `FlatList` with cursor paging for the lists that become
 server-backed (tickets, mistakes, saved, notifications) when the API is attached.
+
+## Sign-up and log-in on your computer
+
+Three terminals, from the repository root. The settings in `apps/api/.env.example` give the test number
+`+995555000000` with the code `000000`.
+
+```bash
+pnpm emulators                                                    # needs Java
+cp apps/api/.env.example apps/api/.env && pnpm dev:api            # once: the copy
+pnpm --filter @drivenet/mobile-student exec expo start --web --port 8090   # 8081 is the database emulator
+```
+
+On a real phone see `.env.example`: `localhost` there is the phone itself.

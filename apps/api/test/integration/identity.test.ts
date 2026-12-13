@@ -86,6 +86,21 @@ describe("sign-up, log-in and password reset against the emulators", () => {
     expect((await app.inject({ url: "/v1/me" })).statusCode).toBe(401);
   });
 
+  it("lets the student edit name and email, but nothing else", async () => {
+    const authorization = `Bearer ${await logIn(phone, form.password)}`;
+    const patch = (payload: object) =>
+      app.inject({
+        method: "PATCH",
+        url: "/v1/me",
+        payload,
+        headers: { authorization, "idempotency-key": randomUUID() },
+      });
+    const res = await patch({ email: " New@Example.com ", phone: "+995500000001" });
+    expect(res.json()).toEqual({ phone, fullName: form.fullName, email: "new@example.com" });
+    expect((await patch({})).statusCode).toBe(400);
+    await patch({ email: form.email });
+  });
+
   it("tells the owner of a registered number to log in, without a ticket", async () => {
     expect(await ticketFor(phone, "signup")).toEqual({ accountExists: true });
   });
@@ -164,7 +179,54 @@ describe("sign-up, log-in and password reset against the emulators", () => {
       [1, 2].map(() => post("/v1/auth/register", { ticket, ...form })),
     );
     expect(both.filter((r) => r.statusCode === 201)).toHaveLength(1);
-    expect(await logIn(number, form.password)).toBeDefined();
+    // The account that was reported created is whole: its login has its profile.
+    const token = await logIn(number, form.password);
+    const me = await app.inject({ url: "/v1/me", headers: { authorization: `Bearer ${token}` } });
+    expect(me.json()).toMatchObject({ phone: number });
+  });
+
+  it("never stores a ticket, and hands the same one out on a repeated verification", async () => {
+    const number = phoneAt(6);
+    await post("/v1/auth/codes", { phone: number, purpose: "signup" });
+    const verify = { phone: number, purpose: "signup", code: CODE };
+    const key = randomUUID();
+    const first = (await post("/v1/auth/codes/verify", verify, key)).json() as { ticket: string };
+    const second = (await post("/v1/auth/codes/verify", verify, key)).json() as { ticket: string };
+    expect(second.ticket).toBe(first.ticket);
+    const records = await getFirestore().collection("idempotency").get();
+    expect(JSON.stringify(records.docs.map((d) => d.data()))).not.toContain(first.ticket);
+  });
+
+  it("frees a number that another account moved its login to", async () => {
+    const attacker = phoneAt(6);
+    const victim = phoneAt(7);
+    clock.advanceMs(61_000);
+    const { ticket: own } = await ticketFor(attacker, "signup");
+    expect((await post("/v1/auth/register", { ticket: own, ...form })).statusCode).toBe(201);
+    // The provider lets a signed-in user change their own login address.
+    const host = process.env["FIREBASE_AUTH_EMULATOR_HOST"];
+    const moved = await fetch(
+      `http://${host}/identitytoolkit.googleapis.com/v1/accounts:update?key=fake`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          idToken: await logIn(attacker, form.password),
+          email: loginEmailFor(victim),
+        }),
+      },
+    );
+    expect(moved.ok).toBe(true);
+
+    const { ticket } = await ticketFor(victim, "signup");
+    const registered = await post("/v1/auth/register", {
+      ticket,
+      ...form,
+      password: "victim789pass",
+    });
+    expect(registered.statusCode).toBe(201);
+    expect(await logIn(victim, "victim789pass")).toBeDefined();
+    expect(await logIn(attacker, form.password)).toBeDefined();
   });
 
   it("refuses numbers it cannot text, and never logs or stores secrets", async () => {

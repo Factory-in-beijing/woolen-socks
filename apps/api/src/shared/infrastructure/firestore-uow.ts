@@ -8,6 +8,10 @@ export class FirestoreUnitOfWork implements UnitOfWork {
   run<T>(work: (tx: Tx) => Promise<T>): Promise<T> {
     return this.db.runTransaction((t) => work(t as unknown as Tx));
   }
+
+  read<T>(work: (tx: Tx) => Promise<T>): Promise<T> {
+    return this.db.runTransaction((t) => work(t as unknown as Tx), { readOnly: true });
+  }
 }
 
 /** Repositories (infrastructure only) recover the Firestore transaction from the opaque handle. */
