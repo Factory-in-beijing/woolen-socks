@@ -5,6 +5,7 @@ import Fastify, {
   type FastifyInstance,
   type FastifyReply,
 } from "fastify";
+import { registerCompression } from "./http/compress.ts";
 import { registerCors } from "./http/cors.ts";
 import { registerHealth } from "./http/health.ts";
 import { registerInternalJobs, type InternalJobsDeps } from "./http/internal-jobs.ts";
@@ -58,6 +59,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     reply.header("x-trace-id", req.id);
   });
   registerCors(app, new Set(deps.corsOrigins));
+  registerCompression(app);
 
   const sendProblem = (error: unknown, traceId: string, reply: FastifyReply) => {
     const problem = toProblem(error, traceId);

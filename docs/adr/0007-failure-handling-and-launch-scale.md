@@ -5,6 +5,8 @@ Status: proposed, 2026-12-13.
 ## Decision
 
 - **A busy or unreachable database is a retryable 503**, not a bug: gRPC deadline, exhausted, aborted and unavailable.
+- **Answers over 1 KB are gzipped in the service** (a small hook on Node's zlib, no library). If a load balancer is
+  added later, compression can move there.
 - **A token we could not check is a 503**, so an outage of Google's keys signs nobody out. A bad token stays a 401.
 - **The answer survives a failed idempotency write.** The record is logged as not written and lapses by its lease.
 - **No job stays unfinished in silence.** One out of attempts is not restarted; one the queue stopped delivering is

@@ -230,7 +230,21 @@ describe("quick test against the emulators", () => {
       last = await answer(who, test, number, number > 5);
     }
     expect(last?.body).toMatchObject({ status: "passed", mistakes: 5, answered: 30 });
-    expect(await overview(who)).toMatchObject({ streak: 1, items: [{ status: "passed" }] });
+    // The history is read from summary fields only, so every value it shows has to have been stored.
+    const history = await overview(who);
+    expect(history.streak).toBe(1);
+    expect(history.items).toEqual([
+      {
+        id: test.id,
+        status: "passed",
+        failReason: null,
+        finishedAt: expect.any(String),
+        durationSeconds: expect.any(Number),
+        questionCount: 30,
+        mistakes: 5,
+        correct: 25,
+      },
+    ]);
     const mistakes = await who.get("/v1/learning/review?list=mistakes");
     expect(mistakes.body["items"]).toHaveLength(5);
   });

@@ -1,7 +1,12 @@
 import type { Schemas } from "./contract.ts";
 import type { Ticket } from "../domain/content.ts";
 import type { Entry } from "../domain/progress.ts";
-import { correctCount, mistakeCount, type QuickTest } from "../domain/quick-test.ts";
+import {
+  correctCount,
+  mistakeCount,
+  type FinishedTest,
+  type QuickTest,
+} from "../domain/quick-test.ts";
 
 /** A fresh copy that keeps the "exactly three" type. */
 export const three = ([a, b, c]: readonly [string, string, string]): [string, string, string] => [
@@ -52,16 +57,13 @@ export function quickTestView(test: QuickTest, now: Date): Schemas["QuickTest"] 
   };
 }
 
-export const quickTestSummary = (test: QuickTest): Schemas["QuickTestSummary"] => {
-  const finishedAt = test.finishedAt ?? test.startedAt;
-  return {
-    id: test.id,
-    status: test.status,
-    failReason: test.failReason,
-    finishedAt: finishedAt.toISOString(),
-    durationSeconds: Math.round((finishedAt.getTime() - test.startedAt.getTime()) / 1000),
-    questionCount: test.questions.length,
-    mistakes: mistakeCount(test),
-    correct: correctCount(test),
-  };
-};
+export const quickTestSummary = (test: FinishedTest): Schemas["QuickTestSummary"] => ({
+  id: test.id,
+  status: test.status,
+  failReason: test.failReason,
+  finishedAt: test.finishedAt.toISOString(),
+  durationSeconds: Math.round((test.finishedAt.getTime() - test.startedAt.getTime()) / 1000),
+  questionCount: test.questionCount,
+  mistakes: test.mistakes,
+  correct: test.correct,
+});

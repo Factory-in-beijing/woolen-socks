@@ -6,13 +6,41 @@ import { firestore } from "../../../shared/infrastructure/firebase.ts";
 import { asFirestoreTx } from "../../../shared/infrastructure/firestore-uow.ts";
 import type { ProgressRepository, QuickTestRepository } from "../domain/ports.ts";
 import { emptyProgress, type Progress } from "../domain/progress.ts";
-import type { QuickTest } from "../domain/quick-test.ts";
+import {
+  correctCount,
+  mistakeCount,
+  type FinishedTest,
+  type QuickTest,
+} from "../domain/quick-test.ts";
 
 type QuickTestDoc = Omit<QuickTest, "startedAt" | "deadline" | "finishedAt"> & {
   startedAt: Timestamp;
   deadline: Timestamp;
   finishedAt?: Timestamp;
 };
+
+/** Stored beside a finished test so the history can be read without its questions. */
+const SUMMARY_FIELDS = [
+  "id",
+  "status",
+  "failReason",
+  "startedAt",
+  "finishedAt",
+  "questionCount",
+  "mistakes",
+  "correct",
+] as const satisfies readonly (keyof FinishedTest)[];
+
+type FinishedTestDoc = Omit<FinishedTest, "startedAt" | "finishedAt"> & {
+  startedAt: Timestamp;
+  finishedAt: Timestamp;
+};
+
+const summaryOf = (test: QuickTest) => ({
+  questionCount: test.questions.length,
+  mistakes: mistakeCount(test),
+  correct: correctCount(test),
+});
 
 const toQuickTest = (data: QuickTestDoc): QuickTest => ({
   id: data.id,
@@ -52,7 +80,7 @@ export class FirestoreQuickTestRepository implements QuickTestRepository {
     const counted = test.status === "passed" || test.status === "failed";
     asFirestoreTx(tx).set(this.ref(test.id), {
       ...rest,
-      ...(counted && finishedAt ? { finishedAt } : {}),
+      ...(counted && finishedAt ? { finishedAt, ...summaryOf(test) } : {}),
       workspaceId: null,
       schemaVersion: 1,
       createdAt: test.startedAt,
@@ -69,14 +97,18 @@ export class FirestoreQuickTestRepository implements QuickTestRepository {
     asFirestoreTx(tx).set(this.db.collection("quickTestActive").doc(userId), { testId: id });
   }
 
-  async finished(userId: PrincipalId, limit: number): Promise<QuickTest[]> {
+  async finished(userId: PrincipalId, limit: number): Promise<FinishedTest[]> {
     const snapshot = await this.db
       .collection("quickTests")
       .where("userId", "==", userId)
       .orderBy("finishedAt", "desc")
       .limit(limit)
+      .select(...SUMMARY_FIELDS)
       .get();
-    return snapshot.docs.map((doc) => toQuickTest(doc.data() as QuickTestDoc));
+    return snapshot.docs.map((doc) => {
+      const data = doc.data() as FinishedTestDoc;
+      return { ...data, startedAt: data.startedAt.toDate(), finishedAt: data.finishedAt.toDate() };
+    });
   }
 }
 

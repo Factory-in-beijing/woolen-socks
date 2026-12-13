@@ -2,7 +2,7 @@ import type { LicenceCategory } from "@drivenet/schemas";
 import type { PrincipalId } from "../../../shared/domain/ids.ts";
 import type { Tx } from "../../../shared/domain/tx.ts";
 import type { Progress } from "./progress.ts";
-import type { QuickTest } from "./quick-test.ts";
+import type { FinishedTest, QuickTest } from "./quick-test.ts";
 
 export interface QuickTestRepository {
   get(tx: Tx, id: string): Promise<QuickTest | undefined>;
@@ -11,8 +11,8 @@ export interface QuickTestRepository {
   /** The one test a student has open, if any. */
   activeId(tx: Tx, userId: PrincipalId): Promise<string | undefined>;
   setActive(tx: Tx, userId: PrincipalId, id: string): void;
-  /** Passed and failed tests, newest first. */
-  finished(userId: PrincipalId, limit: number): Promise<QuickTest[]>;
+  /** Passed and failed tests, newest first, as summaries: the history never loads the questions. */
+  finished(userId: PrincipalId, limit: number): Promise<FinishedTest[]>;
 }
 
 /** One document per student (and per licence category for tickets): one screen, one read. */

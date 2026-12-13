@@ -40,6 +40,18 @@ export interface QuickTest {
   readonly version: number;
 }
 
+/** What the history shows of a passed or failed test. The questions themselves are not needed for it. */
+export interface FinishedTest {
+  readonly id: string;
+  readonly status: QuickTestStatus;
+  readonly failReason: FailReason | null;
+  readonly startedAt: Date;
+  readonly finishedAt: Date;
+  readonly questionCount: number;
+  readonly mistakes: number;
+  readonly correct: number;
+}
+
 /** `random()` returns [0, 1). Injected so a test can fix the choice (principle 20). */
 export function pickQuestions(
   pool: readonly Ticket[],
