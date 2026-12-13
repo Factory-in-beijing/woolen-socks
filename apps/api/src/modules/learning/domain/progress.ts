@@ -13,9 +13,11 @@ export interface Progress {
   /** Ticket id or sign code → entry. */
   readonly entries: Readonly<Record<string, Entry>>;
   readonly version: number;
+  /** null until the record is first stored. */
+  readonly createdAt: Date | null;
 }
 
-export const emptyProgress: Progress = { entries: {}, version: 0 };
+export const emptyProgress: Progress = { entries: {}, version: 0, createdAt: null };
 
 const blank: Entry = {
   last: null,
@@ -27,6 +29,7 @@ const blank: Entry = {
 };
 
 const change = (progress: Progress, key: string, next: (entry: Entry) => Entry): Progress => ({
+  ...progress,
   entries: { ...progress.entries, [key]: next(progress.entries[key] ?? blank) },
   version: progress.version + 1,
 });
@@ -64,5 +67,5 @@ export function resetAnswers(progress: Progress): Progress {
   const kept = Object.entries(progress.entries)
     .filter(([, entry]) => entry.saved || entry.learned)
     .map(([key, entry]) => [key, { ...blank, saved: entry.saved, learned: entry.learned }]);
-  return { entries: Object.fromEntries(kept), version: progress.version + 1 };
+  return { ...progress, entries: Object.fromEntries(kept), version: progress.version + 1 };
 }

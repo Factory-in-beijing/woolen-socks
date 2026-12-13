@@ -55,8 +55,8 @@ variable "alert_p95_latency_ms" {
 
 variable "job_sweep_schedule" {
   type        = string
-  default     = "*/5 * * * *"
-  description = "Cron (Asia/Tbilisi) for re-dispatching jobs that never reached the queue. A working assumption, tune from monitoring."
+  default     = "* * * * *"
+  description = "Cron (Asia/Tbilisi) for re-dispatching jobs that never reached the queue. About once a minute (architecture guide §5.4)."
 }
 
 variable "otp_test_phones" {
@@ -83,4 +83,10 @@ variable "learning_sample_content" {
   type        = bool
   default     = false
   description = "Staging only: serve placeholder tickets until the real ones are loaded."
+}
+
+variable "web_origins" {
+  type        = list(string)
+  default     = []
+  description = "Origins of the web app and portals, e.g. https://app.example.ge. Empty = no browser may call the API."
 }

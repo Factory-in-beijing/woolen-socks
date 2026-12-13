@@ -4,7 +4,7 @@ import { runWithJobs } from "../../../shared/jobs/runner.ts";
 import { nextSend, type Purpose } from "../domain/verification.ts";
 import type { IdentityDeps } from "./deps.ts";
 
-/** Event name of the outbox job (guide §5: `{ id, type, version, occurredAt, aggregateId, payload }`). */
+/** Event name of the outbox job. */
 export const CODE_REQUESTED = "identity.code_requested";
 
 export async function sendCode(
@@ -25,7 +25,8 @@ export async function sendCode(
     enqueue({
       id: `${CODE_REQUESTED}:${key}:${sentAt}`,
       type: CODE_REQUESTED,
-      payload: { version: 1, aggregateId: key, sentAt },
+      aggregateId: key,
+      payload: { sentAt },
     });
     return undefined;
   });

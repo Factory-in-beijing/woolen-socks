@@ -42,7 +42,7 @@ function setup(handlers: JobHandlers = {}, opts: { maxAttempts?: number } = {}) 
 
 const enqueueOne = (s: ReturnType<typeof setup>, id = "payout:lesson-1", type = "payout") =>
   runWithJobs(s.deps, async (_tx: Tx, enqueue) => {
-    enqueue({ id, type, payload: { lessonId: "lesson-1" } });
+    enqueue({ id, type, aggregateId: "lesson-1", payload: { lessonId: "lesson-1" } });
     return "business-result";
   });
 
@@ -72,7 +72,7 @@ describe("enqueue = job record in the business transaction, dispatch after commi
     const s = setup();
     await expect(
       runWithJobs(s.deps, async (_tx, enqueue) => {
-        enqueue({ id: "j1", type: "payout", payload: {} });
+        enqueue({ id: "j1", type: "payout", aggregateId: "lesson-1", payload: {} });
         throw new Error("business failure");
       }),
     ).rejects.toThrow("business failure");
@@ -96,7 +96,13 @@ describe("owner field (Firestore rule: root collection + owner field)", () => {
   it("a job can carry the workspace that owns it", async () => {
     const s = setup();
     await runWithJobs(s.deps, async (_tx, enqueue) =>
-      enqueue({ id: "j-ws", type: "payout", payload: {}, workspaceId: workspaceId("ws-1") }),
+      enqueue({
+        id: "j-ws",
+        type: "payout",
+        aggregateId: "lesson-1",
+        payload: {},
+        workspaceId: workspaceId("ws-1"),
+      }),
     );
     expect(s.store.all()[0]?.workspaceId).toBe("ws-1");
   });

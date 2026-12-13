@@ -4,8 +4,14 @@
       "collectionGroup": "jobs",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "state", "order": "ASCENDING" },
-        { "fieldPath": "runAt", "order": "ASCENDING" }
+        {
+          "fieldPath": "state",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "runAt",
+          "order": "ASCENDING"
+        }
       ]
     },
     {
@@ -43,43 +49,44 @@
   ],
   "fieldOverrides": [
     {
-      "collectionGroup": "ticketProgress",
-      "fieldPath": "entries",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "signProgress",
-      "fieldPath": "entries",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "quickTests",
-      "fieldPath": "questions",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "quickTests",
-      "fieldPath": "answers",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "idempotency",
-      "fieldPath": "createdAt",
-      "indexes": []
-    },
-    {
       "collectionGroup": "idempotency",
       "fieldPath": "completedAt",
       "indexes": []
     },
     {
+      "collectionGroup": "idempotency",
+      "fieldPath": "createdAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "idempotency",
+      "fieldPath": "expiresAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "idempotency",
+      "fieldPath": "updatedAt",
+      "indexes": []
+    },
+    {
       "collectionGroup": "jobs",
       "fieldPath": "createdAt",
       "indexes": []
     },
     {
       "collectionGroup": "jobs",
-      "fieldPath": "updatedAt",
+      "fieldPath": "dispatchedAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "jobs",
+      "fieldPath": "leaseUntil",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "jobs",
+      "fieldPath": "occurredAt",
       "indexes": []
     },
     {
@@ -88,23 +95,13 @@
       "indexes": []
     },
     {
-      "collectionGroup": "phoneVerifications",
-      "fieldPath": "createdAt",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "phoneVerifications",
+      "collectionGroup": "jobs",
       "fieldPath": "updatedAt",
       "indexes": []
     },
     {
       "collectionGroup": "phoneVerifications",
-      "fieldPath": "sentAt",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "phoneVerifications",
-      "fieldPath": "verifiedAt",
+      "fieldPath": "claimedAt",
       "indexes": []
     },
     {
@@ -114,42 +111,48 @@
     },
     {
       "collectionGroup": "phoneVerifications",
-      "fieldPath": "claimedAt",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "profiles",
       "fieldPath": "createdAt",
       "indexes": []
     },
     {
-      "collectionGroup": "profiles",
+      "collectionGroup": "phoneVerifications",
+      "fieldPath": "purgeAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "phoneVerifications",
+      "fieldPath": "sentAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "phoneVerifications",
       "fieldPath": "updatedAt",
       "indexes": []
     },
     {
-      "collectionGroup": "ticketProgress",
+      "collectionGroup": "phoneVerifications",
+      "fieldPath": "verifiedAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "quickTestActive",
+      "fieldPath": "createdAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "quickTestActive",
       "fieldPath": "updatedAt",
       "indexes": []
     },
     {
-      "collectionGroup": "signProgress",
-      "fieldPath": "updatedAt",
+      "collectionGroup": "quickTests",
+      "fieldPath": "answers",
       "indexes": []
     },
     {
       "collectionGroup": "quickTests",
       "fieldPath": "createdAt",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "quickTests",
-      "fieldPath": "updatedAt",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "quickTests",
-      "fieldPath": "startedAt",
       "indexes": []
     },
     {
@@ -160,6 +163,61 @@
     {
       "collectionGroup": "quickTests",
       "fieldPath": "finishedAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "quickTests",
+      "fieldPath": "questions",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "quickTests",
+      "fieldPath": "startedAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "quickTests",
+      "fieldPath": "updatedAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "signProgress",
+      "fieldPath": "createdAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "signProgress",
+      "fieldPath": "entries",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "signProgress",
+      "fieldPath": "updatedAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "ticketProgress",
+      "fieldPath": "createdAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "ticketProgress",
+      "fieldPath": "entries",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "ticketProgress",
+      "fieldPath": "updatedAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "users",
+      "fieldPath": "createdAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "users",
+      "fieldPath": "updatedAt",
       "indexes": []
     }
   ]

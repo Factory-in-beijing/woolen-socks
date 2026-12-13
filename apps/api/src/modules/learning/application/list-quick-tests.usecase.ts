@@ -11,7 +11,7 @@ export async function listQuickTests(
 ): Promise<Result<Schemas["QuickTestOverview"]>> {
   // A test the student walked away from counts as soon as its time is over.
   await deps.uow.run(async (tx) => {
-    const openId = await deps.quickTests.activeId(tx, student);
+    const openId = (await deps.quickTests.active(tx, student))?.testId;
     const open = openId ? await deps.quickTests.get(tx, openId) : undefined;
     if (!open) return;
     const test = expireIfOverdue(open, deps.clock.now());

@@ -1,5 +1,5 @@
 import type { Tx, UnitOfWork } from "../domain/tx.ts";
-import type { Job } from "./job.ts";
+import { changed, type Job } from "./job.ts";
 import type { JobDispatcher, JobStore } from "./ports.ts";
 
 /** Test doubles. The in-memory unit of work is atomic: writes are buffered and dropped if the work throws. */
@@ -41,7 +41,7 @@ export class InMemoryJobStore implements JobStore {
   }
   async markDispatched(id: string, at: Date): Promise<void> {
     const job = this.jobs.get(id);
-    if (job) this.jobs.set(id, { ...job, dispatchedAt: at });
+    if (job) this.jobs.set(id, changed(job, { dispatchedAt: at }, at));
   }
   async listUndispatched(createdBefore: Date, limit: number): Promise<Job[]> {
     return this.all()

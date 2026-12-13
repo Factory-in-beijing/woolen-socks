@@ -22,7 +22,10 @@ What **you** do in the console and what the repo does. Each environment has its 
 Needs the `gcloud` CLI and Terraform on the machine; both sign in with your own Google account.
 
 ```bash
+gcloud auth login
 gcloud auth application-default login
+# Terraform needs these two switched on before it can switch on the rest.
+gcloud services enable serviceusage.googleapis.com cloudresourcemanager.googleapis.com --project <project-id>
 cd infra/terraform
 cp terraform.tfvars.example staging.tfvars   # git-ignored; fill in project_id etc.
 terraform init
@@ -41,10 +44,13 @@ Cloud Build replaces it.
 
 ```bash
 pnpm test:integration
+pnpm exec firebase login
 pnpm exec firebase deploy --only firestore:rules,firestore:indexes --project <project-id>
 ```
 
 `.firebaserc` points at `demo-drivenet` (the emulator); always pass `--project` for a real project.
+`firestore.indexes.json` also holds the TTL policies, so this command is what makes temporary records expire.
+If it offers to delete settings that exist in the project but not in the file, answer **no** and check why first.
 
 ## 4. Running the API on your machine against staging
 
@@ -59,6 +65,9 @@ pnpm dev:api
 
 `JOBS_INLINE` is refused on Cloud Run.
 
+To point the app at staging, copy `apps/mobile-student/.env.example` to `.env` and fill in the `firebaseConfig`
+values and the API address (`terraform output api_url`). A build with none of them talks to this computer only.
+
 On a deployed server the test code must be your own six random digits (Terraform refuses `000000`), the list of test
 numbers must be empty in production, and `learning_sample_content` must be `false` there.
 
@@ -67,8 +76,13 @@ numbers must be empty in production, and `learning_sample_content` must be `fals
 1. Enable Cloud Build and connect the GitHub repo.
 2. PR trigger: `cloudbuild.yaml` (gates → image → staging revision with `--no-traffic`).
 3. Release / rollback: `cloudbuild.promote.yaml` (`_TO_TAG` or `_TO_REVISION`).
-4. The Cloud Build service account needs `run.admin`, `artifactregistry.writer`, `iam.serviceAccountUser`.
-   (**Not yet run** against a real project — verify on the first run.)
+4. The Cloud Build service account needs `run.admin`, `artifactregistry.writer`, `iam.serviceAccountUser` and
+   `logging.logWriter`.
+5. **Not yet run** against a real project — verify on the first run. In particular the contract step fetches `main`:
+   on a private repository the build may need read access for that. The step fails rather than skipping.
+
+Until this trigger works, **nothing checks a pull request**: run `pnpm gates` and `pnpm test:integration` before
+merging.
 
 ## 6. Web (App Hosting) and files (Storage), later
 
@@ -79,3 +93,8 @@ Not needed for the mobile theory release. App Hosting → root directory `apps/w
 
 - Admin MFA: Identity Platform — confirm against the documentation on first use.
 - SMS provider (M7) and BOG (M4): their secrets go to Secret Manager when those arrive.
+- **Before a real SMS provider:** code requests are limited per phone number only. Somebody requesting codes for
+  many numbers would run up the SMS bill, so a second limit (per caller, or App Check) and a spend alert are needed
+  first. The numbers are not defined yet.
+- **Before TestFlight / APK builds:** the app's permanent identifiers (iOS bundle id, Android package name), an
+  `eas.json` with the staging values, and account deletion (the button in the app deletes nothing yet).

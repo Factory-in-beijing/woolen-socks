@@ -1,4 +1,4 @@
-import type { Firestore, Timestamp } from "firebase-admin/firestore";
+import { FieldValue, type Firestore, type Timestamp } from "firebase-admin/firestore";
 import type { WorkspaceId } from "../domain/ids.ts";
 import type { Tx } from "../domain/tx.ts";
 import type { Job, JobState } from "../jobs/job.ts";
@@ -9,6 +9,11 @@ const COLLECTION = "jobs";
 
 interface JobDoc {
   type: string;
+  eventVersion: number;
+  occurredAt: Timestamp;
+  aggregateId: string;
+  version: number;
+  updatedAt: Timestamp;
   payload: Record<string, unknown>;
   workspaceId?: string | null;
   state: JobState;
@@ -23,12 +28,17 @@ interface JobDoc {
 const toJob = (id: string, d: JobDoc): Job => ({
   id,
   type: d.type,
+  eventVersion: d.eventVersion,
+  occurredAt: d.occurredAt.toDate(),
+  aggregateId: d.aggregateId,
   payload: d.payload,
   // Documents written before the field existed read as null (schema evolution: optional + default).
   workspaceId: (d.workspaceId ?? null) as WorkspaceId | null,
   state: d.state,
   attempts: d.attempts,
+  version: d.version,
   createdAt: d.createdAt.toDate(),
+  updatedAt: d.updatedAt.toDate(),
   runAt: d.runAt.toDate(),
   dispatchedAt: d.dispatchedAt?.toDate() ?? null,
   leaseUntil: d.leaseUntil?.toDate() ?? null,
@@ -36,12 +46,19 @@ const toJob = (id: string, d: JobDoc): Job => ({
 });
 
 const toDoc = (job: Job) => ({
+  id: job.id,
+  schemaVersion: 1,
+  version: job.version,
   type: job.type,
+  eventVersion: job.eventVersion,
+  occurredAt: job.occurredAt,
+  aggregateId: job.aggregateId,
   payload: { ...job.payload },
   workspaceId: job.workspaceId,
   state: job.state,
   attempts: job.attempts,
   createdAt: job.createdAt,
+  updatedAt: job.updatedAt,
   runAt: job.runAt,
   // Stored as an explicit null (not a missing field) so the sweeper query can filter on it.
   dispatchedAt: job.dispatchedAt,
@@ -71,7 +88,11 @@ export class FirestoreJobStore implements JobStore {
   }
 
   async markDispatched(id: string, at: Date): Promise<void> {
-    await this.ref(id).update({ dispatchedAt: at });
+    await this.ref(id).update({
+      dispatchedAt: at,
+      updatedAt: at,
+      version: FieldValue.increment(1),
+    });
   }
 
   /** Needs the composite index in firestore.indexes.json: state ASC, dispatchedAt ASC, createdAt ASC. */

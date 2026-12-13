@@ -19,8 +19,8 @@ export async function startQuickTest(
   const id = deps.newId();
   return deps.uow.run(async (tx) => {
     const now = deps.clock.now();
-    const openId = await deps.quickTests.activeId(tx, student);
-    const open = openId ? await deps.quickTests.get(tx, openId) : undefined;
+    const pointer = await deps.quickTests.active(tx, student);
+    const open = pointer ? await deps.quickTests.get(tx, pointer.testId) : undefined;
     const test: QuickTest = {
       id,
       userId: student,
@@ -39,7 +39,7 @@ export async function startQuickTest(
     };
     if (open?.status === "active") deps.quickTests.save(tx, abandon(open, now));
     deps.quickTests.save(tx, test);
-    deps.quickTests.setActive(tx, student, id);
+    deps.quickTests.setActive(tx, student, id, pointer);
     return ok(quickTestView(test, now));
   });
 }

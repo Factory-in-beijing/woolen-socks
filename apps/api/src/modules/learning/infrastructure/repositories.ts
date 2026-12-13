@@ -1,10 +1,11 @@
 import type { Firestore, Timestamp } from "firebase-admin/firestore";
 import type { LicenceCategory } from "@drivenet/schemas";
+import type { Clock } from "../../../shared/clock.ts";
 import type { PrincipalId } from "../../../shared/domain/ids.ts";
 import type { Tx } from "../../../shared/domain/tx.ts";
 import { firestore } from "../../../shared/infrastructure/firebase.ts";
 import { asFirestoreTx } from "../../../shared/infrastructure/firestore-uow.ts";
-import type { ProgressRepository, QuickTestRepository } from "../domain/ports.ts";
+import type { ActivePointer, ProgressRepository, QuickTestRepository } from "../domain/ports.ts";
 import { emptyProgress, type Progress } from "../domain/progress.ts";
 import {
   correctCount,
@@ -62,7 +63,10 @@ const toQuickTest = (data: QuickTestDoc): QuickTest => ({
 
 /** `quickTests/{id}` plus `quickTestActive/{uid}`, the pointer to the one open test. */
 export class FirestoreQuickTestRepository implements QuickTestRepository {
-  constructor(private readonly db: Firestore) {}
+  constructor(
+    private readonly db: Firestore,
+    private readonly clock: Clock,
+  ) {}
 
   private ref(id: string) {
     return this.db.collection("quickTests").doc(id);
@@ -88,13 +92,38 @@ export class FirestoreQuickTestRepository implements QuickTestRepository {
     });
   }
 
-  async activeId(tx: Tx, userId: PrincipalId): Promise<string | undefined> {
-    const doc = await asFirestoreTx(tx).get(this.db.collection("quickTestActive").doc(userId));
-    return doc.get("testId") as string | undefined;
+  private activeRef(userId: PrincipalId) {
+    return this.db.collection("quickTestActive").doc(userId);
   }
 
-  setActive(tx: Tx, userId: PrincipalId, id: string): void {
-    asFirestoreTx(tx).set(this.db.collection("quickTestActive").doc(userId), { testId: id });
+  async active(tx: Tx, userId: PrincipalId): Promise<ActivePointer | undefined> {
+    const data = (await asFirestoreTx(tx).get(this.activeRef(userId))).data();
+    return data
+      ? {
+          testId: data["testId"],
+          version: data["version"],
+          createdAt: (data["createdAt"] as Timestamp).toDate(),
+        }
+      : undefined;
+  }
+
+  setActive(
+    tx: Tx,
+    userId: PrincipalId,
+    testId: string,
+    previous: ActivePointer | undefined,
+  ): void {
+    const now = this.clock.now();
+    asFirestoreTx(tx).set(this.activeRef(userId), {
+      testId,
+      id: userId,
+      userId,
+      workspaceId: null,
+      schemaVersion: 1,
+      version: (previous?.version ?? 0) + 1,
+      createdAt: previous?.createdAt ?? now,
+      updatedAt: now,
+    });
   }
 
   async finished(userId: PrincipalId, limit: number): Promise<FinishedTest[]> {
@@ -114,7 +143,10 @@ export class FirestoreQuickTestRepository implements QuickTestRepository {
 
 /** `ticketProgress/{uid}_{category}` and `signProgress/{uid}`. */
 export class FirestoreProgressRepository implements ProgressRepository {
-  constructor(private readonly db: Firestore) {}
+  constructor(
+    private readonly db: Firestore,
+    private readonly clock: Clock,
+  ) {}
 
   private ticketRef(userId: PrincipalId, category: LicenceCategory) {
     return this.db.collection("ticketProgress").doc(`${userId}_${category}`);
@@ -126,7 +158,13 @@ export class FirestoreProgressRepository implements ProgressRepository {
 
   private async read(tx: Tx, ref: FirebaseFirestore.DocumentReference): Promise<Progress> {
     const data = (await asFirestoreTx(tx).get(ref)).data();
-    return data ? { entries: data["entries"], version: data["version"] } : emptyProgress;
+    return data
+      ? {
+          entries: data["entries"],
+          version: data["version"],
+          createdAt: (data["createdAt"] as Timestamp).toDate(),
+        }
+      : emptyProgress;
   }
 
   private write(
@@ -135,12 +173,15 @@ export class FirestoreProgressRepository implements ProgressRepository {
     userId: PrincipalId,
     progress: Progress,
   ): void {
+    const now = this.clock.now();
     asFirestoreTx(tx).set(ref, {
       ...progress,
       id: ref.id,
       userId,
       workspaceId: null,
       schemaVersion: 1,
+      createdAt: progress.createdAt ?? now,
+      updatedAt: now,
     });
   }
 
@@ -161,7 +202,7 @@ export class FirestoreProgressRepository implements ProgressRepository {
   }
 }
 
-export const firestoreLearningRepositories = () => ({
-  quickTests: new FirestoreQuickTestRepository(firestore()),
-  progress: new FirestoreProgressRepository(firestore()),
+export const firestoreLearningRepositories = (clock: Clock) => ({
+  quickTests: new FirestoreQuickTestRepository(firestore(), clock),
+  progress: new FirestoreProgressRepository(firestore(), clock),
 });
