@@ -118,9 +118,6 @@ importers:
       '@expo-google-fonts/manrope':
         specifier: '*'
         version: 0.4.3
-      '@expo-google-fonts/noto-sans-georgian':
-        specifier: '*'
-        version: 0.4.4
       '@expo-google-fonts/space-grotesk':
         specifier: '*'
         version: 0.4.1
@@ -987,9 +984,6 @@ packages:
 
   '@expo-google-fonts/manrope@0.4.3':
     resolution: {integrity: sha512-Jvu9AYoSfjum1maq5JT01OLj1xlr90/tmb+6beHRhL1bC/lYzXMrieH6PzACP7YcE03PT9/Ks9l0WphoLEV/wg==}
-
-  '@expo-google-fonts/noto-sans-georgian@0.4.4':
-    resolution: {integrity: sha512-/PsBmFiT2z8BC1UWnvwIe5C5fTGXdWUtVy6LN/gLGpR2KqUfSjVt14nN/qQD1+hMtuH9pGA2MhMBsO8ck033jA==}
 
   '@expo-google-fonts/space-grotesk@0.4.1':
     resolution: {integrity: sha512-ZVQYw4Ok/pgcSJiufP8oRZE3AVxS9xtmKEUfsurbHkHNdMc/GA1gDXP9G4Cr7KL4KqSc0haexR2TuMigotCn4Q==}
@@ -7555,8 +7549,6 @@ snapshots:
   '@exodus/bytes@1.16.0': {}
 
   '@expo-google-fonts/manrope@0.4.3': {}
-
-  '@expo-google-fonts/noto-sans-georgian@0.4.4': {}
 
   '@expo-google-fonts/space-grotesk@0.4.1': {}
 
@@ -14189,7 +14181,7 @@ snapshots:
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
-      postcss: 8.5.32
+      postcss: 8.5.35
       rolldown: 1.2.16
       tinyglobby: 0.2.17
     optionalDependencies:

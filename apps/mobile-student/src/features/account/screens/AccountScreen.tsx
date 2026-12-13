@@ -1,6 +1,7 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Fragment } from "react";
 import { useRouter } from "expo-router";
+import { startOver } from "@/navigation/startOver";
 import { useAccountViewModel } from "../hooks/useAccountViewModel";
 import { SvgXml } from "react-native-svg";
 import { font } from "@/theme/fonts";
@@ -89,7 +90,7 @@ export function AccountScreen() {
 
               <Pressable
                 style={styles.link3}
-                onPress={() => router.push("/notifications2")}
+                onPress={() => router.push("/reminders")}
                 accessibilityRole="link"
               >
                 <View style={styles.box12}>
@@ -164,7 +165,7 @@ export function AccountScreen() {
             <>
               <Pressable
                 style={styles.link4}
-                onPress={() => router.push("/main")}
+                onPress={() => startOver(router, "/welcome")}
                 accessibilityRole="link"
               >
                 <SvgXml xml={art.art20} width={18} height={18} />

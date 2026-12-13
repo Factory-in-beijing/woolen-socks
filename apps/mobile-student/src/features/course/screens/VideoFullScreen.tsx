@@ -32,7 +32,7 @@ export function VideoFullScreen() {
             <View style={styles.box2}>
               <Pressable
                 style={styles.link}
-                onPress={() => router.push("/lesson-player")}
+                onPress={() => router.dismissTo("/lesson-player")}
                 accessibilityRole="link"
                 accessibilityLabel="Exit full screen"
               >
@@ -120,7 +120,7 @@ export function VideoFullScreen() {
                 </Text>
                 <Pressable
                   style={styles.link2}
-                  onPress={() => router.push("/lesson-player")}
+                  onPress={() => router.dismissTo("/lesson-player")}
                   accessibilityRole="link"
                 >
                   <Text style={styles.text6}>{s.next}</Text>

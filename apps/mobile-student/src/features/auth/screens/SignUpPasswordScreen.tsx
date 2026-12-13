@@ -21,11 +21,11 @@ export function SignUpPasswordScreen() {
   const pw = usePasswordField();
   const valid = isPasswordAcceptable(pw.value);
   const [verified] = useState(() => authFlow.get()?.ticket !== undefined);
-  if (!verified) return <Redirect href="/sign-in" />;
+  if (!verified) return <Redirect href="/sign-up" />;
   return (
     <ScreenFrame background="#0E1C91">
       <SvgXml xml={art.art1} width={390} height={312} style={styles.artBox} />
-      <StepHeader step={3} total={4} onBack={() => router.push("/sign-in-code")} />
+      <StepHeader step={3} total={4} onBack={() => router.dismissTo("/sign-up-code")} />
       <View style={styles.section}>
         <View style={styles.box5}>
           <Text style={styles.title}>
@@ -43,22 +43,14 @@ export function SignUpPasswordScreen() {
       </View>
       <View style={styles.box16}>
         <Text style={styles.text6}>{s.keepItToYourself}</Text>
-        {valid ? (
-          <>
-            <CtaButton
-              label={s.continue}
-              onPress={() => {
-                updateFlow({ password: pw.value });
-                router.push("/sign-in-profile");
-              }}
-            />
-          </>
-        ) : null}
-        {!valid ? (
-          <>
-            <CtaButton label={s.continue} disabled />
-          </>
-        ) : null}
+        <CtaButton
+          label={s.continue}
+          disabled={!valid}
+          onPress={() => {
+            updateFlow({ password: pw.value });
+            router.push("/sign-up-profile");
+          }}
+        />
       </View>
     </ScreenFrame>
   );

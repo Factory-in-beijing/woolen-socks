@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { Redirect, useRouter } from "expo-router";
 import { SvgXml } from "react-native-svg";
 import { CODE_LENGTH } from "@drivenet/schemas";
 import { font } from "@/theme/fonts";
 import { ScreenFrame } from "@/components/ScreenFrame";
+import { StepHeader } from "@/components/StepHeader";
 import { FormError } from "@/components/FormError";
 import { CodeField } from "../components/CodeField";
 import { formatE164 } from "../domain/phone";
@@ -23,12 +24,6 @@ interface OtpCodeScreenProps {
   continueTo: string;
   /** Total steps of the flow; the code is always step 2. */
   stepCount: number;
-}
-
-/** Step 1 is done, step 2 (this screen) is the active bar, later steps are still to do. */
-function stepStyle(index: number) {
-  if (index === 0) return styles.stepDone;
-  return index === 1 ? styles.stepActive : styles.stepTodo;
 }
 
 /** The one-time-code screen shared by sign-up, log-in and password reset. */
@@ -68,28 +63,18 @@ export function OtpCodeScreen({ backTo, continueTo, stepCount }: OtpCodeScreenPr
   return (
     <ScreenFrame background="#0E1C91">
       <SvgXml xml={art.art1} width={390} height={312} style={styles.artBox} />
-      <View style={styles.header}>
-        <Pressable
-          style={styles.link}
-          onPress={() => router.push(backTo)}
-          accessibilityRole="link"
-          accessibilityLabel="Previous step"
-        >
-          <SvgXml xml={art.art2} width={20} height={20} />
-        </Pressable>
-        <View style={styles.steps}>
-          {Array.from({ length: stepCount }, (_, i) => (
-            <View key={i} style={stepStyle(i)} />
-          ))}
-        </View>
-        <View style={styles.box4} />
-      </View>
+      <StepHeader
+        step={2}
+        total={stepCount}
+        onBack={() => router.dismissTo(backTo)}
+        backLabel="Previous step"
+      />
       <View style={styles.section}>
         <View style={styles.box5}>
           <Text style={styles.title}>{s.enterTheCode}</Text>
           <Text style={styles.text3}>
             {s.sentTo} <Text style={styles.text}>{formatE164(flow.phone)}</Text> {s.text}{" "}
-            <Text style={styles.text2} onPress={() => router.push(backTo)}>
+            <Text style={styles.text2} onPress={() => router.dismissTo(backTo)}>
               {s.change}
             </Text>
           </Text>
@@ -121,10 +106,10 @@ export function OtpCodeScreen({ backTo, continueTo, stepCount }: OtpCodeScreenPr
             />
             <Text
               style={styles.text2}
-              onPress={() => router.replace(signingUp ? "/log-in" : "/sign-in")}
+              onPress={() => router.replace(signingUp ? "/log-in" : "/sign-up")}
               accessibilityRole="link"
             >
-              {signingUp ? strings.signIn.logIn : strings.logIn.createOne}
+              {signingUp ? strings.signUpPhone.logIn : strings.logIn.createOne}
             </Text>
           </View>
         ) : null}
@@ -132,14 +117,18 @@ export function OtpCodeScreen({ backTo, continueTo, stepCount }: OtpCodeScreenPr
       </View>
       <View style={styles.box8}>
         <Pressable
-          style={[styles.link2, !ready && styles.linkDisabled]}
+          style={[styles.link2, !ready && !verify.pending && styles.linkDisabled]}
           onPress={() => void verify.submit(code)}
           disabled={!ready}
           accessibilityRole="button"
         >
           <Text style={styles.label3}>{s.verify}</Text>
           <View style={styles.box9}>
-            <SvgXml xml={art.art4} width={18} height={18} />
+            {verify.pending ? (
+              <ActivityIndicator size="small" color="#FFB200" />
+            ) : (
+              <SvgXml xml={art.art4} width={18} height={18} />
+            )}
           </View>
         </Pressable>
       </View>
@@ -152,39 +141,6 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: 0,
     top: 0,
-  },
-  header: {
-    flexDirection: "row",
-    position: "absolute",
-    left: 20,
-    top: 54,
-    width: 350,
-    height: 44,
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  link: {
-    flexDirection: "row",
-    width: 44,
-    height: 44,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.14)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.26)",
-    borderRadius: 22,
-  },
-  steps: {
-    flexDirection: "row",
-    height: 28,
-    paddingTop: 0,
-    paddingRight: 10,
-    paddingBottom: 0,
-    paddingLeft: 10,
-    gap: 6,
-    alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.12)",
-    borderRadius: 14,
   },
   stepDone: {
     width: 8,
@@ -203,10 +159,6 @@ const styles = StyleSheet.create({
     height: 8,
     backgroundColor: "rgba(255,255,255,0.3)",
     borderRadius: 4,
-  },
-  box4: {
-    width: 44,
-    height: 44,
   },
   section: {
     flexDirection: "column",

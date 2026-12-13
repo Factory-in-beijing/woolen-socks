@@ -87,7 +87,7 @@ export function HomeScreen() {
       <BottomTabBar active="home" state="guest" />
       <Pressable
         style={styles.link6}
-        onPress={() => router.push("/road-signs-v3")}
+        onPress={() => router.push("/road-signs")}
         accessibilityRole="link"
       >
         <SvgXml xml={art.art9} width={171} height={124} style={styles.artBox} />

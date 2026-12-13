@@ -19,7 +19,7 @@ export function QuickTestScreen() {
       <SvgXml xml={art.art1} width={0} height={0} style={styles.artBox} />
       <Pressable
         style={styles.link}
-        onPress={() => router.push("/home-signed-in")}
+        onPress={() => router.dismissTo("/home-purchased")}
         accessibilityRole="link"
         accessibilityLabel="Back"
       >

@@ -63,7 +63,7 @@ DriveNet 2027 — ერთი ბექენდი (Cloud Run, მოდულ
 
 ## რეპო და დოკუმენტები (დანარჩენი ჩვეულებრივი მითითებით — წაიკითხე საჭიროებისას)
 
-- `apps/web` (Next.js) · `apps/api` (Fastify, Cloud Run; `src/shared` — ბირთვი, `src/modules/<m>/{http,application,domain,infrastructure,definition.ts,index.ts}`) · `packages/{schemas,api-client,i18n,ui}` · `infra/terraform` · `load/` (k6).
+- `apps/web` (Next.js) · `apps/mobile-student` (Expo; `app/(<feature>)/` თხელი routes, `src/features/<feature>/` — საზღვრები და სახელები: `docs/adr/0008-repository-and-app-layout.md`) · `apps/api` (Fastify, Cloud Run; `src/shared` — ბირთვი, `src/modules/<m>/{http,application,domain,infrastructure,definition.ts,index.ts}`) · `packages/{schemas,api-client,i18n,ui}` · `infra/terraform` · `load/` (k6).
 - ბექენდზე: `docs/firestore.md` + `docs/backend-base.md`; ეკრანზე: `docs/frontend-base.md`; მოდული: `docs/modules/M1.md … M8.md`; პატერნები და 8 ძირითადი ფუნქცია: `docs/patterns.md`; ფუნქციები: `docs/functions-map.md`.
 - ბირთვზე აგების რეცეპტი: `docs/playbook-new-feature.md`; სად რომელი პრინციპია აღსრულებული: `docs/principles-conformance.md`; გარემოს გაშვება: `docs/setup-firebase.md`; ADR: `docs/adr/README.md`.
 - ინსტრუმენტები: `/new-feature` (`.claude/commands`) · subagent `architecture-reviewer` (diff-ის რევიუ პრინციპებზე და ფენებზე) · PR შაბლონი `.github/pull_request_template.md`.

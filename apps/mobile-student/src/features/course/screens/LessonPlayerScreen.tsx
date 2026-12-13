@@ -19,7 +19,7 @@ export function LessonPlayerScreen() {
       <View style={styles.header}>
         <Pressable
           style={styles.link}
-          onPress={() => router.push("/my-course")}
+          onPress={() => router.dismissTo("/my-course")}
           accessibilityRole="link"
           accessibilityLabel="Back to My course"
         >
@@ -142,7 +142,7 @@ export function LessonPlayerScreen() {
                 <Fragment key={index}>
                   <Pressable
                     style={styles.link4}
-                    onPress={() => router.push("/lesson-player")}
+                    onPress={() => router.replace("/lesson-player")}
                     accessibilityRole="link"
                     accessibilityLabel={n.aria}
                   >

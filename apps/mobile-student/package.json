@@ -15,7 +15,6 @@
     "@drivenet/i18n": "workspace:*",
     "@drivenet/schemas": "workspace:*",
     "@expo-google-fonts/manrope": "*",
-    "@expo-google-fonts/noto-sans-georgian": "*",
     "@expo-google-fonts/space-grotesk": "*",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@tanstack/react-query": "5.107.1",

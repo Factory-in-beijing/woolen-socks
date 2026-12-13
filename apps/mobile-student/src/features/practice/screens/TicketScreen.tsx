@@ -36,7 +36,7 @@ export function TicketScreen() {
       <SvgXml xml={art.art2} width={0} height={0} style={styles.artBox} />
       <Pressable
         style={styles.link}
-        onPress={() => router.push("/tickets")}
+        onPress={() => router.dismissTo("/tickets")}
         accessibilityRole="link"
         accessibilityLabel="Close practice"
       >

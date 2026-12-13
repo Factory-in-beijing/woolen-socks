@@ -17,7 +17,7 @@ export function LessonFreeScreen() {
       <View style={styles.header}>
         <Pressable
           style={styles.link}
-          onPress={() => router.push("/my-course-member")}
+          onPress={() => router.dismissTo("/my-course-member")}
           accessibilityRole="link"
           accessibilityLabel="Back to My course"
         >

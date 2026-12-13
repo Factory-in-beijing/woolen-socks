@@ -19,7 +19,7 @@ export function PayCardScreen() {
       <View style={styles.header}>
         <Pressable
           style={styles.link}
-          onPress={() => router.push("/get-course")}
+          onPress={() => router.dismissTo("/get-course")}
           accessibilityRole="link"
           accessibilityLabel="Back to Get the course"
         >
@@ -166,7 +166,7 @@ export function PayCardScreen() {
         </View>
         <Pressable
           style={[styles.link2, { opacity: vm.payOpacity }]}
-          onPress={() => router.push("/pay-success")}
+          onPress={() => router.replace("/pay-success")}
           disabled={!vm.complete}
           accessibilityRole="link"
         >

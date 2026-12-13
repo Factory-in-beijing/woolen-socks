@@ -18,7 +18,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "architecture": "depcruise apps packages --config .dependency-cruiser.cjs",
+    "architecture": "depcruise apps/api packages --config .dependency-cruiser.cjs && depcruise apps/web --config .dependency-cruiser.cjs --ts-config apps/web/tsconfig.json && depcruise apps/mobile-student --config .dependency-cruiser.cjs --ts-config apps/mobile-student/tsconfig.json",
     "api:generate": "pnpm --filter @drivenet/api-client generate",
     "api:check": "pnpm --filter @drivenet/api-client generate:check && pnpm --filter @drivenet/api-client check:additive",
     "gates": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm architecture && pnpm test && pnpm api:check"

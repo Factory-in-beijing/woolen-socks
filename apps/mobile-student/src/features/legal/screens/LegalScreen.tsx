@@ -23,7 +23,7 @@ export function LegalScreen({ backRoute, backLabel }: LegalScreenProps) {
       <View style={styles.header}>
         <Pressable
           style={styles.link}
-          onPress={() => router.push(backRoute)}
+          onPress={() => router.dismissTo(backRoute)}
           accessibilityRole="link"
           accessibilityLabel={backLabel}
         >

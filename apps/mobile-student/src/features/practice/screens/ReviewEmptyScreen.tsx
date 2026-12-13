@@ -52,7 +52,7 @@ export function ReviewEmptyScreen({ mode }: { mode: ReviewMode }) {
       <View style={styles.header}>
         <Pressable
           style={styles.link}
-          onPress={() => router.push("/tickets")}
+          onPress={() => router.dismissTo("/tickets")}
           accessibilityRole="link"
           accessibilityLabel="Back"
         >
@@ -105,7 +105,7 @@ export function ReviewEmptyScreen({ mode }: { mode: ReviewMode }) {
       </View>
       <Pressable
         style={[styles.link2, theme.cta]}
-        onPress={() => router.push("/tickets")}
+        onPress={() => router.dismissTo("/tickets")}
         accessibilityRole="link"
       >
         <Text style={[styles.text4, theme.ctaText]}>{copy.cta}</Text>

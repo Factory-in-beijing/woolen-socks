@@ -29,14 +29,12 @@
 
 ## 4 · გადაწყვეტილებები და პროცესი
 
-| ფაილი                                                        | შიგთავსი                                                                     |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| [`adr/README.md`](adr/README.md)                             | როდის იწერება ADR · [`adr/0000-template.md`](adr/0000-template.md) — შაბლონი |
-| [`adr/0001-baseline-stack.md`](adr/0001-baseline-stack.md)   | ბიბლიოთეკების არჩევანი (ინგლისურად)                                          |
-| [`adr/0002-platform-kernel.md`](adr/0002-platform-kernel.md) | პლატფორმის ბირთვი (ინგლისურად)                                               |
-| [`playbook-new-feature.md`](playbook-new-feature.md)         | ფუნქციის აგების რეცეპტი ბირთვზე (ინგლისურად)                                 |
-| [`principles-conformance.md`](principles-conformance.md)     | სად რომელი პრინციპია აღსრულებული და რა ხარვეზებია (ინგლისურად)               |
-| [`setup-firebase.md`](setup-firebase.md)                     | Firebase/GCP გარემოს გაშვება (ინგლისურად)                                    |
+| ფაილი                                                    | შიგთავსი                                                                                         |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| [`adr/README.md`](adr/README.md)                         | როდის იწერება ADR და ყველა ADR-ის სია · [`adr/0000-template.md`](adr/0000-template.md) — შაბლონი |
+| [`playbook-new-feature.md`](playbook-new-feature.md)     | ფუნქციის აგების რეცეპტი ბირთვზე (ინგლისურად)                                                     |
+| [`principles-conformance.md`](principles-conformance.md) | სად რომელი პრინციპია აღსრულებული და რა ხარვეზებია (ინგლისურად)                                   |
+| [`setup-firebase.md`](setup-firebase.md)                 | Firebase/GCP გარემოს გაშვება (ინგლისურად)                                                        |
 
 ## 5 · Claude Code-ის ინსტრუმენტები
 

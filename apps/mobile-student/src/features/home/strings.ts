@@ -28,7 +28,7 @@ export const strings = {
     roadSigns: "Road signs",
     quickTest: "Quick test",
   },
-  homeSignedIn: {
+  homePurchased: {
     nb: "NB",
     goodEvening: "Good evening",
     nino: "Nino",

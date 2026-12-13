@@ -17,7 +17,7 @@ export function OfflineScreen() {
       <View style={styles.header}>
         <Pressable
           style={styles.link}
-          onPress={() => router.push("/home")}
+          onPress={() => router.dismissTo("/home")}
           accessibilityRole="link"
           accessibilityLabel="Back"
         >
@@ -68,7 +68,7 @@ export function OfflineScreen() {
         </Pressable>
         <Pressable
           style={styles.link2}
-          onPress={() => router.push("/road-signs-v3")}
+          onPress={() => router.push("/road-signs")}
           accessibilityRole="link"
         >
           <View style={styles.box12}>

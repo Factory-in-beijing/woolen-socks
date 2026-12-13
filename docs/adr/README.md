@@ -35,13 +35,14 @@ ADR **არ** იწერება ჩვეულებრივ ფუნქ
 
 ## არსებული ADR-ები
 
-| #                               | სათაური                    | შენიშვნა                            |
-| ------------------------------- | -------------------------- | ----------------------------------- |
-| [0001](0001-baseline-stack.md)  | Baseline stack and tooling | დაწერილია ინგლისურად (ენის წესამდე) |
-| [0002](0002-platform-kernel.md) | Platform kernel            | დაწერილია ინგლისურად (ენის წესამდე) |
-
 ახალი ADR-ების ტექსტი ქართულია (დოკუმენტაციის ენა); კოდის ნიმუშები, იდენტიფიკატორები და ფაილების სახელები — ინგლისური.
-| [0004](0004-phone-password-sign-in.md) | Sign-up, log-in and password reset | |
-| [0005](0005-theory-progress-and-content.md) | Theory progress, quick test and content | |
-| [0006](0006-app-sign-in-libraries.md) | Sign-in in the app: Firebase JS SDK | |
-| [0007](0007-failure-handling-and-launch-scale.md) | Failure handling and launch sizing | |
+
+| #                                                 | სათაური                                 | შენიშვნა                            |
+| ------------------------------------------------- | --------------------------------------- | ----------------------------------- |
+| [0001](0001-baseline-stack.md)                    | Baseline stack and tooling              | დაწერილია ინგლისურად (ენის წესამდე) |
+| [0002](0002-platform-kernel.md)                   | Platform kernel                         | დაწერილია ინგლისურად (ენის წესამდე) |
+| [0004](0004-phone-password-sign-in.md)            | Sign-up, log-in and password reset      |                                     |
+| [0005](0005-theory-progress-and-content.md)       | Theory progress, quick test and content |                                     |
+| [0006](0006-app-sign-in-libraries.md)             | Sign-in in the app: Firebase JS SDK     |                                     |
+| [0007](0007-failure-handling-and-launch-scale.md) | Failure handling and launch sizing      |                                     |
+| [0008](0008-repository-and-app-layout.md)         | რეპოს და აპის სტრუქტურა                 | წინადადება                          |

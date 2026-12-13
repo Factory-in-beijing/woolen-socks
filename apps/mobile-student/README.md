@@ -10,14 +10,23 @@ pnpm --filter @drivenet/mobile-student export:web   # web build (used for visual
 
 ## Layout
 
-| Path                                | What lives there                                                                  |
-| ----------------------------------- | --------------------------------------------------------------------------------- |
-| `app/`                              | Thin routes (expo-router). One file per screen, re-exporting its Screen component |
-| `src/features/<feature>/screens/`   | Screen components (layout)                                                        |
-| `src/features/<feature>/art/`       | SVG illustrations as strings (rendered with `react-native-svg`)                   |
-| `src/features/<feature>/strings.ts` | UI texts of the feature (English)                                                 |
-| `src/components/`                   | Shared UI building blocks (`ScreenFrame`, ...)                                    |
-| `src/theme/`                        | Fonts and design tokens                                                           |
+| Path                                                                   | What lives there                                                                                           |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `app/(<feature>)/`                                                     | Routes (expo-router), one thin file each. The bracketed folder is not part of the address                  |
+| `src/features/<feature>/`                                              | `screens/` · `components/` · `hooks/` (view models) · `domain/` (pure rules) · `art/` (SVG) · `strings.ts` |
+| `src/components/`                                                      | Building blocks shared by features                                                                         |
+| `src/navigation/`                                                      | Addresses and navigation helpers; the test that every link has a screen                                    |
+| `src/services/`                                                        | API client, sign-in, device services                                                                       |
+| `src/state/`, `src/hooks/`, `src/lib/`, `src/theme/`, `src/providers/` | Shared state, hooks, pure helpers, fonts, app-wide providers                                               |
+| `src/data/`                                                            | Sample content, until the API is attached                                                                  |
+
+A feature never imports another feature, and shared code never imports a feature (`pnpm architecture`).
+See [ADR-0008](../../docs/adr/0008-repository-and-app-layout.md).
+
+### Moving between screens
+
+- `router.push` to go forward; `router.dismissTo` for back, close and tab links, so a screen is reused, not stacked.
+- `router.replace` for a step that must not be returned to; `startOver` after log-in, log-out and account deletion.
 
 ## Performance
 
@@ -30,6 +39,9 @@ What is in place (principle 24: measured, not guessed):
 | Native splash screen held until fonts are ready                | `app/_layout.tsx`                         | No blank first frame                                                                             |
 | `freezeOnBlur` on the stack                                    | `app/_layout.tsx`                         | Screens under the top one stop re-rendering                                                      |
 | Virtualised sign grid (`FlatList`, 6 cards first, window of 5) | `SignGroupScreen`                         | A 48-sign group parses only the SVGs near the viewport                                           |
+| Virtualised ticket list (`FlatList`)                           | `TicketsScreen`                           | Opening it builds 681 elements instead of 1,205                                                  |
+| Back and tab links return to the existing screen               | `router.dismissTo`                        | The screen stack stays flat: 137 elements after 8 round trips, not 12,625                        |
+| Only the font weights the screens use                          | `theme/fonts.ts`                          | 6 font files shipped instead of 21                                                               |
 
 Measured on the web build with the CPU throttled 4x (median of 5 loads, time until the screen is visible), before → after:
 sign group 1 1396 → 1128 ms, sign group 7 1430 → 1187 ms, tickets 1789 → 1224 ms, quick test 1263 → 1218 ms, home 1345 → 1244 ms.

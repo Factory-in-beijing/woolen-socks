@@ -339,7 +339,7 @@ export function MyCoursePreviewScreen({ audience }: { audience: CourseAudience }
               </View>
               <Pressable
                 style={styles.link5}
-                onPress={() => router.push("/sign-in")}
+                onPress={() => router.push("/sign-up")}
                 accessibilityRole="link"
               >
                 <Text style={styles.text13}>{s.continueWithPhone}</Text>

@@ -54,7 +54,7 @@ export function PaySuccessScreen() {
       <View style={styles.box8}>
         <Pressable
           style={styles.link}
-          onPress={() => router.push("/notif-allow-pay")}
+          onPress={() => router.replace("/allow-notifications-after-purchase")}
           accessibilityRole="link"
         >
           <Text style={styles.label2}>{s.startTheCourse}</Text>
@@ -64,7 +64,7 @@ export function PaySuccessScreen() {
         </Pressable>
         <Pressable
           style={styles.link2}
-          onPress={() => router.push("/home-signed-in")}
+          onPress={() => router.dismissTo("/home-purchased")}
           accessibilityRole="link"
         >
           <Text style={styles.label3}>{s.backToHome}</Text>

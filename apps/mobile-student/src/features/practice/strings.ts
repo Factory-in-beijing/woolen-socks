@@ -61,7 +61,7 @@ export const strings = {
     theExamAllows5: ". The exam allows 5, so this attempt ends here and counts as failed.",
     seeResult: "See result",
   },
-  roadSignsV3: {
+  roadSigns: {
     roadSigns: "Road signs",
     signsLearned: "Signs learned",
     n96: "96",

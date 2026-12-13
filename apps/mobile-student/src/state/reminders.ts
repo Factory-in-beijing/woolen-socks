@@ -20,5 +20,4 @@ const reminders = createSharedValue<ReminderSettings>({
 });
 
 export const setReminders = reminders.set;
-export const getReminders = reminders.get;
 export const useReminders = reminders.use;

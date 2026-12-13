@@ -31,7 +31,7 @@ export function BottomTabBar({ active, state, fade = false }: BottomTabBarProps)
             <Pressable
               key={key}
               style={styles.pill}
-              onPress={() => router.push(routes[key])}
+              onPress={() => router.dismissTo(routes[key])}
               accessibilityRole="link"
             >
               <SvgXml xml={tabIcons[key].active} width={20} height={20} />
@@ -41,7 +41,7 @@ export function BottomTabBar({ active, state, fade = false }: BottomTabBarProps)
             <Pressable
               key={key}
               style={styles.tab}
-              onPress={() => router.push(routes[key])}
+              onPress={() => router.dismissTo(routes[key])}
               accessibilityRole="link"
               accessibilityLabel={label}
             >

@@ -15,7 +15,7 @@ export function PayFailedScreen() {
       <View style={styles.header}>
         <Pressable
           style={styles.link}
-          onPress={() => router.push("/get-course")}
+          onPress={() => router.dismissTo("/get-course")}
           accessibilityRole="link"
           accessibilityLabel="Close"
         >
@@ -61,7 +61,7 @@ export function PayFailedScreen() {
       <View style={styles.box9}>
         <Pressable
           style={styles.link2}
-          onPress={() => router.push("/pay-card")}
+          onPress={() => router.dismissTo("/pay-card")}
           accessibilityRole="link"
         >
           <Text style={styles.label}>{s.tryAgain}</Text>
@@ -72,7 +72,7 @@ export function PayFailedScreen() {
         <View style={styles.box11}>
           <Pressable
             style={styles.link3}
-            onPress={() => router.push("/get-course")}
+            onPress={() => router.dismissTo("/get-course")}
             accessibilityRole="link"
           >
             <Text style={styles.label2}>{s.otherPayment}</Text>
