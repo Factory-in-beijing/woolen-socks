@@ -12,14 +12,14 @@ Status: proposed, 2026-12-13.
 - **The app treats a plain-text 429 or 5xx** (Cloud Run's own answers) as worth retrying.
 - **Alerts** on failed or stuck jobs, 5xx answers and slow responses. Thresholds are Terraform variables.
 
-## Sizing for about 100,000 concurrent users
+## Sizing: 100,000 active users, 5,000–10,000 at once
 
-The owner's figure; the source documents assume 10,000–20,000 at peak (`docs/open-questions.md`). **Nothing here is
-proven until a load test runs against staging.** To check there:
+The owner's figures (2026-12-13), matching the peak in the v6 architecture document: roughly 1,000–2,000 requests a
+second if each active student sends one every 5–10 seconds. **Nothing here is proven until a load test runs against
+staging.** To check there:
 
-- Cloud Run instances needed (ceiling raised to 100), and concurrency per instance.
-- The progress document: rewritten in full on every answer (about 180 KB with 1,800 tickets). The first candidate to
-  change if CPU or cost is too high.
-- Firestore ramp-up: traffic to a new collection has to grow gradually, so launch in steps.
-- Writes per answer: each request also writes its idempotency record twice.
+- Cloud Run instances needed (ceiling 40), and concurrency per instance.
+- The progress document, rewritten in full on every answer (about 180 KB with 1,800 tickets): acceptable on paper at
+  this size; measure its CPU and cost.
+- Firestore ramp-up: traffic to a new collection has to grow gradually.
 - Cost per active student.

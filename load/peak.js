@@ -4,9 +4,7 @@
 import http from "k6/http";
 import { check, sleep } from "k6";
 
-// The owner stated about 100 000 concurrent users (2026-12-13; docs/open-questions.md): run with PEAK_VUS=100000 from
-// several load generators before launch. The architecture document (v6) targets 10 000 concurrent users; the Visual Guide sizes for 100 000 users
-// (~20 000 at peak). Which one is the launch target is OPEN — set it per run: PEAK_VUS=20000 k6 run load/peak.js
+// The launch target is 5 000–10 000 concurrent users (owner, 2026-12-13; docs/open-questions.md): the default below.
 const PEAK_VUS = Number(__ENV.PEAK_VUS || 10000);
 
 export const options = {
