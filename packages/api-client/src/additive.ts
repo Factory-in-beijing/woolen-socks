@@ -5,7 +5,8 @@
  */
 type Param = { name?: string; in?: string; required?: boolean; $ref?: string };
 type Schema = {
-  type?: string;
+  /** A list in OpenAPI 3.1 when a value may also be null. */
+  type?: string | string[];
   enum?: unknown[];
   required?: string[];
   properties?: Record<string, Schema>;
@@ -81,9 +82,11 @@ export function findBreakingChanges(before: OpenApiDoc, after: OpenApiDoc): stri
   return problems;
 }
 
+const typeName = (type: Schema["type"]): string => [type ?? []].flat().sort().join(" | ");
+
 function compareSchema(where: string, a: Schema, b: Schema, problems: string[]): void {
-  if (a.type !== undefined && b.type !== a.type) {
-    problems.push(`changed type of ${where}: ${a.type} → ${String(b.type)}`);
+  if (a.type !== undefined && typeName(a.type) !== typeName(b.type)) {
+    problems.push(`changed type of ${where}: ${typeName(a.type)} → ${typeName(b.type)}`);
     return;
   }
   for (const value of a.enum ?? []) {

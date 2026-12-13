@@ -6,7 +6,7 @@ import { SvgXml } from "react-native-svg";
 import { font } from "@/theme/fonts";
 import { ScreenFrame } from "@/components/ScreenFrame";
 import * as art from "../art/signGroup.art";
-import { signQuizRoute } from "../routes";
+import { signQuizRoute } from "@/navigation/signRoutes";
 import { strings } from "../strings";
 
 const s = strings.signGroup;
@@ -25,7 +25,7 @@ export function SignGroupScreen({ groupId }: { groupId: number }) {
     <ScreenFrame background="#F6F7FD">
       <Pressable
         style={styles.link}
-        onPress={() => router.push("/road-signs-v3")}
+        onPress={() => router.dismissTo("/road-signs")}
         accessibilityRole="link"
         accessibilityLabel="Back to sign groups"
       >

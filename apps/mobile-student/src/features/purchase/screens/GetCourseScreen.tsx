@@ -19,7 +19,7 @@ export function GetCourseScreen() {
       <View style={styles.header}>
         <Pressable
           style={styles.link}
-          onPress={() => router.push("/home")}
+          onPress={() => router.dismissTo("/home")}
           accessibilityRole="link"
           accessibilityLabel="Back to Home"
         >
@@ -117,7 +117,7 @@ export function GetCourseScreen() {
               <View style={styles.section2}>
                 <Pressable
                   style={styles.link2}
-                  onPress={() => router.push("/pay-success")}
+                  onPress={() => router.replace("/pay-success")}
                   accessibilityRole="link"
                   accessibilityLabel="Buy with Apple Pay"
                 >
@@ -125,7 +125,7 @@ export function GetCourseScreen() {
                 </Pressable>
                 <Pressable
                   style={styles.link2}
-                  onPress={() => router.push("/pay-success")}
+                  onPress={() => router.replace("/pay-success")}
                   accessibilityRole="link"
                   accessibilityLabel="Buy with Google Pay"
                 >

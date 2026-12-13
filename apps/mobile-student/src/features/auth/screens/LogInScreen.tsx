@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
+import { startOver } from "@/navigation/startOver";
 import { usePasswordField } from "@/hooks/usePasswordField";
 import { PasswordField } from "@/components/PasswordField";
 import { SvgXml } from "react-native-svg";
@@ -23,16 +24,16 @@ export function LogInScreen() {
   const [digits, setDigits] = useState("");
   const logIn = useSubmit(async (input: { digits: string; password: string }) => {
     await signIn(toE164(input.digits), input.password);
-    router.replace("/home-signed-in");
+    startOver(router, "/home-purchased");
   });
-  const valid = isCompletePhone(digits) && pw.value.length > 0 && !logIn.pending;
+  const valid = isCompletePhone(digits) && pw.value.length > 0;
   return (
     <ScreenFrame background="#0E1C91">
       <SvgXml xml={art.art1} width={390} height={312} style={styles.artBox} />
       <View style={styles.header}>
         <Pressable
           style={styles.link}
-          onPress={() => router.push("/main")}
+          onPress={() => router.dismissTo("/welcome")}
           accessibilityRole="link"
           accessibilityLabel="Back to Welcome"
         >
@@ -68,23 +69,16 @@ export function LogInScreen() {
       <View style={styles.box8}>
         <Text style={styles.text8}>
           {s.noAccountYet}{" "}
-          <Text style={styles.text7} onPress={() => router.push("/sign-in")}>
+          <Text style={styles.text7} onPress={() => router.dismissTo("/sign-up")}>
             {s.createOne}
           </Text>
         </Text>
-        {valid ? (
-          <>
-            <CtaButton
-              label={s.logIn}
-              onPress={() => void logIn.submit({ digits, password: pw.value })}
-            />
-          </>
-        ) : null}
-        {!valid ? (
-          <>
-            <CtaButton label={s.logIn} disabled />
-          </>
-        ) : null}
+        <CtaButton
+          label={s.logIn}
+          disabled={!valid}
+          loading={logIn.pending}
+          onPress={() => void logIn.submit({ digits, password: pw.value })}
+        />
       </View>
     </ScreenFrame>
   );

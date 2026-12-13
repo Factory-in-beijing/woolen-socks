@@ -11,7 +11,7 @@ export type TabKey = "home" | "course" | "account";
 
 /** The screen behind each bottom tab, per account state. */
 export const TAB_ROUTES: Record<AccountState, Record<TabKey, string>> = {
-  guest: { home: "/home", course: "/my-course-locked", account: "/sign-in" },
+  guest: { home: "/home", course: "/my-course-locked", account: "/sign-up" },
   member: { home: "/home-member", course: "/my-course-member", account: "/account" },
-  purchased: { home: "/home-signed-in", course: "/my-course", account: "/account" },
+  purchased: { home: "/home-purchased", course: "/my-course", account: "/account" },
 };

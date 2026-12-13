@@ -107,7 +107,7 @@ export const strings = {
     dontAllow: "Don’t Allow",
     allow: "Allow",
   },
-  notifications2: {
+  reminders: {
     reminders: "Reminders",
     dailyReminder: "Daily reminder",
     now: "now",

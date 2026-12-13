@@ -1,3 +1,4 @@
+import { signGroupRoute } from "@/navigation/signRoutes";
 import { useState } from "react";
 import type { ReviewItem, ReviewSample } from "@/data/practice/sampleReview";
 import { sampleMistakes, sampleSaved } from "@/data/practice/sampleReview";
@@ -49,7 +50,7 @@ export function useReviewListViewModel(mode: ReviewMode) {
     tag: x.type === "t" ? "TICKET" : "SIGN",
     tagBg: x.type === "t" ? "#EEF1FF" : "#FFF3D6",
     tagFg: x.type === "t" ? "#0E1C91" : "#8A5A00",
-    route: x.type === "t" ? "/ticket" : "/sign-group",
+    route: x.type === "t" ? "/ticket" : signGroupRoute(1),
     lineColor: i === shown.length - 1 ? "transparent" : "#EEF0F8",
   }));
 

@@ -31,7 +31,7 @@ export function HomeMemberScreen() {
         </Pressable>
         <Pressable
           style={styles.link2}
-          onPress={() => router.push("/notif-allow")}
+          onPress={() => router.push("/allow-notifications")}
           accessibilityRole="link"
           accessibilityLabel="Reminders"
         >
@@ -97,7 +97,7 @@ export function HomeMemberScreen() {
       <BottomTabBar active="home" state="member" />
       <Pressable
         style={styles.link7}
-        onPress={() => router.push("/road-signs-v3")}
+        onPress={() => router.push("/road-signs")}
         accessibilityRole="link"
       >
         <SvgXml xml={art.art10} width={171} height={124} style={styles.artBox} />

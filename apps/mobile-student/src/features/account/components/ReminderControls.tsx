@@ -127,7 +127,7 @@ type TopicCard = {
   tap: () => void;
 };
 
-const copy = strings.notifications2;
+const copy = strings.reminders;
 const TOPIC_TEXT = {
   lesson: { title: copy.nextLesson, sub: copy.keepGoing },
   tickets: { title: copy.tickets, sub: copy.practiseAFew },

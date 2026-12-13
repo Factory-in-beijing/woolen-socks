@@ -6,7 +6,7 @@ import { sendCode } from "./requests";
 import { useSubmit } from "./useSubmit";
 
 /** Step 1 of sign-up and reset: text a code and move to the code screen. */
-export function useStartFlow(purpose: CodePurpose, next: "/sign-in-code" | "/reset-code") {
+export function useStartFlow(purpose: CodePurpose, next: "/sign-up-code" | "/reset-code") {
   const router = useRouter();
   return useSubmit(async (digits: string, key) => {
     const phone = toE164(digits);

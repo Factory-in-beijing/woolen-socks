@@ -35,7 +35,7 @@ export const strings = {
     createOne: "Create one",
     logIn: "Log in",
   },
-  main: {
+  welcome: {
     getStarted: "Get started",
     alreadyHaveAccount: "I already have an account",
     lead: "Your road to a ",
@@ -49,7 +49,7 @@ export const strings = {
     youWillBeLogged: "You will be logged in on this phone.",
     saveAndLogIn: "Save and log in",
   },
-  signIn: {
+  signUpPhone: {
     createYour: "Create your",
     account: "account",
     wellTextYouA: "We'll text you a code to confirm your number.",
@@ -84,7 +84,7 @@ export const strings = {
     n042: "0:42",
     verify: "Verify",
   },
-  signInProfile: {
+  signUpProfile: {
     almostDone: "Almost done",
     yourNameAndThe: "Add your name and email to finish.",
     yourFirstAndLast: "Your first and last name",
@@ -102,7 +102,7 @@ export const strings = {
     keepItToYourself: "Keep it to yourself. DriveNet will never ask for it.",
     continue: "Continue",
   },
-  splash2: {
+  intro: {
     learnItPassIt: "Learn it. Pass it.",
     drive: "Drive.",
   },

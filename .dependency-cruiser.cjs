@@ -134,10 +134,44 @@ module.exports = {
       to: { path: "^apps/api/" },
     },
     {
+      name: "apps-do-not-import-each-other",
+      comment: "Apps share code through packages/, so changing one app cannot break another.",
+      severity: "error",
+      from: { path: "^apps/([^/]+)/" },
+      to: { path: "^apps/", pathNot: "^apps/$1/" },
+    },
+    {
       name: "packages-do-not-import-apps",
       severity: "error",
       from: { path: "^packages/" },
       to: { path: "^apps/" },
+    },
+    {
+      name: "mobile-features-are-independent",
+      comment:
+        "A feature can change or go without touching its neighbours; shared code moves out of features/.",
+      severity: "error",
+      from: { path: "^apps/mobile-student/src/features/([^/]+)/" },
+      to: {
+        path: "^apps/mobile-student/src/features/",
+        pathNot: "^apps/mobile-student/src/features/$1/",
+      },
+    },
+    {
+      name: "mobile-shared-not-to-features",
+      comment: "data/ is left out: its sample content is typed by the feature that shows it.",
+      severity: "error",
+      from: {
+        path: "^apps/mobile-student/src/(components|lib|theme|state|services|hooks|navigation|providers)/",
+      },
+      to: { path: "^apps/mobile-student/src/features/" },
+    },
+    {
+      name: "mobile-domain-is-pure",
+      comment: "Rules of a feature run without a screen (principle 20).",
+      severity: "error",
+      from: { path: "^apps/mobile-student/src/features/[^/]+/domain/", pathNot: "\\.test\\.ts$" },
+      to: { path: "node_modules/(react|react-native|expo[^/]*)/" },
     },
     {
       name: "mobile-features-not-import-app-routes",

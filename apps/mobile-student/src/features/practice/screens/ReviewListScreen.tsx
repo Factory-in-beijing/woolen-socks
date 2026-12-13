@@ -61,7 +61,7 @@ export function ReviewListScreen({ mode }: { mode: ReviewMode }) {
       <View style={styles.header}>
         <Pressable
           style={styles.link}
-          onPress={() => router.push("/tickets")}
+          onPress={() => router.dismissTo("/tickets")}
           accessibilityRole="link"
           accessibilityLabel="Back"
         >

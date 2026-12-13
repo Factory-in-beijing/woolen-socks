@@ -18,7 +18,7 @@ export function HelpScreen() {
       <View style={styles.header}>
         <Pressable
           style={styles.link}
-          onPress={() => router.push("/account")}
+          onPress={() => router.dismissTo("/account")}
           accessibilityRole="link"
           accessibilityLabel="Back to Account"
         >

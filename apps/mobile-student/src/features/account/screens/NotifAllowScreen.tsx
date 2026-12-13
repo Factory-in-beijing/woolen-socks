@@ -65,7 +65,7 @@ export function NotifAllowScreen({ continueTo }: NotifAllowScreenProps) {
       </View>
       <Pressable
         style={styles.link}
-        onPress={() => router.push(continueTo)}
+        onPress={() => router.replace(continueTo)}
         accessibilityRole="link"
         accessibilityLabel="Close"
       >
@@ -115,7 +115,7 @@ export function NotifAllowScreen({ continueTo }: NotifAllowScreenProps) {
         </Pressable>
         <Pressable
           style={styles.link2}
-          onPress={() => router.push(continueTo)}
+          onPress={() => router.replace(continueTo)}
           accessibilityRole="link"
         >
           <Text style={styles.label4}>{s.notNow}</Text>
@@ -132,14 +132,14 @@ export function NotifAllowScreen({ continueTo }: NotifAllowScreenProps) {
               <View style={styles.box19}>
                 <Pressable
                   style={styles.link3}
-                  onPress={() => router.push(continueTo)}
+                  onPress={() => router.replace(continueTo)}
                   accessibilityRole="link"
                 >
                   <Text style={styles.label5}>{s.dontAllow}</Text>
                 </Pressable>
                 <Pressable
                   style={styles.link4}
-                  onPress={() => router.push("/notifications2")}
+                  onPress={() => router.replace("/reminders")}
                   accessibilityRole="link"
                 >
                   <Text style={styles.label6}>{s.allow}</Text>

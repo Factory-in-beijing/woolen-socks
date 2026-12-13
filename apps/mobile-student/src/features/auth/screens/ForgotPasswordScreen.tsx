@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { useState } from "react";
 import { useRouter } from "expo-router";
 import { SvgXml } from "react-native-svg";
@@ -22,7 +22,7 @@ export function ForgotPasswordScreen() {
   return (
     <ScreenFrame background="#0E1C91">
       <SvgXml xml={art.art1} width={390} height={312} style={styles.artBox} />
-      <StepHeader step={1} total={3} onBack={() => router.push("/log-in")} />
+      <StepHeader step={1} total={3} onBack={() => router.dismissTo("/log-in")} />
       <View style={styles.section}>
         <View style={styles.box4}>
           <Text style={styles.title}>
@@ -41,19 +41,23 @@ export function ForgotPasswordScreen() {
       <View style={styles.box9}>
         <Text style={styles.text6}>
           {s.rememberedIt}{" "}
-          <Text style={styles.text5} onPress={() => router.push("/log-in")}>
+          <Text style={styles.text5} onPress={() => router.dismissTo("/log-in")}>
             {s.logIn}
           </Text>
         </Text>
         <Pressable
-          style={[styles.link2, !ready && styles.linkDisabled]}
+          style={[styles.link2, !ready && !start.pending && styles.linkDisabled]}
           onPress={() => void start.submit(digits)}
           disabled={!ready}
           accessibilityRole="button"
         >
           <Text style={styles.label3}>{s.sendCode}</Text>
           <View style={styles.box10}>
-            <SvgXml xml={art.art3} width={18} height={18} />
+            {start.pending ? (
+              <ActivityIndicator size="small" color="#FFB200" />
+            ) : (
+              <SvgXml xml={art.art3} width={18} height={18} />
+            )}
           </View>
         </Pressable>
       </View>

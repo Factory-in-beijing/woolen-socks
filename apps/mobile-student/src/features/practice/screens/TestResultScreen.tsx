@@ -17,7 +17,7 @@ export function TestResultScreen({ outcome = "passed" }: { outcome?: TestOutcome
     <ScreenFrame background="#F6F7FD">
       <Pressable
         style={styles.link}
-        onPress={() => router.push("/quick-test")}
+        onPress={() => router.dismissTo("/quick-test")}
         accessibilityRole="link"
         accessibilityLabel="Close"
       >
@@ -103,7 +103,7 @@ export function TestResultScreen({ outcome = "passed" }: { outcome?: TestOutcome
       <View style={styles.box15} />
       <Pressable
         style={styles.link3}
-        onPress={() => router.push("/quick-test")}
+        onPress={() => router.dismissTo("/quick-test")}
         accessibilityRole="link"
         accessibilityLabel="Back to Quick test"
       >
@@ -111,7 +111,7 @@ export function TestResultScreen({ outcome = "passed" }: { outcome?: TestOutcome
       </Pressable>
       <Pressable
         style={styles.link4}
-        onPress={() => router.push("/quick-test-run")}
+        onPress={() => router.replace("/quick-test-run")}
         accessibilityRole="link"
       >
         <Text style={styles.label6}>{vm.againLabel}</Text>

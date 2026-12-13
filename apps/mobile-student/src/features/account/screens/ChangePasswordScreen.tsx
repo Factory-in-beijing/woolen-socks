@@ -25,7 +25,7 @@ export function ChangePasswordScreen() {
       <View style={styles.header}>
         <Pressable
           style={styles.link}
-          onPress={() => router.push("/edit-profile")}
+          onPress={() => router.dismissTo("/edit-profile")}
           accessibilityRole="link"
           accessibilityLabel="Back to Edit profile"
         >
@@ -61,7 +61,7 @@ export function ChangePasswordScreen() {
       <View style={styles.box14}>
         {valid ? (
           <>
-            <CtaButton label={s.updatePassword} onPress={() => router.push("/edit-profile")} />
+            <CtaButton label={s.updatePassword} onPress={() => router.dismissTo("/edit-profile")} />
           </>
         ) : null}
         {!valid ? (

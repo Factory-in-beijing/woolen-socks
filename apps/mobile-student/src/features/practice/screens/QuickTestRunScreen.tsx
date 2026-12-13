@@ -159,7 +159,7 @@ export function QuickTestRunScreen() {
       </Pressable>
       <Pressable
         style={[styles.link, { display: vm.finishShow }]}
-        onPress={() => router.push("/test-result")}
+        onPress={() => router.replace("/test-result")}
         accessibilityRole="link"
       >
         <Text style={styles.label4}>{s.finishTest}</Text>
@@ -191,7 +191,7 @@ export function QuickTestRunScreen() {
             </Pressable>
             <Pressable
               style={styles.link2}
-              onPress={() => router.push("/quick-test")}
+              onPress={() => router.dismissTo("/quick-test")}
               accessibilityRole="link"
             >
               <Text style={styles.label6}>{s.leaveTest}</Text>
@@ -214,7 +214,7 @@ export function QuickTestRunScreen() {
               {s.thatWasYour} <Text style={styles.text15}>{`${vm.overLimitOrdinal} mistake`}</Text>
               {s.theExamAllows5.replace("{max}", vm.maxMist)}
             </Text>
-            <CtaButton label={s.seeResult} onPress={() => router.push("/test-result-failed")} />
+            <CtaButton label={s.seeResult} onPress={() => router.replace("/test-result-failed")} />
           </View>
         </>
       ) : null}

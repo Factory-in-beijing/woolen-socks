@@ -125,7 +125,7 @@ export function MyCourseExpiredScreen() {
               </Pressable>
               <Pressable
                 style={styles.link4}
-                onPress={() => router.push("/road-signs-v3")}
+                onPress={() => router.push("/road-signs")}
                 accessibilityRole="link"
                 accessibilityLabel="Road signs, free, all groups with quizzes"
               >

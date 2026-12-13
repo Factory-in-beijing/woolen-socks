@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { font } from "@/theme/fonts";
 
@@ -11,21 +11,28 @@ type CtaButtonProps = {
   onPress?: () => void;
   /** Greyed-out, not pressable (e.g. a form that is not valid yet). */
   disabled?: boolean;
+  /** The action is running: a spinner replaces the arrow and further taps are ignored. */
+  loading?: boolean;
 };
 
 /** Primary yellow call-to-action: label on the left, arrow in a dark circle on the right. */
-export function CtaButton({ label, onPress, disabled = false }: CtaButtonProps) {
+export function CtaButton({ label, onPress, disabled = false, loading = false }: CtaButtonProps) {
+  const greyed = disabled && !loading;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
+      accessibilityState={{ disabled: disabled || loading, busy: loading }}
+      disabled={disabled || loading}
       onPress={onPress}
-      style={[styles.button, disabled ? styles.buttonDisabled : styles.buttonEnabled]}
+      style={[styles.button, greyed ? styles.buttonDisabled : styles.buttonEnabled]}
     >
-      <Text style={[styles.label, disabled && styles.labelDisabled]}>{label}</Text>
-      <View style={[styles.circle, disabled && styles.circleDisabled]}>
-        <SvgXml xml={disabled ? ARROW_RIGHT_DISABLED : ARROW_RIGHT} width={18} height={18} />
+      <Text style={[styles.label, greyed && styles.labelDisabled]}>{label}</Text>
+      <View style={[styles.circle, greyed && styles.circleDisabled]}>
+        {loading ? (
+          <ActivityIndicator size="small" color="#FFB200" />
+        ) : (
+          <SvgXml xml={greyed ? ARROW_RIGHT_DISABLED : ARROW_RIGHT} width={18} height={18} />
+        )}
       </View>
     </Pressable>
   );

@@ -15,7 +15,7 @@ export function LessonCompleteScreen() {
       <View style={styles.header}>
         <Pressable
           style={styles.link}
-          onPress={() => router.push("/my-course")}
+          onPress={() => router.dismissTo("/my-course")}
           accessibilityRole="link"
           accessibilityLabel="Close and go to My course"
         >
@@ -85,7 +85,7 @@ export function LessonCompleteScreen() {
         </Pressable>
         <Pressable
           style={styles.link4}
-          onPress={() => router.push("/my-course")}
+          onPress={() => router.dismissTo("/my-course")}
           accessibilityRole="link"
         >
           <Text style={styles.label2}>{s.backToMyCourse}</Text>

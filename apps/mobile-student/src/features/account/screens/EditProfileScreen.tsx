@@ -1,5 +1,6 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
+import { startOver } from "@/navigation/startOver";
 import { useEditProfileViewModel } from "../hooks/useEditProfileViewModel";
 import { SvgXml } from "react-native-svg";
 import { font } from "@/theme/fonts";
@@ -18,7 +19,7 @@ export function EditProfileScreen() {
       <View style={styles.header}>
         <Pressable
           style={styles.link}
-          onPress={() => router.push("/account")}
+          onPress={() => router.dismissTo("/account")}
           accessibilityRole="link"
           accessibilityLabel="Back to Account"
         >
@@ -63,7 +64,7 @@ export function EditProfileScreen() {
                   <SvgXml xml={art.art4} width={10} height={10} />
                   <Text style={styles.label3}>{s.verified}</Text>
                 </View>
-                <Text style={styles.text5} onPress={() => router.push("/sign-in")}>
+                <Text style={styles.text5} onPress={() => router.push("/sign-up")}>
                   {s.change}
                 </Text>
               </View>
@@ -113,7 +114,7 @@ export function EditProfileScreen() {
       <View style={styles.box17} />
       <Pressable
         style={styles.link2}
-        onPress={() => router.push("/account")}
+        onPress={() => router.dismissTo("/account")}
         accessibilityRole="link"
       >
         <Text style={styles.label8}>{s.saveChanges}</Text>
@@ -140,7 +141,7 @@ export function EditProfileScreen() {
           <View style={styles.box23}>
             <Pressable
               style={styles.link3}
-              onPress={() => router.push("/main")}
+              onPress={() => startOver(router, "/welcome")}
               accessibilityRole="link"
             >
               <Text style={styles.label9}>{s.deleteAccount}</Text>

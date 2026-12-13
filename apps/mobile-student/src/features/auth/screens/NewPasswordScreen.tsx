@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Redirect, useRouter } from "expo-router";
+import { startOver } from "@/navigation/startOver";
 import { usePasswordField } from "@/hooks/usePasswordField";
 import { PasswordField } from "@/components/PasswordField";
 import { PasswordStrength } from "@/components/PasswordStrength";
@@ -33,15 +34,15 @@ export function NewPasswordScreen() {
     }
     await signIn(flow.phone, password);
     authFlow.set(null);
-    router.replace("/home-signed-in");
+    startOver(router, "/home-purchased");
   });
-  const valid = isPasswordAcceptable(pw.value) && !save.pending;
+  const valid = isPasswordAcceptable(pw.value);
 
   if (!verified) return <Redirect href="/forgot-password" />;
   return (
     <ScreenFrame background="#0E1C91">
       <SvgXml xml={art.art1} width={390} height={312} style={styles.artBox} />
-      <StepHeader step={3} total={3} onBack={() => router.push("/reset-code")} />
+      <StepHeader step={3} total={3} onBack={() => router.dismissTo("/reset-code")} />
       <View style={styles.section}>
         <View style={styles.box4}>
           <Text style={styles.title}>
@@ -60,16 +61,12 @@ export function NewPasswordScreen() {
       </View>
       <View style={styles.box15}>
         <Text style={styles.text6}>{s.youWillBeLogged}</Text>
-        {valid ? (
-          <>
-            <CtaButton label={s.saveAndLogIn} onPress={() => void save.submit(pw.value)} />
-          </>
-        ) : null}
-        {!valid ? (
-          <>
-            <CtaButton label={s.saveAndLogIn} disabled />
-          </>
-        ) : null}
+        <CtaButton
+          label={s.saveAndLogIn}
+          disabled={!valid}
+          loading={save.pending}
+          onPress={() => void save.submit(pw.value)}
+        />
       </View>
     </ScreenFrame>
   );

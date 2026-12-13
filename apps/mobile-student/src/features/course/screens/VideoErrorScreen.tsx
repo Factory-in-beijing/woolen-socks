@@ -19,7 +19,7 @@ export function VideoErrorScreen() {
       <View style={styles.header}>
         <Pressable
           style={styles.link}
-          onPress={() => router.push("/my-course")}
+          onPress={() => router.dismissTo("/my-course")}
           accessibilityRole="link"
           accessibilityLabel="Back to My course"
         >
@@ -106,7 +106,7 @@ export function VideoErrorScreen() {
                 <Fragment key={index}>
                   <Pressable
                     style={styles.link4}
-                    onPress={() => router.push("/lesson-player")}
+                    onPress={() => router.dismissTo("/lesson-player")}
                     accessibilityRole="link"
                     accessibilityLabel={n.aria}
                   >

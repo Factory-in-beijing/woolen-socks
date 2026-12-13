@@ -18,7 +18,7 @@ export function ExamReadyScreen() {
       <View style={styles.header}>
         <Pressable
           style={styles.link}
-          onPress={() => router.push("/home-signed-in")}
+          onPress={() => router.dismissTo("/home-purchased")}
           accessibilityRole="link"
           accessibilityLabel="Back to Home"
         >
@@ -116,7 +116,7 @@ export function ExamReadyScreen() {
               </Pressable>
               <Pressable
                 style={styles.link2}
-                onPress={() => router.push("/road-signs-v3")}
+                onPress={() => router.push("/road-signs")}
                 accessibilityRole="link"
               >
                 <View style={styles.box19}>

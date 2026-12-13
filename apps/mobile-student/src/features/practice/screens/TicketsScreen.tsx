@@ -1,7 +1,8 @@
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Fragment } from "react";
 import { useRouter } from "expo-router";
-import { useTicketsViewModel } from "../hooks/useTicketsViewModel";
+import { useTicketsViewModel, type ListRow } from "../hooks/useTicketsViewModel";
+import { toLines, type Line } from "../domain/ticketLines";
 import { SvgXml } from "react-native-svg";
 import { font } from "@/theme/fonts";
 import { ScreenFrame } from "@/components/ScreenFrame";
@@ -14,213 +15,213 @@ const s = strings.tickets;
 
 // Topic cards sit in two columns of the 350px list with an 8px gap; module headings span both.
 const TOPIC_CARD_WIDTH = (350 - 8) / 2;
+// A first screenful of lines, and how many screen heights of cards stay mounted around it.
+const LINES_ON_FIRST_PAINT = 4;
+const SCREENS_KEPT_MOUNTED = 5;
+
+function renderEntry(it: ListRow) {
+  if (it.kind === "module") {
+    return (
+      <View key={it.key} style={styles.box25}>
+        <View style={styles.box26}>
+          <Text style={styles.label7}>{it.n}</Text>
+        </View>
+        <View style={styles.box27}>
+          <Text style={styles.text9}>{it.name}</Text>
+          <View style={styles.box9}>
+            <Text style={styles.label8}>{it.count}</Text>
+          </View>
+        </View>
+      </View>
+    );
+  }
+  return (
+    <Pressable
+      key={it.key}
+      style={[styles.button5, { ...it.border, boxShadow: it.shadow }]}
+      onPress={it.toggle}
+      accessibilityRole="button"
+    >
+      <SvgXml
+        xml={art.ticketRowBackground(it.tint)}
+        width="100%"
+        height={112}
+        style={styles.artBox4}
+      />
+      <View style={[styles.box28, { backgroundColor: it.shade }]} />
+      <SvgXml xml={TOPIC_ICONS[it.topic - 1] ?? ""} width={70} height={70} style={styles.artBox5} />
+      <View style={[styles.box29, { ...it.checkBorder, backgroundColor: it.checkBg }]}>
+        <SvgXml xml={art.art15} width={14} height={14} style={{ opacity: it.checkOpacity }} />
+      </View>
+      <View style={styles.box30}>
+        <Text style={[styles.label9, { color: it.numFg }]}>{it.num}</Text>
+      </View>
+      <View style={styles.box31}>
+        <Text style={styles.label10}>{it.title}</Text>
+      </View>
+      <View style={styles.box32}>
+        <View style={styles.box33}>
+          <Text style={styles.text10}>{it.meta}</Text>
+          <Text style={[styles.text11, { color: it.pctFg }]}>{it.pctShort}</Text>
+        </View>
+        <View style={styles.box34}>
+          <View style={[styles.box35, { width: it.barW, backgroundColor: it.bar }]} />
+        </View>
+      </View>
+    </Pressable>
+  );
+}
+
+const renderLine = ({ item }: { item: Line<ListRow> }) => (
+  <View style={styles.line}>{item.entries.map(renderEntry)}</View>
+);
 
 export function TicketsScreen() {
   const router = useRouter();
   const vm = useTicketsViewModel();
   return (
     <ScreenFrame background="#F6F7FD">
-      <ScrollView style={styles.box} showsVerticalScrollIndicator={false}>
-        <View style={styles.box2}>
-          <Pressable
-            style={styles.link}
-            onPress={() => router.push("/home-signed-in")}
-            accessibilityRole="link"
-            accessibilityLabel="Back"
-          >
-            <SvgXml xml={art.art2} width={20} height={20} />
-          </Pressable>
-          <View style={styles.box3}>
-            <Text style={styles.label}>{s.tickets}</Text>
-          </View>
-          <Pressable
-            style={styles.button}
-            onPress={vm.toggleMenu}
-            accessibilityRole="button"
-            accessibilityLabel="Licence category"
-          >
-            <View style={styles.box4}>
-              <SvgXml xml={CATEGORY_ICONS[vm.cur.code] ?? ""} width={30} height={19} />
+      <FlatList
+        style={styles.box}
+        contentContainerStyle={styles.box2}
+        data={toLines(vm.items)}
+        keyExtractor={(line) => line.key}
+        renderItem={renderLine}
+        // Only the cards near the screen are built: each one draws three pictures.
+        initialNumToRender={LINES_ON_FIRST_PAINT}
+        windowSize={SCREENS_KEPT_MOUNTED}
+        showsVerticalScrollIndicator={false}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <Pressable
+              style={styles.link}
+              onPress={() => router.dismissTo("/home-purchased")}
+              accessibilityRole="link"
+              accessibilityLabel="Back"
+            >
+              <SvgXml xml={art.art2} width={20} height={20} />
+            </Pressable>
+            <View style={styles.box3}>
+              <Text style={styles.label}>{s.tickets}</Text>
             </View>
-            <Text style={styles.label2}>{vm.cur.code}</Text>
-            <SvgXml xml={art.art4} width={14} height={14} />
-          </Pressable>
-          <SvgXml
-            xml={art.orderHeroArt(vm.roadOp)}
-            width={350}
-            height={192}
-            style={styles.artBox2}
-          />
-          <View style={styles.box5}>
-            <View style={styles.box6} />
-            <Text style={styles.label3}>{vm.cur.name}</Text>
-          </View>
-          <View style={styles.box7}>
-            <Text style={styles.text}>{vm.curTotal}</Text>
-            <Text style={styles.text2}>{s.tickets2}</Text>
-          </View>
-          <View style={styles.box8}>
-            <View style={styles.box9}>
-              <View style={styles.box10} />
-              <Text style={styles.text3}>{`${vm.stOk} correct`}</Text>
-            </View>
-            <View style={styles.box9}>
-              <View style={styles.box11} />
-              <Text style={styles.text3}>{`${vm.stBad} wrong`}</Text>
-            </View>
-            <View style={styles.box9}>
-              <View style={styles.box6} />
-              <Text style={styles.text3}>{`${vm.stLeft} left`}</Text>
-            </View>
-          </View>
-          <View style={styles.box12} />
-          <SvgXml xml={art.art6} width={96} height={96} style={styles.artBox3} />
-          <View style={styles.box13}>
-            <Text style={styles.label4}>{vm.cur.code}</Text>
-          </View>
-          <View style={styles.box14}>
-            <Pressable style={styles.button2} onPress={vm.openGrid} accessibilityRole="button">
-              <View style={styles.box15}>
-                <SvgXml xml={art.art7} width={15} height={15} />
+            <Pressable
+              style={styles.button}
+              onPress={vm.toggleMenu}
+              accessibilityRole="button"
+              accessibilityLabel="Licence category"
+            >
+              <View style={styles.box4}>
+                <SvgXml xml={CATEGORY_ICONS[vm.cur.code] ?? ""} width={30} height={19} />
               </View>
-              <View style={styles.box16}>
-                <Text style={styles.text4}>{s.inOrder}</Text>
-                <View style={styles.box17}>
-                  <Text style={styles.text5}>{vm.orderSub}</Text>
-                  <View style={styles.box18}>
-                    <View style={[styles.box19, { width: vm.orderPct }]} />
+              <Text style={styles.label2}>{vm.cur.code}</Text>
+              <SvgXml xml={art.art4} width={14} height={14} />
+            </Pressable>
+            <SvgXml
+              xml={art.orderHeroArt(vm.roadOp)}
+              width={350}
+              height={192}
+              style={styles.artBox2}
+            />
+            <View style={styles.box5}>
+              <View style={styles.box6} />
+              <Text style={styles.label3}>{vm.cur.name}</Text>
+            </View>
+            <View style={styles.box7}>
+              <Text style={styles.text}>{vm.curTotal}</Text>
+              <Text style={styles.text2}>{s.tickets2}</Text>
+            </View>
+            <View style={styles.box8}>
+              <View style={styles.box9}>
+                <View style={styles.box10} />
+                <Text style={styles.text3}>{`${vm.stOk} correct`}</Text>
+              </View>
+              <View style={styles.box9}>
+                <View style={styles.box11} />
+                <Text style={styles.text3}>{`${vm.stBad} wrong`}</Text>
+              </View>
+              <View style={styles.box9}>
+                <View style={styles.box6} />
+                <Text style={styles.text3}>{`${vm.stLeft} left`}</Text>
+              </View>
+            </View>
+            <View style={styles.box12} />
+            <SvgXml xml={art.art6} width={96} height={96} style={styles.artBox3} />
+            <View style={styles.box13}>
+              <Text style={styles.label4}>{vm.cur.code}</Text>
+            </View>
+            <View style={styles.box14}>
+              <Pressable style={styles.button2} onPress={vm.openGrid} accessibilityRole="button">
+                <View style={styles.box15}>
+                  <SvgXml xml={art.art7} width={15} height={15} />
+                </View>
+                <View style={styles.box16}>
+                  <Text style={styles.text4}>{s.inOrder}</Text>
+                  <View style={styles.box17}>
+                    <Text style={styles.text5}>{vm.orderSub}</Text>
+                    <View style={styles.box18}>
+                      <View style={[styles.box19, { width: vm.orderPct }]} />
+                    </View>
                   </View>
                 </View>
-              </View>
-            </Pressable>
-            <Pressable
-              style={styles.link2}
-              onPress={() => router.push("/mistakes")}
-              accessibilityRole="link"
-            >
-              <View style={styles.box20}>
-                <SvgXml xml={art.art8} width={15} height={15} />
-              </View>
-              <View style={styles.box21}>
-                <Text style={styles.text4}>{s.mistakes}</Text>
-                <Text style={styles.text6}>{vm.mistSub}</Text>
-              </View>
-              <View style={[styles.stbadMistakesBox, { opacity: vm.badgeOp }]}>
-                <Text style={styles.label5}>{vm.stBad}</Text>
-              </View>
-            </Pressable>
-            <Pressable
-              style={styles.link3}
-              onPress={() => router.push("/saved")}
-              accessibilityRole="link"
-            >
-              <View style={styles.box22}>
-                <SvgXml xml={art.art9} width={14} height={14} />
-              </View>
-              <View style={styles.box21}>
-                <Text style={styles.text4}>{s.saved}</Text>
-                <Text style={styles.text7}>{s.n3Tickets}</Text>
-              </View>
-            </Pressable>
-          </View>
-          <View style={styles.box23}>
-            <Text style={styles.heading}>{s.byTopic}</Text>
-            <View style={styles.sortTopicsBox}>
-              <Pressable
-                style={[styles.button3, { backgroundColor: vm.modBg, boxShadow: vm.modShadow }]}
-                onPress={vm.sortMod}
-                accessibilityRole="button"
-              >
-                <SvgXml xml={art.art10} width={13} height={13} />
-                <Text style={[styles.label6, { color: vm.modFg }]}>{s.modules}</Text>
               </Pressable>
               <Pressable
-                style={[styles.button3, { backgroundColor: vm.numBg, boxShadow: vm.numShadow }]}
-                onPress={vm.sortNum}
-                accessibilityRole="button"
+                style={styles.link2}
+                onPress={() => router.push("/mistakes")}
+                accessibilityRole="link"
               >
-                <SvgXml xml={art.art11} width={13} height={13} />
-                <Text style={[styles.label6, { color: vm.numFg }]}>{s.n0132}</Text>
+                <View style={styles.box20}>
+                  <SvgXml xml={art.art8} width={15} height={15} />
+                </View>
+                <View style={styles.box21}>
+                  <Text style={styles.text4}>{s.mistakes}</Text>
+                  <Text style={styles.text6}>{vm.mistSub}</Text>
+                </View>
+                <View style={[styles.stbadMistakesBox, { opacity: vm.badgeOp }]}>
+                  <Text style={styles.label5}>{vm.stBad}</Text>
+                </View>
+              </Pressable>
+              <Pressable
+                style={styles.link3}
+                onPress={() => router.push("/saved")}
+                accessibilityRole="link"
+              >
+                <View style={styles.box22}>
+                  <SvgXml xml={art.art9} width={14} height={14} />
+                </View>
+                <View style={styles.box21}>
+                  <Text style={styles.text4}>{s.saved}</Text>
+                  <Text style={styles.text7}>{s.n3Tickets}</Text>
+                </View>
               </Pressable>
             </View>
-            <Pressable style={styles.button4} onPress={vm.askReset} accessibilityRole="button">
-              <SvgXml xml={art.art12} width={12} height={12} />
-              <Text style={styles.text8}>{s.reset}</Text>
-            </Pressable>
+            <View style={styles.box23}>
+              <Text style={styles.heading}>{s.byTopic}</Text>
+              <View style={styles.sortTopicsBox}>
+                <Pressable
+                  style={[styles.button3, { backgroundColor: vm.modBg, boxShadow: vm.modShadow }]}
+                  onPress={vm.sortMod}
+                  accessibilityRole="button"
+                >
+                  <SvgXml xml={art.art10} width={13} height={13} />
+                  <Text style={[styles.label6, { color: vm.modFg }]}>{s.modules}</Text>
+                </Pressable>
+                <Pressable
+                  style={[styles.button3, { backgroundColor: vm.numBg, boxShadow: vm.numShadow }]}
+                  onPress={vm.sortNum}
+                  accessibilityRole="button"
+                >
+                  <SvgXml xml={art.art11} width={13} height={13} />
+                  <Text style={[styles.label6, { color: vm.numFg }]}>{s.n0132}</Text>
+                </Pressable>
+              </View>
+              <Pressable style={styles.button4} onPress={vm.askReset} accessibilityRole="button">
+                <SvgXml xml={art.art12} width={12} height={12} />
+                <Text style={styles.text8}>{s.reset}</Text>
+              </Pressable>
+            </View>
           </View>
-          <View style={styles.box24}>
-            {vm.items.map((it, index) => (
-              <Fragment key={index}>
-                {it.kind === "module" ? (
-                  <>
-                    <View style={styles.box25}>
-                      <View style={styles.box26}>
-                        <Text style={styles.label7}>{it.n}</Text>
-                      </View>
-                      <View style={styles.box27}>
-                        <Text style={styles.text9}>{it.name}</Text>
-                        <View style={styles.box9}>
-                          <Text style={styles.label8}>{it.count}</Text>
-                        </View>
-                      </View>
-                    </View>
-                  </>
-                ) : null}
-                {it.kind === "topic" ? (
-                  <>
-                    <Pressable
-                      style={[styles.button5, { ...it.border, boxShadow: it.shadow }]}
-                      onPress={it.toggle}
-                      accessibilityRole="button"
-                    >
-                      <SvgXml
-                        xml={art.ticketRowBackground(it.tint)}
-                        width="100%"
-                        height={112}
-                        style={styles.artBox4}
-                      />
-                      <View style={[styles.box28, { backgroundColor: it.shade }]} />
-                      <SvgXml
-                        xml={TOPIC_ICONS[it.topic - 1] ?? ""}
-                        width={70}
-                        height={70}
-                        style={styles.artBox5}
-                      />
-                      <View
-                        style={[styles.box29, { ...it.checkBorder, backgroundColor: it.checkBg }]}
-                      >
-                        <SvgXml
-                          xml={art.art15}
-                          width={14}
-                          height={14}
-                          style={{ opacity: it.checkOpacity }}
-                        />
-                      </View>
-                      <View style={styles.box30}>
-                        <Text style={[styles.label9, { color: it.numFg }]}>{it.num}</Text>
-                      </View>
-                      <View style={styles.box31}>
-                        <Text style={styles.label10}>{it.title}</Text>
-                      </View>
-                      <View style={styles.box32}>
-                        <View style={styles.box33}>
-                          <Text style={styles.text10}>{it.meta}</Text>
-                          <Text style={[styles.text11, { color: it.pctFg }]}>{it.pctShort}</Text>
-                        </View>
-                        <View style={styles.box34}>
-                          <View
-                            style={[styles.box35, { width: it.barW, backgroundColor: it.bar }]}
-                          />
-                        </View>
-                      </View>
-                    </Pressable>
-                  </>
-                ) : null}
-              </Fragment>
-            ))}
-          </View>
-        </View>
-      </ScrollView>
+        }
+      />
       <View style={styles.box36} />
       <Pressable
         style={[styles.link4, { backgroundColor: vm.ctaBg, boxShadow: vm.ctaShadow }]}
@@ -414,12 +415,9 @@ const styles = StyleSheet.create({
     width: 390,
     height: 844,
   },
-  box2: {
-    position: "relative",
-    width: 390,
-    minHeight: 844,
-    paddingBottom: 116,
-  },
+  box2: { width: 390, minHeight: 844, paddingBottom: 116 },
+  // The absolutely placed summary above the list; the list starts below it.
+  header: { position: "relative", width: 390, height: 476 },
   artBox: {
     position: "absolute",
   },
@@ -828,18 +826,7 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 10,
   },
-  box24: {
-    flexDirection: "row",
-    position: "relative",
-    width: 350,
-    marginTop: 476,
-    marginRight: 20,
-    marginBottom: 0,
-    marginLeft: 20,
-    gap: 8,
-    alignContent: "flex-start",
-    flexWrap: "wrap",
-  },
+  line: { flexDirection: "row", width: 350, marginLeft: 20, marginBottom: 8, gap: 8 },
   box25: {
     flexDirection: "row",
     width: "100%",
