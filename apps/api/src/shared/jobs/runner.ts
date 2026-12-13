@@ -1,12 +1,12 @@
 import type { Clock } from "../clock.ts";
 import type { Tx, UnitOfWork } from "../domain/tx.ts";
 import type { Logger } from "../logger.ts";
-import { jobMachine, newJob, type Job, type JobSpec } from "./job.ts";
+import { changed, jobMachine, newJob, type Job, type JobSpec } from "./job.ts";
 import type { JobDispatcher, JobStore } from "./ports.ts";
 
 export type JobHandler = (
   payload: Readonly<Record<string, unknown>>,
-  ctx: { jobId: string; attempt: number },
+  ctx: { jobId: string; aggregateId: string; eventVersion: number; attempt: number },
 ) => Promise<void>;
 export type JobHandlers = Readonly<Record<string, JobHandler>>;
 
@@ -81,16 +81,12 @@ export async function sweepUndispatched(
 }
 
 /** A job nobody is working on any more becomes `failed`. The caller raises the alert after the commit. */
-function giveUp(store: JobStore, tx: Tx, job: Job): Job {
-  const failed: Job = {
-    ...job,
-    state:
-      job.state === "pending"
-        ? jobMachine.next("pending", "giveUp")
-        : jobMachine.next("running", "fail"),
-    leaseUntil: null,
-    lastError: "Abandoned",
-  };
+function giveUp(store: JobStore, tx: Tx, job: Job, now: Date): Job {
+  const state =
+    job.state === "pending"
+      ? jobMachine.next("pending", "giveUp")
+      : jobMachine.next("running", "fail");
+  const failed = changed(job, { state, leaseUntil: null, lastError: "Abandoned" }, now);
   store.put(tx, failed);
   return failed;
 }
@@ -124,7 +120,7 @@ export async function sweepAbandoned(
       if (job.runAt >= cutoff || isLeased(job, now)) return undefined;
       if (job.state === "pending" && (!job.dispatchedAt || job.dispatchedAt >= cutoff))
         return undefined;
-      return giveUp(deps.store, tx, job);
+      return giveUp(deps.store, tx, job, now);
     });
     if (abandoned) {
       alertFailed(deps.logger, abandoned);
@@ -149,16 +145,19 @@ export async function runJob(deps: RunnerDeps, jobId: string): Promise<RunOutcom
       if (isLeased(current, now)) return "retry";
       // Its worker died. Out of attempts, it is not started again: it may be what kills them.
       if (current.attempts >= deps.maxAttempts) {
-        return { dropped: giveUp(deps.store, tx, current) };
+        return { dropped: giveUp(deps.store, tx, current, now) };
       }
       current = { ...current, state: jobMachine.next("running", "retry"), leaseUntil: null };
     }
-    const started: Job = {
-      ...current,
-      state: jobMachine.next(current.state, "start"),
-      attempts: current.attempts + 1,
-      leaseUntil: new Date(now.getTime() + deps.leaseMs),
-    };
+    const started = changed(
+      current,
+      {
+        state: jobMachine.next(current.state, "start"),
+        attempts: current.attempts + 1,
+        leaseUntil: new Date(now.getTime() + deps.leaseMs),
+      },
+      now,
+    );
     deps.store.put(tx, started);
     return { job: started };
   });
@@ -172,7 +171,12 @@ export async function runJob(deps: RunnerDeps, jobId: string): Promise<RunOutcom
   const handler = deps.handlers[job.type];
   if (!handler) return finish(deps, job, "fail", new Error("UnknownJobType"));
   try {
-    await handler(job.payload, { jobId: job.id, attempt: job.attempts });
+    await handler(job.payload, {
+      jobId: job.id,
+      aggregateId: job.aggregateId,
+      eventVersion: job.eventVersion,
+      attempt: job.attempts,
+    });
   } catch (err) {
     return finish(deps, job, job.attempts >= deps.maxAttempts ? "fail" : "retry", err);
   }
@@ -188,12 +192,8 @@ async function finish(
   const lastError = err instanceof Error ? err.name : err === undefined ? null : "UnknownError";
   await deps.uow.run(async (tx) => {
     const fresh = (await deps.store.get(tx, job.id)) ?? job;
-    deps.store.put(tx, {
-      ...fresh,
-      state: jobMachine.next("running", event),
-      leaseUntil: null,
-      lastError,
-    });
+    const state = jobMachine.next("running", event);
+    deps.store.put(tx, changed(fresh, { state, leaseUntil: null, lastError }, deps.clock.now()));
   });
   if (event === "succeed") return "done";
   if (event === "retry") {

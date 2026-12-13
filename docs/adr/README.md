@@ -46,3 +46,4 @@ ADR **არ** იწერება ჩვეულებრივ ფუნქ
 | [0006](0006-app-sign-in-libraries.md)             | Sign-in in the app: Firebase JS SDK     |                                     |
 | [0007](0007-failure-handling-and-launch-scale.md) | Failure handling and launch sizing      |                                     |
 | [0008](0008-repository-and-app-layout.md)         | რეპოს და აპის სტრუქტურა                 | წინადადება                          |
+| [0009](0009-storage-conventions.md)               | შენახვის საერთო წესები                  | წინადადება                          |

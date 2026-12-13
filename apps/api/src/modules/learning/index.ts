@@ -22,7 +22,7 @@ const RANDOM_STEPS = 2 ** 32;
 export function createLearningModule(options: LearningOptions): LearningModule {
   const deps: LearningDeps = {
     ...options,
-    ...firestoreLearningRepositories(),
+    ...firestoreLearningRepositories(options.clock),
     rules: LEARNING_DEFINITION,
     newId: () => randomUUID(),
     random: () => randomInt(RANDOM_STEPS) / RANDOM_STEPS,

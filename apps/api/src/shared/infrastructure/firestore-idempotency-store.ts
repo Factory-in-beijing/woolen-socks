@@ -1,4 +1,4 @@
-import type { Firestore } from "firebase-admin/firestore";
+import { FieldValue, type Firestore } from "firebase-admin/firestore";
 import type { Clock } from "../clock.ts";
 import type {
   BeginResult,
@@ -13,7 +13,7 @@ const COLLECTION = "idempotency";
 /**
  * One document per (principal, route, key); id = hash of the scope. Starting is a create-only write inside a transaction,
  * so exactly one of any number of concurrent requests wins (principles 6, 7). `expiresAt` is a TTL-policy field
- * (Terraform); expired records are treated as absent because TTL deletion can lag.
+ * (firestore.indexes.json); expired records are treated as absent because TTL deletion can lag.
  */
 export class FirestoreIdempotencyStore implements IdempotencyStore {
   constructor(
@@ -34,10 +34,15 @@ export class FirestoreIdempotencyStore implements IdempotencyStore {
       const snap = await tx.get(ref);
       const now = this.clock.now();
       const fresh = {
+        id: ref.id,
+        workspaceId: null,
+        schemaVersion: 1,
+        version: 1,
         principalId: scope.principalId, // owner field (root collection + owner)
         state: "in_progress",
         requestHash,
         createdAt: now,
+        updatedAt: now,
         expiresAt: new Date(now.getTime() + this.ttlMs),
       };
       if (!snap.exists) {
@@ -68,10 +73,13 @@ export class FirestoreIdempotencyStore implements IdempotencyStore {
   }
 
   async complete(scope: IdempotencyScope, outcome: StoredOutcome): Promise<void> {
+    const now = this.clock.now();
     await this.ref(scope).update({
       state: "completed",
       outcomeJson: JSON.stringify(outcome),
-      completedAt: this.clock.now(),
+      completedAt: now,
+      updatedAt: now,
+      version: FieldValue.increment(1),
     });
   }
 

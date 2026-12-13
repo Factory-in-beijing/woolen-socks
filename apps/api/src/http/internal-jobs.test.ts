@@ -57,7 +57,7 @@ describe("/internal/jobs", () => {
     let calls = 0;
     const { app, runner } = setup({ ping: async () => void (calls += 1) });
     await runWithJobs(runner, async (_t, enqueue) =>
-      enqueue({ id: "ping:1", type: "ping", payload: {} }),
+      enqueue({ id: "ping:1", type: "ping", aggregateId: "lesson-1", payload: {} }),
     );
     const run = () =>
       app.inject({
@@ -78,7 +78,7 @@ describe("/internal/jobs", () => {
   it("run: a failing handler answers 503 retryable so Cloud Tasks retries", async () => {
     const { app, runner } = setup({ ping: async () => Promise.reject(new Error("boom")) });
     await runWithJobs(runner, async (_t, enqueue) =>
-      enqueue({ id: "ping:1", type: "ping", payload: {} }),
+      enqueue({ id: "ping:1", type: "ping", aggregateId: "lesson-1", payload: {} }),
     );
     const res = await app.inject({
       method: "POST",
@@ -94,7 +94,7 @@ describe("/internal/jobs", () => {
     const { app, runner, store, clock } = setup({});
     (runner.dispatcher as RecordingDispatcher).failNext = true;
     await runWithJobs(runner, async (_t, enqueue) =>
-      enqueue({ id: "ping:1", type: "ping", payload: {} }),
+      enqueue({ id: "ping:1", type: "ping", aggregateId: "lesson-1", payload: {} }),
     );
     clock.advanceMs(5_000);
     const res = await app.inject({ method: "POST", url: "/internal/jobs/sweep", headers: auth });

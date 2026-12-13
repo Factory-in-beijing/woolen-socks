@@ -49,6 +49,7 @@ describe("transactional job record on Firestore (principles 7, 8)", () => {
       enqueue({
         id,
         type: "payout",
+        aggregateId: id,
         payload: { lessonId: id },
         workspaceId: workspaceId("ws-owner"),
       });
@@ -71,7 +72,7 @@ describe("transactional job record on Firestore (principles 7, 8)", () => {
     await expect(
       runWithJobs(d, async (tx, enqueue) => {
         asFirestoreTx(tx).create(db.doc(`lessons/${id}`), { status: "completed" });
-        enqueue({ id, type: "payout", payload: {} });
+        enqueue({ id, type: "payout", aggregateId: "lesson-1", payload: {} });
         throw new Error("boom");
       }),
     ).rejects.toThrow("boom");
@@ -83,11 +84,13 @@ describe("transactional job record on Firestore (principles 7, 8)", () => {
   it("a duplicate job id is a unique-constraint violation that aborts the whole transaction", async () => {
     const { d, db } = deps();
     const id = `payout:${uid()}`;
-    await runWithJobs(d, async (_tx, enqueue) => enqueue({ id, type: "payout", payload: {} }));
+    await runWithJobs(d, async (_tx, enqueue) =>
+      enqueue({ id, type: "payout", aggregateId: "lesson-1", payload: {} }),
+    );
     await expect(
       runWithJobs(d, async (tx, enqueue) => {
         asFirestoreTx(tx).create(db.doc(`lessons/dup-${id}`), { status: "x" });
-        enqueue({ id, type: "payout", payload: {} });
+        enqueue({ id, type: "payout", aggregateId: "lesson-1", payload: {} });
       }),
     ).rejects.toThrow();
     expect((await db.doc(`lessons/dup-${id}`).get()).exists).toBe(false);
@@ -99,7 +102,7 @@ describe("transactional job record on Firestore (principles 7, 8)", () => {
     const id = `payout:${uid()}`;
     dispatcher.failNext = true;
     await runWithJobs(d, async (_tx, enqueue) =>
-      enqueue({ id, type: "payout", payload: { a: 1 } }),
+      enqueue({ id, type: "payout", aggregateId: "lesson-1", payload: { a: 1 } }),
     );
     expect((await db.doc(`jobs/${id}`).get()).get("dispatchedAt")).toBeNull();
     clock.advanceMs(120_000);
@@ -126,7 +129,9 @@ describe("abandoned jobs on Firestore", () => {
     const clock = fixedClock("2000-01-01T00:00:00Z");
     const past = { ...d, clock };
     const id = `payout:${uid()}`;
-    await runWithJobs(past, async (_tx, enqueue) => enqueue({ id, type: "payout", payload: {} }));
+    await runWithJobs(past, async (_tx, enqueue) =>
+      enqueue({ id, type: "payout", aggregateId: "lesson-1", payload: {} }),
+    );
     clock.advanceMs(7_200_000);
     const opts = { olderThanMs: 3_600_000, limit: 10 };
     expect(await sweepAbandoned(past, opts)).toBeGreaterThanOrEqual(1);
