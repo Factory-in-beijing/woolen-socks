@@ -37,6 +37,29 @@ describe("withIdempotency (principle 6)", () => {
     expect(runs).toBe(2);
   });
 
+  it("still answers when the outcome cannot be recorded, and reports it", async () => {
+    const down = async () => {
+      throw new Error("store down");
+    };
+    const reported: unknown[] = [];
+    const store = new InMemoryIdempotencyStore();
+    store.complete = down;
+    store.abandon = down;
+    const options = { onRecordError: (error: unknown) => void reported.push(error) };
+
+    const ok = async () => ({ status: 201, body: { done: true } });
+    await expect(withIdempotency(store, scope, {}, ok, options)).resolves.toEqual(await ok());
+
+    const busy = async (): Promise<never> => {
+      throw new AppError("dependency_unavailable", "busy");
+    };
+    const other = { ...scope, key: "key-87654321" };
+    await expect(withIdempotency(store, other, {}, busy, options)).rejects.toMatchObject({
+      message: "busy",
+    });
+    expect(reported).toHaveLength(2);
+  });
+
   it("key order in the body does not matter; a changed body is a conflict", async () => {
     expect(hashRequest({ a: 1, b: { c: 2, d: 3 } })).toBe(hashRequest({ b: { d: 3, c: 2 }, a: 1 }));
     const store = new InMemoryIdempotencyStore();

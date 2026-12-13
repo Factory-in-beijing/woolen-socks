@@ -86,4 +86,16 @@ export class FirestoreJobStore implements JobStore {
       .get();
     return snap.docs.map((d) => toJob(d.id, d.data() as JobDoc));
   }
+
+  /** Needs the composite index in firestore.indexes.json: state ASC, runAt ASC. */
+  async listUnfinished(dueBefore: Date, limit: number): Promise<Job[]> {
+    const snap = await this.db
+      .collection(COLLECTION)
+      .where("state", "in", ["pending", "running"])
+      .where("runAt", "<", dueBefore)
+      .orderBy("runAt")
+      .limit(limit)
+      .get();
+    return snap.docs.map((d) => toJob(d.id, d.data() as JobDoc));
+  }
 }

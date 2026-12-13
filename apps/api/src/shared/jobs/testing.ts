@@ -50,6 +50,11 @@ export class InMemoryJobStore implements JobStore {
       )
       .slice(0, limit);
   }
+  async listUnfinished(dueBefore: Date, limit: number): Promise<Job[]> {
+    return this.all()
+      .filter((j) => (j.state === "pending" || j.state === "running") && j.runAt < dueBefore)
+      .slice(0, limit);
+  }
 }
 
 export class InMemoryUnitOfWork implements UnitOfWork {

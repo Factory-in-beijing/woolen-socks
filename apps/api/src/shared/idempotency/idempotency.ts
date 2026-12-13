@@ -61,7 +61,7 @@ export async function withIdempotency<T>(
   scope: IdempotencyScope,
   requestBody: unknown,
   run: () => Promise<IdempotentResult<T>>,
-  options: { storeSuccess?: boolean } = {},
+  options: { storeSuccess?: boolean; onRecordError?: (error: unknown) => void } = {},
 ): Promise<IdempotentResult<T>> {
   const begun = await store.begin(scope, hashRequest(requestBody));
   switch (begun.kind) {
@@ -82,21 +82,35 @@ export async function withIdempotency<T>(
     case "started":
       break;
   }
-  try {
-    const result = await run();
-    // A response holding a credential is not kept: the key is released and a retry runs the use case again, which
-    // must then be safe to repeat.
-    if (options.storeSuccess === false) await store.abandon(scope);
-    else await store.complete(scope, { kind: "ok", status: result.status, body: result.body });
-    return result;
-  } catch (error) {
-    if (error instanceof AppError && isFinalAnswer(error.code)) {
-      await store.complete(scope, { kind: "app_error", code: error.code, message: error.message });
-    } else {
-      await store.abandon(scope);
+  // The answer is decided by `run`: failing to note it down must not replace it. An unfinished record lapses.
+  const record = async (write: () => Promise<void>) => {
+    try {
+      await write();
+    } catch (error) {
+      options.onRecordError?.(error);
     }
+  };
+
+  let result: IdempotentResult<T>;
+  try {
+    result = await run();
+  } catch (error) {
+    const final = error instanceof AppError && isFinalAnswer(error.code) ? error : undefined;
+    await record(() =>
+      final
+        ? store.complete(scope, { kind: "app_error", code: final.code, message: final.message })
+        : store.abandon(scope),
+    );
     throw error;
   }
+  // A response holding a credential is not kept: the key is released and a retry runs the use case again, which
+  // must then be safe to repeat.
+  await record(() =>
+    options.storeSuccess === false
+      ? store.abandon(scope)
+      : store.complete(scope, { kind: "ok", status: result.status, body: result.body }),
+  );
+  return result;
 }
 
 /** Only answers that would be the same on a retry are stored; outages, bugs and "still busy" are not. */

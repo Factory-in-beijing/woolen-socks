@@ -6,7 +6,7 @@ import { defineStateMachine } from "../domain/state-machine.ts";
  * `failed` is terminal and always accompanied by an alert; business operations are never silently dropped (principle 8).
  */
 export const jobMachine = defineStateMachine({
-  pending: { start: "running" },
+  pending: { start: "running", giveUp: "failed" },
   running: { succeed: "succeeded", retry: "pending", fail: "failed" },
   succeeded: {},
   failed: {},

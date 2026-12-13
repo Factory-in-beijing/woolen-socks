@@ -200,7 +200,7 @@ resource "google_firestore_field" "idempotency_ttl" {
 # Failure -> alert (principle 8): permanently failed jobs log {"alert":"job_failed"}; a log metric counts them.
 resource "google_logging_metric" "job_failed" {
   name   = "job_failed"
-  filter = "resource.type=\"cloud_run_revision\" AND jsonPayload.alert=\"job_failed\""
+  filter = "resource.type=\"cloud_run_revision\" AND jsonPayload.alert=~\"^job_\""
   metric_descriptor {
     metric_kind = "DELTA"
     value_type  = "INT64"
@@ -227,6 +227,47 @@ resource "google_monitoring_alert_policy" "job_failed" {
       aggregations {
         alignment_period   = "60s"
         per_series_aligner = "ALIGN_SUM"
+      }
+    }
+  }
+  notification_channels = [for c in google_monitoring_notification_channel.email : c.id]
+}
+
+# Symptoms students feel: the API failing, or slow (principle 23).
+resource "google_monitoring_alert_policy" "api_errors" {
+  display_name = "API is answering 5xx"
+  combiner     = "OR"
+  conditions {
+    display_name = "5xx responses in 5 minutes"
+    condition_threshold {
+      filter          = "metric.type=\"run.googleapis.com/request_count\" AND resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"drivenet-api\" AND metric.labels.response_code_class=\"5xx\""
+      comparison      = "COMPARISON_GT"
+      threshold_value = var.alert_5xx_per_5_minutes
+      duration        = "0s"
+      aggregations {
+        alignment_period     = "300s"
+        per_series_aligner   = "ALIGN_SUM"
+        cross_series_reducer = "REDUCE_SUM"
+      }
+    }
+  }
+  notification_channels = [for c in google_monitoring_notification_channel.email : c.id]
+}
+
+resource "google_monitoring_alert_policy" "api_latency" {
+  display_name = "API is slow"
+  combiner     = "OR"
+  conditions {
+    display_name = "95th percentile latency"
+    condition_threshold {
+      filter          = "metric.type=\"run.googleapis.com/request_latencies\" AND resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"drivenet-api\""
+      comparison      = "COMPARISON_GT"
+      threshold_value = var.alert_p95_latency_ms
+      duration        = "300s"
+      aggregations {
+        alignment_period     = "60s"
+        per_series_aligner   = "ALIGN_DELTA"
+        cross_series_reducer = "REDUCE_PERCENTILE_95"
       }
     }
   }

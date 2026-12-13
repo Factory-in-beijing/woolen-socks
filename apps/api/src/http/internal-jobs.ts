@@ -2,12 +2,17 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { InternalCallerVerifier } from "../shared/auth/internal-caller.ts";
 import { AppError } from "../shared/errors.ts";
-import { runJob, sweepUndispatched, type RunnerDeps } from "../shared/jobs/runner.ts";
+import {
+  runJob,
+  sweepAbandoned,
+  sweepUndispatched,
+  type RunnerDeps,
+} from "../shared/jobs/runner.ts";
 
 export interface InternalJobsDeps {
   verifier: InternalCallerVerifier;
   runner: RunnerDeps;
-  sweep: { olderThanMs: number; limit: number };
+  sweep: { olderThanMs: number; abandonedAfterMs: number; limit: number };
 }
 
 const RunBody = z.object({ jobId: z.string().min(1).max(512) });
@@ -28,6 +33,10 @@ export function registerInternalJobs(app: FastifyInstance, deps: InternalJobsDep
 
   app.post("/internal/jobs/sweep", async (req) => {
     await deps.verifier.verify(req.headers.authorization);
-    return { dispatched: await sweepUndispatched(deps.runner, deps.sweep) };
+    const { abandonedAfterMs, limit } = deps.sweep;
+    return {
+      dispatched: await sweepUndispatched(deps.runner, deps.sweep),
+      failed: await sweepAbandoned(deps.runner, { olderThanMs: abandonedAfterMs, limit }),
+    };
   });
 }
