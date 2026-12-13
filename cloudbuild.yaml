@@ -35,7 +35,7 @@ steps:
     args:
       [
         "-c",
-        "corepack enable && git fetch --depth=50 origin main || true; API_BASE_REF=${_API_BASE_REF} pnpm api:check",
+        "corepack enable && git fetch --depth=50 origin main && API_BASE_REF=${_API_BASE_REF} pnpm api:check",
       ]
 
   - id: integration
