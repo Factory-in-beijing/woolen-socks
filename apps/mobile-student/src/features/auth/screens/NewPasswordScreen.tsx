@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { usePasswordField } from "@/hooks/usePasswordField";
 import { PasswordField } from "@/components/PasswordField";
 import { PasswordStrength } from "@/components/PasswordStrength";
@@ -9,6 +10,11 @@ import { font } from "@/theme/fonts";
 import { CtaButton } from "@/components/CtaButton";
 import { StepHeader } from "@/components/StepHeader";
 import { ScreenFrame } from "@/components/ScreenFrame";
+import { FormError } from "@/components/FormError";
+import { signIn } from "@/services/session";
+import { authFlow, updateFlow } from "../flow";
+import { setNewPassword } from "../hooks/requests";
+import { useSubmit } from "../hooks/useSubmit";
 import * as art from "../art/newPassword.art";
 import { strings } from "../strings";
 
@@ -17,7 +23,21 @@ const s = strings.newPassword;
 export function NewPasswordScreen() {
   const router = useRouter();
   const pw = usePasswordField();
-  const valid = isPasswordAcceptable(pw.value);
+  const [verified] = useState(() => authFlow.get()?.ticket !== undefined);
+  const save = useSubmit(async (password: string, key) => {
+    const flow = authFlow.get();
+    if (!flow?.ticket) return;
+    if (!flow.done) {
+      await setNewPassword(flow.ticket, password, key);
+      updateFlow({ done: true });
+    }
+    await signIn(flow.phone, password);
+    authFlow.set(null);
+    router.replace("/home-signed-in");
+  });
+  const valid = isPasswordAcceptable(pw.value) && !save.pending;
+
+  if (!verified) return <Redirect href="/forgot-password" />;
   return (
     <ScreenFrame background="#0E1C91">
       <SvgXml xml={art.art1} width={390} height={312} style={styles.artBox} />
@@ -36,12 +56,13 @@ export function NewPasswordScreen() {
           <PasswordField field={pw} placeholder={s.newPassword} />
         </View>
         <PasswordStrength password={pw.value} />
+        <FormError message={save.error} />
       </View>
       <View style={styles.box15}>
         <Text style={styles.text6}>{s.youWillBeLogged}</Text>
         {valid ? (
           <>
-            <CtaButton label={s.saveAndLogIn} onPress={() => router.push("/home-signed-in")} />
+            <CtaButton label={s.saveAndLogIn} onPress={() => void save.submit(pw.value)} />
           </>
         ) : null}
         {!valid ? (

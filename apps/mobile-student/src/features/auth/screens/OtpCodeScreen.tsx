@@ -1,8 +1,17 @@
+import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { SvgXml } from "react-native-svg";
+import { CODE_LENGTH } from "@drivenet/schemas";
 import { font } from "@/theme/fonts";
 import { ScreenFrame } from "@/components/ScreenFrame";
+import { FormError } from "@/components/FormError";
+import { CodeField } from "../components/CodeField";
+import { formatE164 } from "../domain/phone";
+import { authFlow, updateFlow } from "../flow";
+import { sendCode, verifyCode } from "../hooks/requests";
+import { useCountdown } from "../hooks/useCountdown";
+import { useSubmit } from "../hooks/useSubmit";
 import * as art from "../art/otpCode.art";
 import { strings } from "../strings";
 
@@ -25,6 +34,37 @@ function stepStyle(index: number) {
 /** The one-time-code screen shared by sign-up, log-in and password reset. */
 export function OtpCodeScreen({ backTo, continueTo, stepCount }: OtpCodeScreenProps) {
   const router = useRouter();
+  const flow = authFlow.use();
+  const [code, setCode] = useState("");
+  /** Set when the number cannot go on: already registered (sign-up) or unknown (reset). */
+  const [deadEnd, setDeadEnd] = useState(false);
+  const secondsLeft = useCountdown(flow?.resendAt ?? 0);
+
+  const verify = useSubmit(async (entered: string, key) => {
+    const current = authFlow.get();
+    if (!current) return;
+    const { accountExists, ticket } = await verifyCode(
+      current.phone,
+      current.purpose,
+      entered,
+      key,
+    );
+    if (accountExists === (current.purpose === "signup")) return setDeadEnd(true);
+    if (ticket) updateFlow({ ticket });
+    router.push(continueTo);
+  });
+  const resend = useSubmit(async (_: number, key) => {
+    const current = authFlow.get();
+    if (!current) return;
+    const sent = await sendCode(current.phone, current.purpose, key);
+    setCode("");
+    verify.clearError();
+    updateFlow({ resendAt: Date.now() + sent.resendAfterSeconds * 1000 });
+  });
+
+  if (!flow) return <Redirect href={backTo} />;
+  const ready = code.length === CODE_LENGTH && !verify.pending && !deadEnd;
+  const signingUp = flow.purpose === "signup";
   return (
     <ScreenFrame background="#0E1C91">
       <SvgXml xml={art.art1} width={390} height={312} style={styles.artBox} />
@@ -48,43 +88,54 @@ export function OtpCodeScreen({ backTo, continueTo, stepCount }: OtpCodeScreenPr
         <View style={styles.box5}>
           <Text style={styles.title}>{s.enterTheCode}</Text>
           <Text style={styles.text3}>
-            {s.sentTo} <Text style={styles.text}>{s.n9955551234}</Text> {s.text}{" "}
+            {s.sentTo} <Text style={styles.text}>{formatE164(flow.phone)}</Text> {s.text}{" "}
             <Text style={styles.text2} onPress={() => router.push(backTo)}>
               {s.change}
             </Text>
           </Text>
         </View>
-        <View style={styles.n6DigitCodeBox}>
-          <View style={styles.box6}>
-            <Text style={styles.label}>{s.n4}</Text>
-          </View>
-          <View style={styles.box6}>
-            <Text style={styles.label}>{s.n8}</Text>
-          </View>
-          <View style={styles.box6}>
-            <Text style={styles.label}>{s.n2}</Text>
-          </View>
-          <View style={styles.box6}>
-            <Text style={styles.label}>{s.n9}</Text>
-          </View>
-          <View style={styles.box6}>
-            <Text style={styles.label}>{s.n1}</Text>
-          </View>
-          <View style={styles.box6}>
-            <Text style={styles.label}>{s.n5}</Text>
-          </View>
-        </View>
+        <CodeField label={s.code} value={code} onChange={setCode} />
         <View style={styles.box7}>
           <SvgXml xml={art.art3} width={14} height={14} />
-          <Text style={styles.label2}>{s.resendIn}</Text>
-          <Text style={styles.text4}>{s.n042}</Text>
+          {secondsLeft > 0 ? (
+            <>
+              <Text style={styles.label2}>{s.resendIn}</Text>
+              <Text style={styles.text4}>
+                {`${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, "0")}`}
+              </Text>
+            </>
+          ) : (
+            <Text
+              style={styles.text2}
+              onPress={() => void resend.submit(flow.resendAt)}
+              accessibilityRole="button"
+            >
+              {s.resend}
+            </Text>
+          )}
         </View>
+        {deadEnd ? (
+          <View style={styles.box5}>
+            <FormError
+              message={signingUp ? strings.errors.alreadyRegistered : strings.errors.noAccount}
+            />
+            <Text
+              style={styles.text2}
+              onPress={() => router.replace(signingUp ? "/log-in" : "/sign-in")}
+              accessibilityRole="link"
+            >
+              {signingUp ? strings.signIn.logIn : strings.logIn.createOne}
+            </Text>
+          </View>
+        ) : null}
+        <FormError message={verify.error ?? resend.error} />
       </View>
       <View style={styles.box8}>
         <Pressable
-          style={styles.link2}
-          onPress={() => router.push(continueTo)}
-          accessibilityRole="link"
+          style={[styles.link2, !ready && styles.linkDisabled]}
+          onPress={() => void verify.submit(code)}
+          disabled={!ready}
+          accessibilityRole="button"
         >
           <Text style={styles.label3}>{s.verify}</Text>
           <View style={styles.box9}>
@@ -202,29 +253,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20.3,
   },
-  n6DigitCodeBox: {
-    flexDirection: "row",
-    gap: 8,
-  },
-  box6: {
-    flexDirection: "row",
-    height: 60,
-    minWidth: 0,
-    justifyContent: "center",
-    alignItems: "center",
-    flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: 0,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#DDE2F5",
-    borderRadius: 16,
-  },
-  label: {
-    fontFamily: font.spaceGrotesk[700],
-    color: "#0A0E2E",
-    fontSize: 24,
-  },
   box7: {
     flexDirection: "row",
     height: 32,
@@ -282,5 +310,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#0A0E2E",
     borderRadius: 22,
+  },
+  linkDisabled: {
+    opacity: 0.5,
   },
 });

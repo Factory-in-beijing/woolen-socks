@@ -1,5 +1,14 @@
 /** English UI texts of the auth feature. Moves into packages/i18n (with `ka`) when the shared architecture lands. */
 export const strings = {
+  errors: {
+    codeIncorrect: "That code isn't right. Check the SMS and try again.",
+    codeExpired: "This code has expired. Request a new one.",
+    codeLocked: "Too many wrong tries. Request a new code.",
+    startAgain: "This took too long. Start again with your phone number.",
+    alreadyRegistered: "This number already has an account. Log in instead.",
+    noAccount: "There is no account for this number.",
+    wrongLogin: "Wrong phone number or password.",
+  },
   forgotPassword: {
     resetYour: "Reset your",
     password: "password",
@@ -70,6 +79,8 @@ export const strings = {
     n1: "1",
     n5: "5",
     resendIn: "Resend in",
+    resend: "Send a new code",
+    code: "6-digit code",
     n042: "0:42",
     verify: "Verify",
   },

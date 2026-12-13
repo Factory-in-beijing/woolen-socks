@@ -1,9 +1,14 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
 import { useRouter } from "expo-router";
 import { SvgXml } from "react-native-svg";
 import { font } from "@/theme/fonts";
 import { StepHeader } from "@/components/StepHeader";
 import { ScreenFrame } from "@/components/ScreenFrame";
+import { FormError } from "@/components/FormError";
+import { PhoneField } from "../components/PhoneField";
+import { isCompletePhone } from "../domain/phone";
+import { useStartFlow } from "../hooks/useStartFlow";
 import * as art from "../art/forgotPassword.art";
 import { strings } from "../strings";
 
@@ -11,6 +16,9 @@ const s = strings.forgotPassword;
 
 export function ForgotPasswordScreen() {
   const router = useRouter();
+  const [digits, setDigits] = useState("");
+  const start = useStartFlow("reset", "/reset-code");
+  const ready = isCompletePhone(digits) && !start.pending;
   return (
     <ScreenFrame background="#0E1C91">
       <SvgXml xml={art.art1} width={390} height={312} style={styles.artBox} />
@@ -22,19 +30,13 @@ export function ForgotPasswordScreen() {
           </Text>
           <Text style={styles.text2}>{s.wellTextA6}</Text>
         </View>
-        <View style={styles.box4}>
-          <Text style={styles.text3}>{s.phoneNumber}</Text>
-          <View style={styles.box5}>
-            <View style={styles.box6}>
-              <View style={styles.box7}>
-                <Text style={styles.label}>{s.ge}</Text>
-              </View>
-              <Text style={styles.label2}>{s.n995}</Text>
-            </View>
-            <Text style={styles.text4}>{s.n555123456}</Text>
-            <View style={styles.box8} />
-          </View>
-        </View>
+        <PhoneField
+          label={s.phoneNumber}
+          placeholder={s.n555123456}
+          value={digits}
+          onChange={setDigits}
+        />
+        <FormError message={start.error} />
       </View>
       <View style={styles.box9}>
         <Text style={styles.text6}>
@@ -44,9 +46,10 @@ export function ForgotPasswordScreen() {
           </Text>
         </Text>
         <Pressable
-          style={styles.link2}
-          onPress={() => router.push("/reset-code")}
-          accessibilityRole="link"
+          style={[styles.link2, !ready && styles.linkDisabled]}
+          onPress={() => void start.submit(digits)}
+          disabled={!ready}
+          accessibilityRole="button"
         >
           <Text style={styles.label3}>{s.sendCode}</Text>
           <View style={styles.box10}>
@@ -63,23 +66,6 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: 0,
     top: 0,
-  },
-  link: {
-    flexDirection: "row",
-    width: 44,
-    height: 44,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.14)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.26)",
-    borderRadius: 22,
-  },
-  box: {
-    width: 24,
-    height: 8,
-    backgroundColor: "#FFB200",
-    borderRadius: 4,
   },
   section: {
     flexDirection: "column",
@@ -120,69 +106,6 @@ const styles = StyleSheet.create({
     color: "#6B7396",
     fontSize: 14,
     lineHeight: 20.3,
-  },
-  text3: {
-    fontFamily: font.manrope[800],
-    color: "#566086",
-    fontSize: 12,
-    letterSpacing: 0.3,
-  },
-  box5: {
-    flexDirection: "row",
-    height: 60,
-    paddingTop: 0,
-    paddingRight: 16,
-    paddingBottom: 0,
-    paddingLeft: 16,
-    gap: 12,
-    alignItems: "center",
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1.5,
-    borderColor: "#0E1C91",
-    borderRadius: 18,
-    boxShadow: "0 0 0 4px rgba(14,28,145,0.08)",
-  },
-  box6: {
-    flexDirection: "row",
-    height: 28,
-    paddingRight: 12,
-    gap: 8,
-    alignItems: "center",
-    borderRightWidth: 1,
-    borderRightColor: "#E2E6F6",
-  },
-  box7: {
-    flexDirection: "row",
-    height: 20,
-    paddingTop: 0,
-    paddingRight: 6,
-    paddingBottom: 0,
-    paddingLeft: 6,
-    alignItems: "center",
-    backgroundColor: "#EEF1FF",
-    borderRadius: 6,
-  },
-  label: {
-    fontFamily: font.spaceGrotesk[700],
-    color: "#0E1C91",
-    fontSize: 11,
-  },
-  label2: {
-    fontFamily: font.spaceGrotesk[700],
-    color: "#0A0E2E",
-    fontSize: 16,
-  },
-  text4: {
-    fontFamily: font.spaceGrotesk[700],
-    color: "#0A0E2E",
-    fontSize: 18,
-    letterSpacing: 0.5,
-  },
-  box8: {
-    width: 2,
-    height: 22,
-    backgroundColor: "#0E1C91",
-    borderRadius: 1,
   },
   box9: {
     flexDirection: "column",
@@ -229,5 +152,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#0A0E2E",
     borderRadius: 22,
+  },
+  linkDisabled: {
+    opacity: 0.5,
   },
 });

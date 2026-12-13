@@ -1,11 +1,16 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { SvgXml } from "react-native-svg";
 import { RegistrationProfileSchema } from "@drivenet/schemas";
 import { font } from "@/theme/fonts";
 import { CtaButton } from "@/components/CtaButton";
 import { TextField } from "@/components/TextField";
+import { FormError } from "@/components/FormError";
+import { signIn } from "@/services/session";
+import { authFlow, updateFlow } from "../flow";
+import { registerAccount } from "../hooks/requests";
+import { useSubmit } from "../hooks/useSubmit";
 import { ScreenFrame } from "@/components/ScreenFrame";
 import * as art from "../art/signInProfile.art";
 import { strings } from "../strings";
@@ -16,7 +21,22 @@ export function SignInProfileScreen() {
   const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
-  const valid = RegistrationProfileSchema.safeParse({ fullName, email }).success;
+  const profile = RegistrationProfileSchema.safeParse({ fullName, email });
+  const [ready] = useState(() => authFlow.get()?.password !== undefined);
+
+  const register = useSubmit(async (body: { fullName: string; email: string }, key) => {
+    const flow = authFlow.get();
+    if (!flow?.ticket || !flow.password) return;
+    if (!flow.done) {
+      await registerAccount({ ...body, ticket: flow.ticket, password: flow.password }, key);
+      updateFlow({ done: true });
+    }
+    await signIn(flow.phone, flow.password);
+    authFlow.set(null);
+    router.replace("/home-member");
+  });
+
+  if (!ready) return <Redirect href="/sign-in" />;
   return (
     <ScreenFrame background="#0E1C91">
       <SvgXml xml={art.art1} width={390} height={312} style={styles.artBox} />
@@ -62,12 +82,15 @@ export function SignInProfileScreen() {
           keyboardType="email-address"
           textContentType="emailAddress"
         />
+        <FormError message={register.error} />
       </View>
       <View style={styles.box9}>
         <CtaButton
           label={s.startLearning}
-          disabled={!valid}
-          onPress={() => router.push("/home-member")}
+          disabled={!profile.success || register.pending}
+          onPress={() => {
+            if (profile.success) void register.submit(profile.data);
+          }}
         />
       </View>
     </ScreenFrame>

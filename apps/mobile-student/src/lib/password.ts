@@ -1,7 +1,8 @@
-/** Pure password rules for the sign-up and reset screens (no I/O, easy to unit-test). */
+import { MIN_PASSWORD_LENGTH } from "@drivenet/schemas";
 
-// The rule thresholds come from the design; the server stays the source of truth for validation.
-export const MIN_PASSWORD_LENGTH = 8;
+/** Pure password rules for the sign-up and reset screens (no I/O, easy to unit-test). */
+// The minimum length is the server's rule, shared through the schemas package.
+export { MIN_PASSWORD_LENGTH };
 export const STRONG_PASSWORD_LENGTH = 12;
 
 export type PasswordChecks = { long: boolean; mixed: boolean; extra: boolean };

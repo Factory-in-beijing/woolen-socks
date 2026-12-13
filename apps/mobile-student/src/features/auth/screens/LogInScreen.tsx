@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { usePasswordField } from "@/hooks/usePasswordField";
@@ -6,6 +7,11 @@ import { SvgXml } from "react-native-svg";
 import { font } from "@/theme/fonts";
 import { CtaButton } from "@/components/CtaButton";
 import { ScreenFrame } from "@/components/ScreenFrame";
+import { FormError } from "@/components/FormError";
+import { signIn } from "@/services/session";
+import { PhoneField } from "../components/PhoneField";
+import { isCompletePhone, toE164 } from "../domain/phone";
+import { useSubmit } from "../hooks/useSubmit";
 import * as art from "../art/logIn.art";
 import { strings } from "../strings";
 
@@ -14,7 +20,12 @@ const s = strings.logIn;
 export function LogInScreen() {
   const router = useRouter();
   const pw = usePasswordField();
-  const valid = pw.value.length > 0;
+  const [digits, setDigits] = useState("");
+  const logIn = useSubmit(async (input: { digits: string; password: string }) => {
+    await signIn(toE164(input.digits), input.password);
+    router.replace("/home-signed-in");
+  });
+  const valid = isCompletePhone(digits) && pw.value.length > 0 && !logIn.pending;
   return (
     <ScreenFrame background="#0E1C91">
       <SvgXml xml={art.art1} width={390} height={312} style={styles.artBox} />
@@ -37,18 +48,12 @@ export function LogInScreen() {
           </Text>
           <Text style={styles.text3}>{s.logInWithYour}</Text>
         </View>
-        <View style={styles.box2}>
-          <Text style={styles.text4}>{s.phoneNumber}</Text>
-          <View style={styles.box3}>
-            <View style={styles.box4}>
-              <View style={styles.box5}>
-                <Text style={styles.label}>{s.ge}</Text>
-              </View>
-              <Text style={styles.label2}>{s.n995}</Text>
-            </View>
-            <Text style={styles.text5}>{s.n555123456}</Text>
-          </View>
-        </View>
+        <PhoneField
+          label={s.phoneNumber}
+          placeholder={s.n555123456}
+          value={digits}
+          onChange={setDigits}
+        />
         <View style={styles.box2}>
           <View style={styles.box6}>
             <Text style={styles.text4}>{s.password}</Text>
@@ -58,6 +63,7 @@ export function LogInScreen() {
           </View>
           <PasswordField field={pw} placeholder={s.password} />
         </View>
+        <FormError message={logIn.error} />
       </View>
       <View style={styles.box8}>
         <Text style={styles.text8}>
@@ -68,7 +74,10 @@ export function LogInScreen() {
         </Text>
         {valid ? (
           <>
-            <CtaButton label={s.logIn} onPress={() => router.push("/home-signed-in")} />
+            <CtaButton
+              label={s.logIn}
+              onPress={() => void logIn.submit({ digits, password: pw.value })}
+            />
           </>
         ) : null}
         {!valid ? (
@@ -161,56 +170,6 @@ const styles = StyleSheet.create({
     color: "#566086",
     fontSize: 12,
     letterSpacing: 0.3,
-  },
-  box3: {
-    flexDirection: "row",
-    height: 60,
-    paddingTop: 0,
-    paddingRight: 16,
-    paddingBottom: 0,
-    paddingLeft: 16,
-    gap: 12,
-    alignItems: "center",
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#DDE2F5",
-    borderRadius: 18,
-  },
-  box4: {
-    flexDirection: "row",
-    height: 28,
-    paddingRight: 12,
-    gap: 8,
-    alignItems: "center",
-    borderRightWidth: 1,
-    borderRightColor: "#E2E6F6",
-  },
-  box5: {
-    flexDirection: "row",
-    height: 20,
-    paddingTop: 0,
-    paddingRight: 6,
-    paddingBottom: 0,
-    paddingLeft: 6,
-    alignItems: "center",
-    backgroundColor: "#EEF1FF",
-    borderRadius: 6,
-  },
-  label: {
-    fontFamily: font.spaceGrotesk[700],
-    color: "#0E1C91",
-    fontSize: 11,
-  },
-  label2: {
-    fontFamily: font.spaceGrotesk[700],
-    color: "#0A0E2E",
-    fontSize: 16,
-  },
-  text5: {
-    fontFamily: font.spaceGrotesk[700],
-    color: "#0A0E2E",
-    fontSize: 18,
-    letterSpacing: 0.5,
   },
   box6: {
     flexDirection: "row",
