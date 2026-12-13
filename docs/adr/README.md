@@ -44,3 +44,4 @@ ADR **არ** იწერება ჩვეულებრივ ფუნქ
 | [0004](0004-phone-password-sign-in.md) | Sign-up, log-in and password reset | |
 | [0005](0005-theory-progress-and-content.md) | Theory progress, quick test and content | |
 | [0006](0006-app-sign-in-libraries.md) | Sign-in in the app: Firebase JS SDK | |
+| [0007](0007-failure-handling-and-launch-scale.md) | Failure handling and launch sizing | |

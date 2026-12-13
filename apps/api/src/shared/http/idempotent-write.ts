@@ -39,7 +39,10 @@ export async function idempotentWrite(
     scope,
     write.fingerprint,
     async () => ({ status: write.status, body: await write.run() }),
-    { storeSuccess: write.storeSuccess ?? true },
+    {
+      storeSuccess: write.storeSuccess ?? true,
+      onRecordError: (err) => req.log.error({ err }, "idempotency outcome was not recorded"),
+    },
   );
   return reply.status(result.status).send(result.body);
 }

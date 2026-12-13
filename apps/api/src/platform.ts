@@ -78,7 +78,11 @@ export function createPlatform(env: Env, clock: Clock, logger: Logger): Platform
         maxAttempts: env.JOB_MAX_ATTEMPTS,
         leaseMs: env.JOB_LEASE_SECONDS * 1000,
       },
-      sweep: { olderThanMs: env.JOB_SWEEP_AFTER_SECONDS * 1000, limit: env.JOB_SWEEP_LIMIT },
+      sweep: {
+        olderThanMs: env.JOB_SWEEP_AFTER_SECONDS * 1000,
+        abandonedAfterMs: env.JOB_ABANDONED_AFTER_SECONDS * 1000,
+        limit: env.JOB_SWEEP_LIMIT,
+      },
     };
   } else {
     logger.warn("Cloud Tasks is not configured: /internal/jobs is not mounted (local development)");

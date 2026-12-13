@@ -10,6 +10,8 @@ export interface JobStore {
   markDispatched(id: string, at: Date): Promise<void>;
   /** Pending jobs that never reached the queue (created before `createdBefore`). */
   listUndispatched(createdBefore: Date, limit: number): Promise<Job[]>;
+  /** Pending and running jobs that were due before `dueBefore`. */
+  listUnfinished(dueBefore: Date, limit: number): Promise<Job[]>;
 }
 
 /** Port: the queue (Cloud Tasks). `dispatch` must treat "already exists" as success. */

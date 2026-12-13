@@ -19,6 +19,8 @@ const EnvSchema = z
     JOB_MAX_ATTEMPTS: z.coerce.number().int().min(1).default(8),
     JOB_LEASE_SECONDS: z.coerce.number().int().min(1).default(300),
     JOB_SWEEP_AFTER_SECONDS: z.coerce.number().int().min(1).default(60),
+    // Longer than the queue's whole retry window (Terraform retry_config). Working assumption.
+    JOB_ABANDONED_AFTER_SECONDS: z.coerce.number().int().min(1).default(3600),
     JOB_SWEEP_LIMIT: z.coerce.number().int().min(1).max(500).default(100),
     IDEMPOTENCY_TTL_HOURS: z.coerce.number().int().min(1).default(24),
     // Cloud Run ends a request after 300 s, so an unfinished record older than this belongs to a dead request.

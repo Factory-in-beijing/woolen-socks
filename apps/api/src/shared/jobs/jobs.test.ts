@@ -10,6 +10,7 @@ import {
   runWithJobs,
   runJob,
   sweepUndispatched,
+  sweepAbandoned,
   type JobHandlers,
   type RunnerDeps,
 } from "./runner.ts";
@@ -164,5 +165,47 @@ describe("runner is idempotent and fails loudly (principles 6, 8, 22)", () => {
     });
     crashed.clock.advanceMs(61_000);
     expect(await runJob(crashed.deps, "payout:lesson-1")).toBe("done");
+  });
+});
+
+describe("jobs that would otherwise stay unfinished for ever (principle 8: never silent)", () => {
+  const alerts = (s: ReturnType<typeof setup>) =>
+    s.lines.filter((line) => line.includes('"alert":"job_failed"'));
+
+  it("gives up on a job that keeps killing its worker", async () => {
+    const s = setup({ payout: async () => undefined }, { maxAttempts: 2 });
+    await enqueueOne(s);
+    const [job] = s.store.all();
+    if (!job) throw new Error("no job");
+    s.store.replace({ ...job, state: "running", attempts: 2, leaseUntil: new Date(T0) });
+    expect(await runJob(s.deps, job.id)).toBe("failed");
+    expect(s.store.all()[0]?.state).toBe("failed");
+    expect(alerts(s)).toHaveLength(1);
+  });
+
+  it("fails and alerts once for a job the queue stopped delivering", async () => {
+    const s = setup();
+    await enqueueOne(s);
+    const opts = { olderThanMs: 3_600_000, limit: 10 };
+    expect(await sweepAbandoned(s.deps, opts)).toBe(0);
+    s.clock.advanceMs(3_600_001);
+    expect(await sweepAbandoned(s.deps, opts)).toBe(1);
+    expect(await sweepAbandoned(s.deps, opts)).toBe(0);
+    expect(s.store.all()[0]?.state).toBe("failed");
+    expect(alerts(s)).toHaveLength(1);
+  });
+
+  it("leaves delayed jobs and running work alone", async () => {
+    const s = setup();
+    await enqueueOne(s);
+    const [job] = s.store.all();
+    if (!job) throw new Error("no job");
+    s.clock.advanceMs(3_600_001);
+    const now = s.clock.now().getTime();
+    const opts = { olderThanMs: 3_600_000, limit: 10 };
+    s.store.replace({ ...job, runAt: new Date(now + 1000) });
+    expect(await sweepAbandoned(s.deps, opts)).toBe(0);
+    s.store.replace({ ...job, state: "running", leaseUntil: new Date(now + 1000) });
+    expect(await sweepAbandoned(s.deps, opts)).toBe(0);
   });
 });

@@ -24,8 +24,9 @@ variable "min_instances" {
 }
 
 variable "max_instances" {
-  type    = number
-  default = 10
+  type        = number
+  default     = 100
+  description = "Ceiling, paid for only when used. Sized for the owner's peak (about 100k concurrent); set it from the load test."
 }
 
 variable "firestore_location" {
@@ -38,6 +39,18 @@ variable "alert_email" {
   type        = string
   default     = ""
   description = "Where failed-job alerts go. Empty = alert policy is created without a notification channel (add one in the console)."
+}
+
+variable "alert_5xx_per_5_minutes" {
+  type        = number
+  default     = 5
+  description = "Alert above this many 5xx answers in 5 minutes. A working assumption, tune from monitoring."
+}
+
+variable "alert_p95_latency_ms" {
+  type        = number
+  default     = 3000
+  description = "Alert when 95% of requests are no longer faster than this. A working assumption, tune from monitoring."
 }
 
 variable "job_sweep_schedule" {

@@ -50,13 +50,19 @@ export async function runWithJobs<T>(
 async function dispatchOne(
   deps: Pick<RunnerDeps, "store" | "dispatcher" | "clock" | "logger">,
   job: Pick<Job, "id" | "runAt">,
+  /** Set when an earlier dispatch already failed: a job that still cannot be queued must be noticed. */
+  overdue = false,
 ): Promise<boolean> {
   try {
     await deps.dispatcher.dispatch(job);
     await deps.store.markDispatched(job.id, deps.clock.now());
     return true;
   } catch (err) {
-    deps.logger.warn({ err, jobId: job.id }, "job dispatch failed; the sweeper will retry");
+    if (overdue) {
+      deps.logger.error({ err, jobId: job.id, alert: "job_stuck" }, "job still cannot be queued");
+    } else {
+      deps.logger.warn({ err, jobId: job.id }, "job dispatch failed; the sweeper will retry");
+    }
     return false;
   }
 }
@@ -69,9 +75,63 @@ export async function sweepUndispatched(
   const cutoff = new Date(deps.clock.now().getTime() - opts.olderThanMs);
   let dispatched = 0;
   for (const job of await deps.store.listUndispatched(cutoff, opts.limit)) {
-    if (await dispatchOne(deps, job)) dispatched += 1;
+    if (await dispatchOne(deps, job, true)) dispatched += 1;
   }
   return dispatched;
+}
+
+/** A job nobody is working on any more becomes `failed`. The caller raises the alert after the commit. */
+function giveUp(store: JobStore, tx: Tx, job: Job): Job {
+  const failed: Job = {
+    ...job,
+    state:
+      job.state === "pending"
+        ? jobMachine.next("pending", "giveUp")
+        : jobMachine.next("running", "fail"),
+    leaseUntil: null,
+    lastError: "Abandoned",
+  };
+  store.put(tx, failed);
+  return failed;
+}
+
+/** Terminal failure: a log-based alert fires on this exact field (principle 8: failure → alert, never silent). */
+const alertFailed = (logger: Logger, job: Job, err?: unknown): void =>
+  logger.error(
+    { err, jobId: job.id, jobType: job.type, attempts: job.attempts, alert: "job_failed" },
+    "job failed permanently",
+  );
+
+const isLeased = (job: Job, now: Date): boolean =>
+  job.leaseUntil !== null && job.leaseUntil.getTime() > now.getTime();
+
+/**
+ * Scheduler-driven: the queue stops delivering after its last attempt, and a job it dropped would otherwise stay
+ * pending or running for ever without anybody hearing of it.
+ */
+export async function sweepAbandoned(
+  deps: Pick<RunnerDeps, "uow" | "store" | "clock" | "logger">,
+  opts: { olderThanMs: number; limit: number },
+): Promise<number> {
+  const now = deps.clock.now();
+  const cutoff = new Date(now.getTime() - opts.olderThanMs);
+  let failed = 0;
+  for (const { id } of await deps.store.listUnfinished(cutoff, opts.limit)) {
+    const abandoned = await deps.uow.run(async (tx) => {
+      const job = await deps.store.get(tx, id);
+      if (!job || job.state === "succeeded" || job.state === "failed") return undefined;
+      // Delayed work is not late, a leased job is being worked on, and an unqueued one is the other sweep's.
+      if (job.runAt >= cutoff || isLeased(job, now)) return undefined;
+      if (job.state === "pending" && (!job.dispatchedAt || job.dispatchedAt >= cutoff))
+        return undefined;
+      return giveUp(deps.store, tx, job);
+    });
+    if (abandoned) {
+      alertFailed(deps.logger, abandoned);
+      failed += 1;
+    }
+  }
+  return failed;
 }
 
 /**
@@ -79,14 +139,18 @@ export async function sweepUndispatched(
  * other worker, and an expired lease (crashed worker) is reclaimed. External calls happen outside any transaction.
  */
 export async function runJob(deps: RunnerDeps, jobId: string): Promise<RunOutcome> {
-  const claimed = await deps.uow.run(async (tx): Promise<{ job: Job } | RunOutcome> => {
+  type Claim = { job: Job } | { dropped: Job } | "skipped" | "retry";
+  const claimed = await deps.uow.run(async (tx): Promise<Claim> => {
     const job = await deps.store.get(tx, jobId);
     if (!job || job.state === "succeeded" || job.state === "failed") return "skipped";
     const now = deps.clock.now();
     let current = job;
     if (current.state === "running") {
-      if (current.leaseUntil !== null && current.leaseUntil.getTime() > now.getTime())
-        return "retry";
+      if (isLeased(current, now)) return "retry";
+      // Its worker died. Out of attempts, it is not started again: it may be what kills them.
+      if (current.attempts >= deps.maxAttempts) {
+        return { dropped: giveUp(deps.store, tx, current) };
+      }
       current = { ...current, state: jobMachine.next("running", "retry"), leaseUntil: null };
     }
     const started: Job = {
@@ -99,6 +163,10 @@ export async function runJob(deps: RunnerDeps, jobId: string): Promise<RunOutcom
     return { job: started };
   });
   if (typeof claimed === "string") return claimed;
+  if ("dropped" in claimed) {
+    alertFailed(deps.logger, claimed.dropped);
+    return "failed";
+  }
   const { job } = claimed;
 
   const handler = deps.handlers[job.type];
@@ -132,10 +200,6 @@ async function finish(
     deps.logger.warn({ err, jobId: job.id, attempt: job.attempts }, "job failed; will be retried");
     return "retry";
   }
-  // Terminal failure: a log-based alert fires on this exact field (principle 8: failure → alert, never silent).
-  deps.logger.error(
-    { err, jobId: job.id, jobType: job.type, attempts: job.attempts, alert: "job_failed" },
-    "job failed permanently",
-  );
+  alertFailed(deps.logger, job, err);
   return "failed";
 }

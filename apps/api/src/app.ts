@@ -35,6 +35,15 @@ export interface AppDeps {
 /** Every body this API takes is a short form. Operational limit (working assumption), far below Fastify's 1 MB. */
 const BODY_LIMIT_BYTES = 32 * 1024;
 
+/** gRPC statuses of a database that is busy or briefly unreachable: deadline, exhausted, aborted, unavailable. */
+const TRANSIENT_STORE_CODES = new Set<unknown>([4, 8, 10, 14]);
+
+/** Those are worth retrying, so they must not reach the client as a bug. */
+const classify = (error: unknown): unknown =>
+  TRANSIENT_STORE_CODES.has((error as { code?: unknown } | null)?.code)
+    ? new AppError("dependency_unavailable", "The service is busy, try again", { cause: error })
+    : error;
+
 /** Builds the single Cloud Run service. Modules register their routes here; dependencies arrive through `deps` (principle 20). */
 export function buildApp(deps: AppDeps): FastifyInstance {
   const logger: FastifyBaseLogger = deps.logger;
@@ -59,7 +68,8 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     sendProblem(new AppError("not_found", "Route not found"), req.id, reply),
   );
 
-  app.setErrorHandler((error: unknown, req, reply) => {
+  app.setErrorHandler((thrown: unknown, req, reply) => {
+    const error = classify(thrown);
     if (error instanceof AppError) {
       // Expected failures are warnings; a failing dependency is an error and keeps its cause (principle 23).
       if (toProblem(error, req.id).status >= 500) {

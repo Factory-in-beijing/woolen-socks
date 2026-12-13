@@ -12,6 +12,7 @@ import { RecordingDispatcher } from "../../src/shared/jobs/testing.ts";
 import {
   runJob,
   runWithJobs,
+  sweepAbandoned,
   sweepUndispatched,
   type RunnerDeps,
 } from "../../src/shared/jobs/runner.ts";
@@ -115,5 +116,21 @@ describe("transactional job record on Firestore (principles 7, 8)", () => {
       attempts: 1,
       lastError: null,
     });
+  });
+});
+
+describe("abandoned jobs on Firestore", () => {
+  it("finds a job the queue dropped and fails it once", async () => {
+    const { d, db } = deps();
+    // Dated long before every other test's jobs, so only this one is due.
+    const clock = fixedClock("2000-01-01T00:00:00Z");
+    const past = { ...d, clock };
+    const id = `payout:${uid()}`;
+    await runWithJobs(past, async (_tx, enqueue) => enqueue({ id, type: "payout", payload: {} }));
+    clock.advanceMs(7_200_000);
+    const opts = { olderThanMs: 3_600_000, limit: 10 };
+    expect(await sweepAbandoned(past, opts)).toBeGreaterThanOrEqual(1);
+    expect((await db.doc(`jobs/${id}`).get()).get("state")).toBe("failed");
+    expect(await sweepAbandoned(past, opts)).toBe(0);
   });
 });

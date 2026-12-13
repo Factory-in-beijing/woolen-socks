@@ -33,7 +33,7 @@ function setup(handlers: JobHandlers) {
       },
     },
     runner,
-    sweep: { olderThanMs: 1_000, limit: 10 },
+    sweep: { olderThanMs: 1_000, abandonedAfterMs: 60_000, limit: 10 },
   };
   return { app: buildApp({ clock, logger, internalJobs }), runner, store, clock };
 }
@@ -98,7 +98,7 @@ describe("/internal/jobs", () => {
     );
     clock.advanceMs(5_000);
     const res = await app.inject({ method: "POST", url: "/internal/jobs/sweep", headers: auth });
-    expect(res.json()).toEqual({ dispatched: 1 });
+    expect(res.json()).toEqual({ dispatched: 1, failed: 0 });
     expect(store.all()[0]?.dispatchedAt).not.toBeNull();
   });
 });
