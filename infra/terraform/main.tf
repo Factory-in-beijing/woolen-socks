@@ -1,4 +1,5 @@
-# Minimal infra (Ops: "Terraform (minimal): Cloud Run, Tasks, Scheduler, IAM"). Firestore rules/indexes go through the Firebase CLI.
+# Minimal infra (Ops: "Terraform (minimal): Cloud Run, Tasks, Scheduler, IAM").
+# Firestore rules, indexes and TTL policies go through the Firebase CLI (firestore.indexes.json).
 resource "google_project_service" "apis" {
   for_each = toset([
     "run.googleapis.com",
@@ -8,6 +9,11 @@ resource "google_project_service" "apis" {
     "artifactregistry.googleapis.com",
     "firestore.googleapis.com",
     "identitytoolkit.googleapis.com",
+    "cloudresourcemanager.googleapis.com", # reading the project number below
+    "iam.googleapis.com",
+    "cloudbuild.googleapis.com",
+    "logging.googleapis.com",
+    "monitoring.googleapis.com",
   ])
   service            = each.value
   disable_on_destroy = false
@@ -145,6 +151,11 @@ resource "google_cloud_run_v2_service" "api" {
           value = env.value
         }
       }
+      # Browsers may call the API only from these origins; the phone apps need none.
+      env {
+        name  = "CORS_ORIGINS"
+        value = join(",", var.web_origins)
+      }
       env {
         name  = "LEARNING_SAMPLE_CONTENT"
         value = tostring(var.learning_sample_content)
@@ -186,15 +197,6 @@ resource "google_cloud_scheduler_job" "job_sweep" {
     }
   }
   depends_on = [google_project_service.apis]
-}
-
-# Idempotency records expire by TTL policy (the app also ignores expired records, as TTL deletion can lag).
-resource "google_firestore_field" "idempotency_ttl" {
-  collection = "idempotency"
-  field      = "expiresAt"
-  ttl_config {}
-  index_config {} # exempt from indexing: TTL fields do not need it and it avoids hot index writes
-  depends_on = [google_firestore_database.default]
 }
 
 # Failure -> alert (principle 8): permanently failed jobs log {"alert":"job_failed"}; a log metric counts them.
@@ -272,13 +274,4 @@ resource "google_monitoring_alert_policy" "api_latency" {
     }
   }
   notification_channels = [for c in google_monitoring_notification_channel.email : c.id]
-}
-
-# Sign-up and password-reset codes are temporary: deleted after `purgeAt`.
-resource "google_firestore_field" "phone_verification_ttl" {
-  project    = var.project_id
-  database   = google_firestore_database.default.name
-  collection = "phoneVerifications"
-  field      = "purgeAt"
-  ttl_config {}
 }
