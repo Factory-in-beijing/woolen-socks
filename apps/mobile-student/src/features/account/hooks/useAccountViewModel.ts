@@ -8,6 +8,9 @@ import { setLicenceCategory, useLicenceCategory } from "@/state/licenceCategory"
 import { setReminders, useReminders } from "@/state/reminders";
 import { useDisclosure } from "@/hooks/useDisclosure";
 import { signOut } from "@/services/session";
+import { daysSummary, pad2 } from "@/lib/reminders";
+import { useProfile } from "./useProfile";
+import { strings } from "../strings";
 
 /** How long the "Tap again to log out" confirmation stays before it resets. */
 const LOGOUT_CONFIRM_MS = 4000;
@@ -15,6 +18,7 @@ const LOGOUT_CONFIRM_MS = 4000;
 const RING_CIRCUMFERENCE = 194.8;
 
 export function useAccountViewModel() {
+  const profile = useProfile();
   const category = useLicenceCategory();
   const reminders = useReminders();
   const categorySheet = useDisclosure();
@@ -31,6 +35,9 @@ export function useAccountViewModel() {
   const currentLesson = at(at(sampleModules, completedModules).lessons, videosWatchedInModule);
 
   return {
+    ...profile,
+    remindDays: reminders.on ? daysSummary(reminders.days) : strings.account.remindersOff,
+    remindTime: reminders.on ? `${pad2(reminders.hour)}:${pad2(reminders.minute)}` : "",
     pct: `${Math.round((watched / total) * 100)}%`,
     ringDash: ((watched / total) * RING_CIRCUMFERENCE).toFixed(1),
     watched: String(watched),
@@ -41,7 +48,6 @@ export function useAccountViewModel() {
     remindOn: reminders.on,
     remindTrack: reminders.on ? "#12A06A" : "#D7DBEC",
     remindJustify: reminders.on ? ("flex-end" as const) : ("flex-start" as const),
-    remindSub: reminders.on ? "Every day at 19:00" : "Off",
     remindToggle: () => setReminders({ ...reminders, on: !reminders.on }),
     confirm: confirmLogout,
     notConfirm: !confirmLogout,

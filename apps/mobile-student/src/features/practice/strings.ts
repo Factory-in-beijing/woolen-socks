@@ -57,8 +57,7 @@ export const strings = {
     leaveTest: "Leave test",
     testOver: "Test over",
     thatWasYour: "That was your",
-    n6thMistake: "6th mistake",
-    theExamAllows5: ". The exam allows 5, so this attempt ends here and counts as failed.",
+    theExamAllowsMax: ". The exam allows {max}, so this attempt ends here and counts as failed.",
     seeResult: "See result",
   },
   roadSigns: {
@@ -127,7 +126,7 @@ export const strings = {
   },
   testResult: {
     testResult: "Test result",
-    of30: "of 30",
+    ofTotal: "of {total}",
     mistakesToReview: "Mistakes to review",
     tapToSeeWhy: "tap to see why",
     you: "You:",
@@ -135,7 +134,7 @@ export const strings = {
   },
   testResultFailed: {
     testResult: "Test result",
-    of30: "of 30",
+    ofTotal: "of {total}",
     mistakesToReview: "Mistakes to review",
     tapToSeeWhy: "tap to see why",
     you: "You:",
