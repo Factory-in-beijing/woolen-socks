@@ -212,7 +212,7 @@ export function QuickTestRunScreen() {
             <Text style={styles.text12}>{s.testOver}</Text>
             <Text style={styles.text14}>
               {s.thatWasYour} <Text style={styles.text15}>{`${vm.overLimitOrdinal} mistake`}</Text>
-              {s.theExamAllows5.replace("{max}", vm.maxMist)}
+              {s.theExamAllowsMax.replace("{max}", vm.maxMist)}
             </Text>
             <CtaButton label={s.seeResult} onPress={() => router.replace("/test-result-failed")} />
           </View>

@@ -28,8 +28,6 @@ export async function answerQuickTest(
       deps.quickTests.save(tx, current);
       return err(new AppError("invalid_transition", "Time is up"));
     }
-    const progress = await deps.progress.tickets(tx, student, current.category);
-
     const answered = answerQuestion(current, input.number, input.choice, now);
     if (!answered.ok) return answered;
     const { test, isNew } = answered.value;
@@ -38,14 +36,10 @@ export async function answerQuickTest(
     const correct = question.right === input.choice;
 
     if (isNew) {
+      const record = await deps.progress.ticket(tx, student, test.category, question.id);
+      const next = recordAnswer(record.entry, correct, deps.rules.mistakes.rightInARowToClear);
       deps.quickTests.save(tx, test);
-      const rightInARow = deps.rules.mistakes.rightInARowToClear;
-      deps.progress.saveTickets(
-        tx,
-        student,
-        test.category,
-        recordAnswer(progress, String(question.id), correct, rightInARow),
-      );
+      deps.progress.saveTicket(tx, student, test.category, record, next);
     }
     return result(test, correct, question);
   });

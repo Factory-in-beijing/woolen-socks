@@ -7,6 +7,7 @@ import { font } from "@/theme/fonts";
 import { ScreenFrame } from "@/components/ScreenFrame";
 import * as art from "../art/testResult.art";
 import { strings } from "../strings";
+import { quickTestDefinition } from "../definition";
 
 const s = strings.testResult;
 
@@ -40,7 +41,9 @@ export function TestResultScreen({ outcome = "passed" }: { outcome?: TestOutcome
         />
         <View style={styles.box3}>
           <Text style={styles.text}>{vm.okN}</Text>
-          <Text style={styles.text2}>{s.of30}</Text>
+          <Text style={styles.text2}>
+            {s.ofTotal.replace("{total}", String(quickTestDefinition.questionCount))}
+          </Text>
         </View>
         <View style={styles.box4}>
           <View style={[styles.box5, { backgroundColor: vm.chipBg }]}>

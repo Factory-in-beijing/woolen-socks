@@ -1,7 +1,7 @@
 import type { ZodError } from "zod";
 import { ERROR_RETRYABLE, ERROR_STATUS, type ErrorCode, type Problem } from "@drivenet/schemas";
 
-type FieldError = { path: string; message: string };
+export type FieldError = { path: string; message: string };
 
 /**
  * The only error type use cases throw on purpose (principle 13).
@@ -39,6 +39,7 @@ const TITLES: Readonly<Record<ErrorCode, string>> = {
   hold_expired: "Hold expired",
   invalid_transition: "Invalid transition",
   idempotency_conflict: "Idempotency conflict",
+  idempotency_mismatch: "Idempotency mismatch",
   version_mismatch: "Version mismatch",
   rate_limited: "Rate limited",
   dependency_unavailable: "Dependency unavailable",

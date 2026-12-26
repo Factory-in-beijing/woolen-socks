@@ -33,7 +33,7 @@ export function EditProfileScreen() {
           <View style={styles.section}>
             <View style={styles.box4}>
               <View style={styles.box5}>
-                <Text style={styles.label}>{s.nb}</Text>
+                <Text style={styles.label}>{vm.initials}</Text>
               </View>
               <Pressable
                 style={styles.button}
@@ -50,7 +50,7 @@ export function EditProfileScreen() {
             <View style={styles.box6}>
               <Text style={styles.text3}>{s.firstAndLastName}</Text>
               <View style={styles.box7}>
-                <Text style={styles.text4}>{s.ninoBeridze}</Text>
+                <Text style={styles.text4}>{vm.fullName}</Text>
                 <View style={styles.box8} />
               </View>
             </View>
@@ -58,7 +58,7 @@ export function EditProfileScreen() {
               <Text style={styles.text3}>{s.phoneNumber}</Text>
               <View style={styles.box9}>
                 <View style={styles.box10}>
-                  <Text style={styles.label2}>{s.n9955551234}</Text>
+                  <Text style={styles.label2}>{vm.phone}</Text>
                 </View>
                 <View style={styles.box11}>
                   <SvgXml xml={art.art4} width={10} height={10} />

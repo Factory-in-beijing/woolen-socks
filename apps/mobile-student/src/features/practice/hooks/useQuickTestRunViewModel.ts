@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { font } from "@/theme/fonts";
 import { quickTestDefinition } from "../definition";
+import { secondsLeft } from "../domain/quickTest";
 import { at } from "@/lib/collections";
 
 type Scene = "stop" | "cross";
@@ -69,15 +70,19 @@ export function useQuickTestRunViewModel() {
   const [seen, setSeen] = useState(START.seen);
   const [quitOpen, setQuitOpen] = useState(false);
   const [ended, setEnded] = useState(false);
-  const [elapsed, setElapsed] = useState(START.elapsedSeconds);
+  const [startedAt] = useState(() => Date.now() - START.elapsedSeconds * 1000);
+  const [now, setNow] = useState(() => Date.now());
   const endTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const limitSeconds = timeLimitMinutes * 60;
+  const left = secondsLeft(startedAt, now, limitSeconds);
+  const timeUp = left === 0;
   useEffect(() => {
     // What happens when time runs out is not defined yet (open question): the clock simply stops at 00:00.
-    const id = setInterval(() => setElapsed((e) => Math.min(limitSeconds, e + 1)), TICK_MS);
+    if (timeUp) return;
+    const id = setInterval(() => setNow(Date.now()), TICK_MS);
     return () => clearInterval(id);
-  }, [limitSeconds]);
+  }, [timeUp]);
   useEffect(() => () => clearTimeout(endTimer.current), []);
 
   const current = questionAt(question);
@@ -99,7 +104,6 @@ export function useQuickTestRunViewModel() {
     setSeen(Math.max(seen, n));
   };
 
-  const left = limitSeconds - elapsed;
   const finishing = answered && allDone;
 
   return {

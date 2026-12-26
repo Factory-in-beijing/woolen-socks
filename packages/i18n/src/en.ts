@@ -24,6 +24,7 @@ export const en = {
     hold_expired: "Your reservation expired. Please choose again",
     invalid_transition: "This action isn't possible right now",
     idempotency_conflict: "This request is already being processed",
+    idempotency_mismatch: "Something went wrong. Please try again",
     version_mismatch: "This data has changed. Please refresh the page",
     rate_limited: "Too many requests. Please try again later",
     dependency_unavailable: "The service is temporarily unavailable. Please try again",

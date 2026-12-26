@@ -3,6 +3,33 @@ import tseslint from "typescript-eslint";
 import prettier from "eslint-config-prettier";
 import reactHooks from "eslint-plugin-react-hooks";
 
+const AMBIENT_CLOCK = [
+  "NewExpression[callee.name='Date'][arguments.length=0]",
+  "CallExpression[callee.object.name='Date'][callee.property.name='now']",
+].map((selector) => ({
+  selector,
+  message: "Principle 14: do not read the ambient clock; inject `Clock` and call clock.now().",
+}));
+
+const FREE_STATUS_UPDATE = [
+  "AssignmentExpression > MemberExpression.left[property.name=/^(status|state)$/]",
+  "ObjectExpression:has(> SpreadElement) > Property[key.name=/^(status|state)$/][value.type='Literal']",
+].map((selector) => ({
+  selector,
+  message: "Principle 9: a status changes only through its state machine (`machine.next`).",
+}));
+
+const BARE_ERROR = {
+  selector: "ThrowStatement > NewExpression[callee.name='Error']",
+  message: "Principle 13: model expected failures as AppError (problem+json), not `new Error`.",
+};
+
+// Rethrowing a caught error is fine; starting one is not.
+const BUSINESS_THROW = {
+  selector: "ThrowStatement > NewExpression",
+  message: "Principle 13: an expected failure is a value here; return err(new AppError(...)).",
+};
+
 export default tseslint.config(
   {
     ignores: [
@@ -40,21 +67,7 @@ export default tseslint.config(
     // Principle 14: time is injected (Clock). No ambient clock in the API except the Clock implementation itself.
     files: ["apps/api/src/**/*.ts"],
     ignores: ["apps/api/src/shared/clock.ts", "**/*.test.ts", "**/testing.ts"],
-    rules: {
-      "no-restricted-syntax": [
-        "error",
-        {
-          selector: "NewExpression[callee.name='Date'][arguments.length=0]",
-          message:
-            "Principle 14: do not read the ambient clock; inject `Clock` and call clock.now().",
-        },
-        {
-          selector: "CallExpression[callee.object.name='Date'][callee.property.name='now']",
-          message:
-            "Principle 14: do not read the ambient clock; inject `Clock` and call clock.now().",
-        },
-      ],
-    },
+    rules: { "no-restricted-syntax": ["error", ...AMBIENT_CLOCK, ...FREE_STATUS_UPDATE] },
   },
   {
     // Principle 13: an expected business failure is an AppError (problem+json), never a bare Error.
@@ -62,22 +75,34 @@ export default tseslint.config(
     files: ["apps/api/src/modules/**/*.ts"],
     ignores: ["**/*.test.ts"],
     rules: {
-      "no-restricted-syntax": [
+      "no-restricted-syntax": ["error", ...AMBIENT_CLOCK, ...FREE_STATUS_UPDATE, BARE_ERROR],
+    },
+  },
+  {
+    files: ["apps/api/src/modules/*/{domain,application}/**/*.ts"],
+    ignores: ["**/*.test.ts"],
+    rules: {
+      "no-restricted-syntax": ["error", ...AMBIENT_CLOCK, ...FREE_STATUS_UPDATE, BUSINESS_THROW],
+    },
+  },
+  {
+    // Principle 4: apps reach data only through the API. Firebase Auth is the one client SDK in use.
+    files: [
+      "apps/web/**/*.{ts,tsx}",
+      "apps/mobile-student/**/*.{ts,tsx}",
+      "packages/**/*.{ts,tsx}",
+    ],
+    rules: {
+      "no-restricted-imports": [
         "error",
         {
-          selector: "ThrowStatement > NewExpression[callee.name='Error']",
-          message:
-            "Principle 13: model expected failures as AppError (problem+json), not `new Error`.",
-        },
-        {
-          selector: "NewExpression[callee.name='Date'][arguments.length=0]",
-          message:
-            "Principle 14: do not read the ambient clock; inject `Clock` and call clock.now().",
-        },
-        {
-          selector: "CallExpression[callee.object.name='Date'][callee.property.name='now']",
-          message:
-            "Principle 14: do not read the ambient clock; inject `Clock` and call clock.now().",
+          patterns: [
+            {
+              regex: "^(@firebase|firebase|@react-native-firebase)/(firestore|database|storage)",
+              message:
+                "Principle 4: clients never touch the database or files directly; use the API.",
+            },
+          ],
         },
       ],
     },

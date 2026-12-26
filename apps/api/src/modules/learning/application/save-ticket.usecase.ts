@@ -11,9 +11,9 @@ export async function saveTicket(
   const ticket = deps.catalog.ticket(input.id);
   if (!ticket) return err(new AppError("not_found", "Ticket not found"));
   return deps.uow.run(async (tx) => {
-    const progress = await deps.progress.tickets(tx, student, ticket.category);
-    const next = mark(progress, String(ticket.id), { saved: input.saved });
-    deps.progress.saveTickets(tx, student, ticket.category, next);
+    const record = await deps.progress.ticket(tx, student, ticket.category, ticket.id);
+    const next = mark(record.entry, { saved: input.saved });
+    deps.progress.saveTicket(tx, student, ticket.category, record, next);
     return ok({ saved: input.saved });
   });
 }

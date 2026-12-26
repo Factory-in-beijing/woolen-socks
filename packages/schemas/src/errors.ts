@@ -12,8 +12,10 @@ export const ERROR_CODES = [
   "slot_taken",
   "hold_expired",
   "invalid_transition",
-  // Not in the document's list: same Idempotency-Key reused with a different request, or still in flight.
+  // Not in the document's list: the first request with this Idempotency-Key is still in flight (409)...
   "idempotency_conflict",
+  // ...or the key was already used for a different request (422, guide §5.5).
+  "idempotency_mismatch",
   "version_mismatch",
   "rate_limited",
   "dependency_unavailable",
@@ -33,6 +35,7 @@ export const ERROR_STATUS: Readonly<Record<ErrorCode, number>> = {
   hold_expired: 409,
   invalid_transition: 409,
   idempotency_conflict: 409,
+  idempotency_mismatch: 422,
   version_mismatch: 412,
   rate_limited: 429,
   dependency_unavailable: 503,
@@ -50,6 +53,7 @@ export const ERROR_RETRYABLE: Readonly<Record<ErrorCode, boolean>> = {
   hold_expired: false,
   invalid_transition: false,
   idempotency_conflict: false,
+  idempotency_mismatch: false,
   version_mismatch: false,
   rate_limited: false,
   dependency_unavailable: true,

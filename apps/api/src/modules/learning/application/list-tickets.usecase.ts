@@ -18,9 +18,16 @@ export async function listTickets(
     .filter((t) => t.id > query.afterId)
     .filter((t) => query.topicIds.length === 0 || query.topicIds.includes(t.topicId));
   const page = matching.slice(0, query.limit);
-  const progress = await deps.uow.read((tx) => deps.progress.tickets(tx, student, query.category));
+  const entries = await deps.uow.read((tx) =>
+    deps.progress.ticketEntries(
+      tx,
+      student,
+      query.category,
+      page.map((t) => t.id),
+    ),
+  );
   return ok({
-    items: page.map((t) => ticketView(t, progress.entries[String(t.id)])),
+    items: page.map((t) => ticketView(t, entries[String(t.id)])),
     nextId: matching.length > page.length ? (page.at(-1)?.id ?? null) : null,
   });
 }

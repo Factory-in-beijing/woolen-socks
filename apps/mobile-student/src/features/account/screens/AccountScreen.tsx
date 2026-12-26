@@ -35,11 +35,11 @@ export function AccountScreen() {
         <View style={styles.box2}>
           <View style={styles.section}>
             <View style={styles.box3}>
-              <Text style={styles.label2}>{s.nb}</Text>
+              <Text style={styles.label2}>{vm.initials}</Text>
             </View>
             <View style={styles.box4}>
-              <Text style={styles.text}>{s.ninoBeridze}</Text>
-              <Text style={styles.text2}>{s.n9955551234}</Text>
+              <Text style={styles.text}>{vm.fullName}</Text>
+              <Text style={styles.text2}>{vm.phone}</Text>
             </View>
           </View>
           <Pressable
@@ -98,9 +98,9 @@ export function AccountScreen() {
                 </View>
                 <View style={styles.box4}>
                   <Text style={styles.text12}>{s.reminders}</Text>
-                  <Text style={styles.text13}>{s.everyDay}</Text>
+                  <Text style={styles.text13}>{vm.remindDays}</Text>
                 </View>
-                <Text style={styles.text14}>{s.n1900}</Text>
+                <Text style={styles.text14}>{vm.remindTime}</Text>
                 <SvgXml xml={art.art12} width={16} height={16} />
               </Pressable>
             </View>

@@ -15,14 +15,9 @@ export async function answerTicket(
   if (!ticket) return err(new AppError("not_found", "Ticket not found"));
   const correct = ticket.right === input.choice;
   return deps.uow.run(async (tx) => {
-    const progress = await deps.progress.tickets(tx, student, ticket.category);
-    const next = recordAnswer(
-      progress,
-      String(ticket.id),
-      correct,
-      deps.rules.mistakes.rightInARowToClear,
-    );
-    deps.progress.saveTickets(tx, student, ticket.category, next);
+    const record = await deps.progress.ticket(tx, student, ticket.category, ticket.id);
+    const next = recordAnswer(record.entry, correct, deps.rules.mistakes.rightInARowToClear);
+    deps.progress.saveTicket(tx, student, ticket.category, record, next);
     return ok({ correct, rightChoice: ticket.right, explanation: three(ticket.explanation) });
   });
 }

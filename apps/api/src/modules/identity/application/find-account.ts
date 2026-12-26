@@ -9,7 +9,7 @@ export async function findAccount(
 ): Promise<{ id?: PrincipalId; profile?: Profile }> {
   const id = await deps.identity.findByPhone(phone);
   if (!id) return {};
-  const profile = await deps.uow.run((tx) => deps.profiles.get(tx, id));
+  const profile = await deps.uow.read((tx) => deps.profiles.get(tx, id));
   if (!profile) return { id };
   if (profile.phone === phone) return { id, profile };
   // The provider lets a signed-in user change their own login address. An account must not take over another

@@ -24,12 +24,12 @@ describe("contract consistency", () => {
     ]);
   });
 
-  it("requires Idempotency-Key on every POST/PUT operation", () => {
+  it("requires Idempotency-Key on every write operation", () => {
     const doc = parse(readFileSync(new URL("../openapi/v1.yaml", import.meta.url), "utf8"));
     for (const [path, item] of Object.entries<Record<string, { parameters?: { $ref?: string }[] }>>(
       doc.paths,
     )) {
-      for (const method of ["post", "put"]) {
+      for (const method of ["post", "put", "patch", "delete"]) {
         const op = item[method];
         if (op) {
           const refs = (op.parameters ?? []).map((p) => p.$ref);

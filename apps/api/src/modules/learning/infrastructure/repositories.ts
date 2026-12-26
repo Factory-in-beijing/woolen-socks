@@ -1,4 +1,4 @@
-import type { Firestore, Timestamp } from "firebase-admin/firestore";
+import { FieldPath, type Firestore, type Timestamp } from "firebase-admin/firestore";
 import type { LicenceCategory } from "@drivenet/schemas";
 import type { Clock } from "../../../shared/clock.ts";
 import type { PrincipalId } from "../../../shared/domain/ids.ts";
@@ -6,7 +6,7 @@ import type { Tx } from "../../../shared/domain/tx.ts";
 import { firestore } from "../../../shared/infrastructure/firebase.ts";
 import { asFirestoreTx } from "../../../shared/infrastructure/firestore-uow.ts";
 import type { ActivePointer, ProgressRepository, QuickTestRepository } from "../domain/ports.ts";
-import { emptyProgress, type Progress } from "../domain/progress.ts";
+import { emptyProgress, type Entry, type EntryRecord, type Progress } from "../domain/progress.ts";
 import {
   correctCount,
   mistakeCount,
@@ -185,6 +185,46 @@ export class FirestoreProgressRepository implements ProgressRepository {
     });
   }
 
+  private async readEntry(
+    tx: Tx,
+    ref: FirebaseFirestore.DocumentReference,
+    key: string,
+  ): Promise<EntryRecord> {
+    // A FieldPath, because a sign code may contain dots.
+    const path = new FieldPath("entries", key);
+    const [snapshot] = await asFirestoreTx(tx).getAll(ref, { fieldMask: [path, "version"] });
+    return {
+      key,
+      entry: snapshot?.get(path) as Entry | undefined,
+      version: (snapshot?.get("version") as number | undefined) ?? 0,
+    };
+  }
+
+  /** Merges one entry into the record; every other entry is left as it is. */
+  private writeEntry(
+    tx: Tx,
+    ref: FirebaseFirestore.DocumentReference,
+    userId: PrincipalId,
+    record: EntryRecord,
+    next: Entry,
+  ): void {
+    const now = this.clock.now();
+    asFirestoreTx(tx).set(
+      ref,
+      {
+        id: ref.id,
+        userId,
+        workspaceId: null,
+        schemaVersion: 1,
+        entries: { [record.key]: next },
+        version: record.version + 1,
+        ...(record.version === 0 ? { createdAt: now } : {}),
+        updatedAt: now,
+      },
+      { merge: true },
+    );
+  }
+
   tickets(tx: Tx, userId: PrincipalId, category: LicenceCategory): Promise<Progress> {
     return this.read(tx, this.ticketRef(userId, category));
   }
@@ -197,8 +237,45 @@ export class FirestoreProgressRepository implements ProgressRepository {
     return this.read(tx, this.signRef(userId));
   }
 
-  saveSigns(tx: Tx, userId: PrincipalId, progress: Progress): void {
-    this.write(tx, this.signRef(userId), userId, progress);
+  async ticketEntries(
+    tx: Tx,
+    userId: PrincipalId,
+    category: LicenceCategory,
+    ticketIds: readonly number[],
+  ): Promise<Progress["entries"]> {
+    if (ticketIds.length === 0) return {};
+    const fieldMask = ticketIds.map((id) => new FieldPath("entries", String(id)));
+    const [snapshot] = await asFirestoreTx(tx).getAll(this.ticketRef(userId, category), {
+      fieldMask,
+    });
+    return (snapshot?.get("entries") as Progress["entries"] | undefined) ?? {};
+  }
+
+  ticket(
+    tx: Tx,
+    userId: PrincipalId,
+    category: LicenceCategory,
+    ticketId: number,
+  ): Promise<EntryRecord> {
+    return this.readEntry(tx, this.ticketRef(userId, category), String(ticketId));
+  }
+
+  saveTicket(
+    tx: Tx,
+    userId: PrincipalId,
+    category: LicenceCategory,
+    record: EntryRecord,
+    next: Entry,
+  ): void {
+    this.writeEntry(tx, this.ticketRef(userId, category), userId, record, next);
+  }
+
+  sign(tx: Tx, userId: PrincipalId, code: string): Promise<EntryRecord> {
+    return this.readEntry(tx, this.signRef(userId), code);
+  }
+
+  saveSign(tx: Tx, userId: PrincipalId, record: EntryRecord, next: Entry): void {
+    this.writeEntry(tx, this.signRef(userId), userId, record, next);
   }
 }
 
