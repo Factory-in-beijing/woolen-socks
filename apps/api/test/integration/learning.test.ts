@@ -177,6 +177,16 @@ describe("tickets, mistakes and saved lists against the emulators", () => {
     expect(second.nextCursor).toBeNull();
   });
 
+  it("keeps every answer when several arrive at once", async () => {
+    const who = await student();
+    await Promise.all(
+      [1, 2, 3, 4].map((id) =>
+        who.post(`/v1/learning/tickets/${id}/answers`, { choice: rightFor(id) }),
+      ),
+    );
+    expect((await who.get("/v1/learning/progress")).body).toMatchObject({ right: 4, wrong: 0 });
+  });
+
   it("summarises progress; reset keeps saved tickets", async () => {
     const who = await student();
     await who.post("/v1/learning/tickets/1/answers", { choice: rightFor(1) });

@@ -174,6 +174,29 @@ describe("runner is idempotent and fails loudly (principles 6, 8, 22)", () => {
   });
 });
 
+describe("a worker that outlives its lease", () => {
+  it("cannot undo the result of the worker that took the job over", async () => {
+    let failFirst: (error: Error) => void = () => undefined;
+    let calls = 0;
+    const s = setup({
+      payout: () => {
+        calls += 1;
+        return calls === 1
+          ? new Promise<void>((_, reject) => (failFirst = reject))
+          : Promise.resolve();
+      },
+    });
+    await enqueueOne(s);
+    const slow = runJob(s.deps, "payout:lesson-1");
+    await new Promise((r) => setTimeout(r, 5));
+    s.clock.advanceMs(61_000);
+    expect(await runJob(s.deps, "payout:lesson-1")).toBe("done");
+    failFirst(new Error("timeout"));
+    expect(await slow).toBe("skipped");
+    expect(s.store.all()[0]).toMatchObject({ state: "succeeded", attempts: 2 });
+  });
+});
+
 describe("jobs that would otherwise stay unfinished for ever (principle 8: never silent)", () => {
   const alerts = (s: ReturnType<typeof setup>) =>
     s.lines.filter((line) => line.includes('"alert":"job_failed"'));

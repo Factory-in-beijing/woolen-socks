@@ -67,7 +67,7 @@ describe("withIdempotency (principle 6)", () => {
     await expect(
       withIdempotency(store, scope, { slot: 2 }, async () => ({ status: 200, body: {} })),
     ).rejects.toMatchObject({
-      code: "idempotency_conflict",
+      code: "idempotency_mismatch",
     });
   });
 
@@ -105,6 +105,34 @@ describe("withIdempotency (principle 6)", () => {
       code: "slot_taken",
     });
     expect(runs).toBe(1);
+  });
+
+  it("a replayed failure still says which field was wrong and why", async () => {
+    const store = new InMemoryIdempotencyStore();
+    const fieldErrors = [{ path: "phone", message: "already_registered" }];
+    const run = async () => {
+      throw new AppError("validation_failed", "Request validation failed", { fieldErrors });
+    };
+    for (const attempt of ["first", "replay"]) {
+      await expect(withIdempotency(store, scope, {}, run), attempt).rejects.toMatchObject({
+        code: "validation_failed",
+        fieldErrors,
+      });
+    }
+  });
+
+  it('"wait a little" is not remembered: the same key works once the wait is over', async () => {
+    const store = new InMemoryIdempotencyStore();
+    let runs = 0;
+    const run = async () => {
+      runs += 1;
+      if (runs === 1) throw new AppError("rate_limited", "Wait before asking for another code");
+      return { status: 202, body: "sent" };
+    };
+    await expect(withIdempotency(store, scope, {}, run)).rejects.toMatchObject({
+      code: "rate_limited",
+    });
+    expect(await withIdempotency(store, scope, {}, run)).toEqual({ status: 202, body: "sent" });
   });
 
   it("outages and bugs are not stored: the same key may be retried", async () => {

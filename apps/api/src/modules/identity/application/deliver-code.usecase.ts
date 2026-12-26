@@ -5,7 +5,7 @@ import type { IdentityDeps } from "./deps.ts";
 export const deliverCode =
   (deps: IdentityDeps): JobHandler =>
   async (payload, { aggregateId: key }) => {
-    const current = await deps.uow.run((tx) => deps.verifications.get(tx, key));
+    const current = await deps.uow.read((tx) => deps.verifications.get(tx, key));
     if (!current || current.sentAt.getTime() !== payload["sentAt"]) return;
     const code = deps.codes.code(current.phone, current.sentAt);
     await deps.sms.send(current.phone, deps.rules.smsText(code));

@@ -19,6 +19,7 @@ describe("error model (principle 13)", () => {
       hold_expired: 409,
       invalid_transition: 409,
       idempotency_conflict: 409,
+      idempotency_mismatch: 422,
       version_mismatch: 412,
       rate_limited: 429,
       dependency_unavailable: 503,

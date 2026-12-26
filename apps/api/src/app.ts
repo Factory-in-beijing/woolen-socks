@@ -36,6 +36,9 @@ export interface AppDeps {
 /** Every body this API takes is a short form. Operational limit (working assumption), far below Fastify's 1 MB. */
 const BODY_LIMIT_BYTES = 32 * 1024;
 
+/** When to ask again about a request that is still running. Operational hint (working assumption). */
+const IN_PROGRESS_RETRY_SECONDS = 1;
+
 /** gRPC statuses of a database that is busy or briefly unreachable: deadline, exhausted, aborted, unavailable. */
 const TRANSIENT_STORE_CODES = new Set<unknown>([4, 8, 10, 14]);
 
@@ -63,6 +66,9 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 
   const sendProblem = (error: unknown, traceId: string, reply: FastifyReply) => {
     const problem = toProblem(error, traceId);
+    if (problem.code === "idempotency_conflict") {
+      reply.header("retry-after", IN_PROGRESS_RETRY_SECONDS);
+    }
     return reply.status(problem.status).type("application/problem+json").send(problem);
   };
 

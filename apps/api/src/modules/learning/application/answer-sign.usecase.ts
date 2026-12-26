@@ -14,9 +14,9 @@ export async function answerSign(
   }
   const correct = input.code === input.chosenCode;
   return deps.uow.run(async (tx) => {
-    const progress = await deps.progress.signs(tx, student);
+    const record = await deps.progress.sign(tx, student, input.code);
     const rightInARow = deps.rules.mistakes.rightInARowToClear;
-    deps.progress.saveSigns(tx, student, recordAnswer(progress, input.code, correct, rightInARow));
+    deps.progress.saveSign(tx, student, record, recordAnswer(record.entry, correct, rightInARow));
     return ok({ correct });
   });
 }

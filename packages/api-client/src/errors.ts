@@ -34,6 +34,7 @@ const BEHAVIOR: Readonly<Record<ErrorCode, UiBehavior>> = {
   hold_expired: { kind: "restart_selection" },
   invalid_transition: { kind: "reload" },
   idempotency_conflict: { kind: "check_status" },
+  idempotency_mismatch: { kind: "contact_support" },
   version_mismatch: { kind: "reload" },
   rate_limited: { kind: "slow_down" },
   dependency_unavailable: { kind: "retry" },

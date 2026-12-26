@@ -75,6 +75,27 @@ describe("HTTP skeleton", () => {
 });
 
 describe("logging (principle 15, 23)", () => {
+  it("tells a client whose first request is still running when to ask again", async () => {
+    const logger = createLogger({ level: "silent" });
+    const app = buildApp({ clock: fixedClock("2026-11-08T17:00:00Z"), logger });
+    app.get("/v1/_test/busy", async () => {
+      throw new AppError("idempotency_conflict", "still running");
+    });
+    const res = await app.inject({ method: "GET", url: "/v1/_test/busy" });
+    expect([res.statusCode, res.headers["retry-after"]]).toEqual([409, "1"]);
+  });
+
+  it("keeps the code of a failure in the log, but never a one-time code", () => {
+    const lines: string[] = [];
+    const destination = new Writable({ write: (c, _e, cb) => (lines.push(String(c)), cb()) });
+    const logger = createLogger({ destination });
+    logger.error({ err: Object.assign(new Error("x"), { code: 14 }), login: { code: "123456" } });
+    expect(JSON.parse(lines.join(""))).toMatchObject({
+      err: { code: "[redacted]", errorCode: 14 },
+      login: { code: "[redacted]" },
+    });
+  });
+
   it("writes structured logs with traceId and redacts credentials/PII", async () => {
     const lines: string[] = [];
     const sink = new Writable({

@@ -1,4 +1,4 @@
-import { pino, type DestinationStream, type Logger } from "pino";
+import { pino, stdSerializers, type DestinationStream, type Logger } from "pino";
 
 export type { Logger };
 
@@ -15,6 +15,15 @@ const SENSITIVE_KEYS = [
   "cookie",
 ];
 
+/**
+ * `code` is redacted everywhere because it may be a one-time code, but a failure's own code (a gRPC status, "auth/…")
+ * is what diagnoses an outage: it is logged as `errorCode`.
+ */
+const serializeError = (error: Error & { code?: unknown }) => ({
+  ...stdSerializers.err(error),
+  errorCode: (error as typeof error | null | undefined)?.code,
+});
+
 export interface LoggerOptions {
   level?: string;
   destination?: DestinationStream;
@@ -25,6 +34,7 @@ export function createLogger(options: LoggerOptions = {}): Logger {
     level: options.level ?? "info",
     // Cloud Logging reads `severity`; keep the level label instead of pino's numeric level.
     formatters: { level: (label: string) => ({ severity: label.toUpperCase() }) },
+    serializers: { err: serializeError },
     redact: {
       paths: [
         ...SENSITIVE_KEYS,

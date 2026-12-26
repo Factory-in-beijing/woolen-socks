@@ -605,6 +605,7 @@ components:
         - hold_expired
         - invalid_transition
         - idempotency_conflict
+        - idempotency_mismatch
         - version_mismatch
         - rate_limited
         - dependency_unavailable

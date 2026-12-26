@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { AppError } from "../errors.ts";
+import { AppError, type FieldError } from "../errors.ts";
 import type { PrincipalId } from "../domain/ids.ts";
 import type { ErrorCode } from "@drivenet/schemas";
 
@@ -12,7 +12,13 @@ export interface IdempotencyScope {
 
 export type StoredOutcome =
   | { readonly kind: "ok"; readonly status: number; readonly body: unknown }
-  | { readonly kind: "app_error"; readonly code: ErrorCode; readonly message: string };
+  | {
+      readonly kind: "app_error";
+      readonly code: ErrorCode;
+      readonly message: string;
+      /** Clients react to these (which field, why), so a replay without them is a different answer. */
+      readonly fieldErrors?: readonly FieldError[];
+    };
 
 export type BeginResult =
   | { readonly kind: "started" }
@@ -53,7 +59,8 @@ export interface IdempotentResult<T> {
 /**
  * Same key + same request = same response, effect happens once (principle 6).
  *  - replay: the stored outcome is returned (expected failures are replayed as the same AppError);
- *  - same key, different payload, or the first request still running: 409 idempotency_conflict;
+ *  - same key, different payload: 422 idempotency_mismatch;
+ *  - the first request still running: 409 idempotency_conflict (with Retry-After);
  *  - unexpected failures (5xx, bugs, outages) are NOT stored, so the client may retry with the same key.
  */
 export async function withIdempotency<T>(
@@ -67,11 +74,15 @@ export async function withIdempotency<T>(
   switch (begun.kind) {
     case "replay":
       if (begun.outcome.kind === "app_error")
-        throw new AppError(begun.outcome.code, begun.outcome.message);
+        throw new AppError(
+          begun.outcome.code,
+          begun.outcome.message,
+          begun.outcome.fieldErrors && { fieldErrors: begun.outcome.fieldErrors },
+        );
       return { status: begun.outcome.status, body: begun.outcome.body as T };
     case "mismatch":
       throw new AppError(
-        "idempotency_conflict",
+        "idempotency_mismatch",
         "Idempotency-Key was already used with a different request",
       );
     case "in_progress":
@@ -98,7 +109,12 @@ export async function withIdempotency<T>(
     const final = error instanceof AppError && isFinalAnswer(error.code) ? error : undefined;
     await record(() =>
       final
-        ? store.complete(scope, { kind: "app_error", code: final.code, message: final.message })
+        ? store.complete(scope, {
+            kind: "app_error",
+            code: final.code,
+            message: final.message,
+            ...(final.fieldErrors ? { fieldErrors: final.fieldErrors } : {}),
+          })
         : store.abandon(scope),
     );
     throw error;
@@ -113,11 +129,12 @@ export async function withIdempotency<T>(
   return result;
 }
 
-/** Only answers that would be the same on a retry are stored; outages, bugs and "still busy" are not. */
+/** Only answers that would be the same on a retry are stored; outages, bugs, "still busy" and "wait" are not. */
 const isFinalAnswer = (code: ErrorCode): boolean =>
   ![
     "internal_error",
     "dependency_unavailable",
     "payment_unavailable",
     "idempotency_conflict",
+    "rate_limited",
   ].includes(code);

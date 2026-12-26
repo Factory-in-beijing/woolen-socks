@@ -190,11 +190,18 @@ async function finish(
   err?: unknown,
 ): Promise<RunOutcome> {
   const lastError = err instanceof Error ? err.name : err === undefined ? null : "UnknownError";
-  await deps.uow.run(async (tx) => {
-    const fresh = (await deps.store.get(tx, job.id)) ?? job;
-    const state = jobMachine.next("running", event);
+  const recorded = await deps.uow.run(async (tx) => {
+    const fresh = await deps.store.get(tx, job.id);
+    // A worker that outlived its lease: another one has the job by now, and its result is the one that counts.
+    if (fresh?.state !== "running" || fresh.attempts !== job.attempts) return false;
+    const state = jobMachine.next(fresh.state, event);
     deps.store.put(tx, changed(fresh, { state, leaseUntil: null, lastError }, deps.clock.now()));
+    return true;
   });
+  if (!recorded) {
+    deps.logger.warn({ err, jobId: job.id, attempt: job.attempts }, "late job result ignored");
+    return "skipped";
+  }
   if (event === "succeed") return "done";
   if (event === "retry") {
     deps.logger.warn({ err, jobId: job.id, attempt: job.attempts }, "job failed; will be retried");
