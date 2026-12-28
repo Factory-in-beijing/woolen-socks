@@ -123,3 +123,14 @@ a {
   font-weight: 700;
   color: var(--color-primary);
 }
+
+.coming-soon__content {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-lg);
+}
+
+.coming-soon__car {
+  width: min(320px, 80vw);
+  height: auto;
+}
