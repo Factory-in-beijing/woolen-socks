@@ -13,7 +13,7 @@ export const ka = {
   },
   landing: {
     // PUB-01 sections are an open question (#18): only the confirmed header is built.
-    status: "საიტი მზადდება",
+    status: "Drive — მალე",
   },
   // Text for every AppError code (principle 13): the server sends `code`, the client shows this text.
   errors: {

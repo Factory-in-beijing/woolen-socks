@@ -108,3 +108,18 @@ a {
     margin-bottom: var(--space-sm);
   }
 }
+
+.coming-soon {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: var(--space-lg);
+  text-align: center;
+}
+
+.coming-soon__title {
+  margin: 0;
+  font-size: clamp(2rem, 8vw, 4.5rem);
+  font-weight: 700;
+  color: var(--color-primary);
+}
