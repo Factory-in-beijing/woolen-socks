@@ -12,7 +12,7 @@ export const en = {
   },
   landing: {
     // PUB-01 sections are an open question (#18): only the confirmed header is built.
-    status: "Site coming soon",
+    status: "Drive Coming Soon",
   },
   // Text for every AppError code (principle 13): the server sends `code`, the client shows this text.
   errors: {
